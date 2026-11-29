@@ -8,7 +8,7 @@ import type { GameState } from "../src/engine/state";
 import * as stats from "../src/engine/stats";
 import { SCENARIOS, SURVIVAL_SCENARIOS } from "../src/scenarios";
 import { SURVIVAL_MAPS } from "../src/survival/maps";
-import { waveBudget } from "../src/engine/waves";
+import { generateWaves, waveBudget } from "../src/engine/waves";
 
 const P = (x: number, y: number): Point => ({ x, y });
 const endTurn: Command = { type: "endTurn" };
@@ -184,7 +184,20 @@ describe("Wake Island (23-survival §2)", () => {
     const battleships = (wave: number) => (arrivals ?? []).filter((a) => a.wave === wave).flatMap((a) => a.units).filter((u) => u.type === "battleship").length;
     expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map(battleships)).toEqual([0, 0, 0, 0, 0, 1, 0, 0, 2]);
     // So the first generated wave that brings Battleships brings at most three.
-    expect(start().waveMost).toEqual({ battleship: 2 });
+    expect(start().waveMost?.battleship).toBe(2);
+  });
+
+  it("Bombers come one more at a time after history: the first generated raid brings at most six, one more than wave 7's five (23-survival §4)", () => {
+    expect(start().waveMost?.bomber).toBe(5);
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+      let state = { ...start(), rng: seed };
+      for (let wave = 10; wave <= 25; wave++) {
+        const before = state.waveMost?.bomber ?? 0;
+        state = generateWaves({ ...state, wave: wave - 1, arrivals: [] });
+        const bombers = state.arrivals.filter((a) => a.player === JAPAN).flatMap((a) => a.units).filter((u) => u.type === "bomber").length;
+        expect(bombers).toBeLessThanOrEqual(before + 1);
+      }
+    }
   });
 
   it("the endless waves grow steadily: 200,000 at wave 10, then 20,000 more each wave (23-survival §4)", () => {
