@@ -134,6 +134,12 @@ describe("an aircraft parked on the HQ (23-survival §6)", () => {
     expect(command.type).toBe("launch");
   });
 
+  it("a Carrier heading home keeps its aircraft aboard, to leave with them (23-survival §5c)", () => {
+    const state = islandGame([parked, { type: "carrier", owner: 1, pos: { x: 0, y: 1 }, cargo: [{ type: "fighter" }] }]);
+    const homeward = { ...state, units: state.units.map((u) => (u.type === "carrier" ? { ...u, homeward: true as const } : u)) };
+    expect(chooseCommand(homeward, undefined, survivalPlan("test")).type).not.toBe("launch");
+  });
+
   it("Japan shoots down an aircraft parked on the HQ with a Carrier's fighters (23-survival §6)", async () => {
     // The US just leaves its fighter on the HQ, turn after turn.
     const parkedPlayer: AiPlayer = { name: "parked", chooseCommand: () => ({ type: "endTurn" }) };

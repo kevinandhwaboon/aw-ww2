@@ -146,7 +146,9 @@ export function onMapEdge(state: GameState, pos: Point): boolean {
  *   home: from now on they make for the edge, and can be shot down on the way;
  * - other raiders count one turn down;
  * - a raider (or a returning unit) on a property of its side that services it, has found a base and
- *   stays like any unit.
+ *   stays like any unit;
+ * - when a Carrier turns for home, its side's aircraft that are left with no base (no other Carrier
+ *   staying, no airfield of theirs) turn for home with it; those aboard leave with it.
  */
 export function sendRaidersHome(state: GameState, events: GameEvent[]): GameState {
   const player = state.currentPlayer;
@@ -177,7 +179,27 @@ export function sendRaidersHome(state: GameState, events: GameEvent[]): GameStat
       units.push(unit);
     }
   }
-  return clearAbandonedCaptures({ ...state, units });
+  const carrierLeaving = units.some((u) => u.owner === player && u.homeward === true && carriesAircraft(u));
+  const after = carrierLeaving ? strandedAircraftHome({ ...state, units }, events) : units;
+  return clearAbandonedCaptures({ ...state, units: after });
+}
+
+const carriesAircraft = (unit: Unit) => UNITS[unit.type].transport?.carries.some((t) => UNITS[t].category === "air") ?? false;
+
+/**
+ * The current player's aircraft with no base once a Carrier of theirs is heading home (23-survival
+ * §5c): no Carrier of theirs is staying and no property of their side services them. They turn for
+ * home too, rather than flying on until they crash.
+ */
+function strandedAircraftHome(state: GameState, events: GameEvent[]): Unit[] {
+  const player = state.currentPlayer;
+  if (state.units.some((u) => u.owner === player && carriesAircraft(u) && u.homeward !== true)) return [...state.units];
+  return state.units.map((u) => {
+    if (u.owner !== player || UNITS[u.type].category !== "air" || u.homeward === true || u.sortie !== undefined) return u;
+    if (state.properties.some((p) => servicesUnit(state, p.pos, u))) return u;
+    events.push({ type: "unitHomeward", unitId: u.id, pos: u.pos });
+    return { ...u, homeward: true };
+  });
 }
 
 /** A raider or a returning unit that has landed somewhere it can stay (23-survival §5c). */

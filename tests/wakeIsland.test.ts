@@ -135,10 +135,11 @@ describe("Wake Island (23-survival §2)", () => {
     ]);
   });
 
-  it("warships covering the landings and bombardments sail home after five turns; the carriers' escort stays (23-survival §3, §4)", () => {
+  it("warships covering the landings and bombardments sail home after five turns; the carriers and their escort after six (23-survival §3, §4)", () => {
     const ships = (n: number) => (arrivals?.find((a) => a.wave === n)?.units ?? []).filter((u) => u.type === "destroyer" || u.type === "battleship");
     for (const n of [3, 6, 9]) expect(ships(n).every((u) => u.sortieTurns === 5), `wave ${n}`).toBe(true);
-    expect(ships(8).map((u) => u.sortieTurns)).toEqual([undefined]);
+    expect(ships(8).map((u) => u.sortieTurns)).toEqual([6]);
+    expect((arrivals?.find((a) => a.wave === 8)?.units ?? []).filter((u) => u.type === "carrier").map((u) => u.sortieTurns)).toEqual([6, 6]);
     // No more than a handful of Destroyers in the whole siege.
     const destroyers = (arrivals ?? []).filter((a) => a.player === JAPAN).flatMap((a) => a.units).filter((u) => u.type === "destroyer");
     expect(destroyers.length).toBeLessThanOrEqual(7);

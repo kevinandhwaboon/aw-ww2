@@ -225,6 +225,31 @@ describe("Raiders and empty Landing Craft go home (23-survival §5c)", () => {
     expect(carrier?.cargo.map((c) => [c.type, c.sortie, c.homeward])).toEqual([["fighter", undefined, undefined]]);
   });
 
+  describe("a Carrier sailing home (23-survival §5c)", () => {
+    const SEA = [".....", "SSSSS", "SSSSS", "SSSSS", "SSSSS"];
+    const strike = (units: Arrival["units"]): Arrival => ({ day: 1, player: 1, zone: [P(2, 2), P(3, 3), P(1, 3)], units });
+    const carrier = { type: "carrier" as const, sortieTurns: 1, cargo: [{ type: "diveBomber" as const }] };
+
+    it("when a Carrier turns for home, its side's aircraft with no other base turn for home with it; those aboard go with it (23-survival §5c)", () => {
+      const state = game(SEA, [strike([carrier, { type: "fighter" }])]);
+      // Arrives on day 1, stays on day 2, and turns for home at the start of Japan's turn on day 3.
+      const turned = run(state, ...days(2), endTurn);
+      const flying = japan(turned).find((u) => u.type === "fighter");
+      const ship = japan(turned).find((u) => u.type === "carrier");
+      expect(ship?.homeward).toBe(true);
+      expect(flying?.homeward).toBe(true);
+      expect(ship?.cargo.map((c) => c.type)).toEqual(["diveBomber"]);
+    });
+
+    it("aircraft that still have a base when a Carrier sails home stay: another Carrier that's staying, or an airfield of their side (23-survival §5c)", () => {
+      const withCarrier = run(game(SEA, [strike([carrier, { type: "fighter" }, { type: "carrier" }])]), ...days(2), endTurn);
+      expect(japan(withCarrier).find((u) => u.type === "fighter")?.homeward).toBeUndefined();
+      const AIRFIELD = ["...A.", "SSSSS", "SSSSS", "SSSSS", "SSSSS"];
+      const withAirfield = run(game(AIRFIELD, [strike([carrier, { type: "fighter" }])], [allied], { propertyOwners: [{ pos: P(3, 0), owner: 1 }] }), ...days(2), endTurn);
+      expect(japan(withAirfield).find((u) => u.type === "fighter")?.homeward).toBeUndefined();
+    });
+  });
+
   it("units arriving without a sortie stay as long as any unit (23-survival §5c)", () => {
     const state = game(SQUARE, [raid([{ type: "infantry" }], [P(4, 2)])]);
     expect(japan(run(state, ...days(6)))).toHaveLength(1);

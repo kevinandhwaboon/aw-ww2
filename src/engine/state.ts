@@ -307,6 +307,8 @@ export interface GameState {
    * from before the ramp, which have no limit.
    */
   readonly waveMost?: Partial<Record<UnitTypeId, number>>;
+  /** The pattern of the last generated wave, so the next isn't one with the same spacing (23-survival §4). */
+  readonly waveLastPattern?: string;
   /** A survival map's endless waves (23-survival §4). */
   readonly waveGenerator?: WaveGenerator;
   /** Set once the game is over; no more commands are accepted after that. */

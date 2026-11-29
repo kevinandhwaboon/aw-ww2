@@ -805,16 +805,18 @@
           "cargo": [
             { "type": "fighter" },
             { "type": "diveBomber" }
-          ]
+          ],
+          "sortieTurns": 6
         },
         {
           "type": "carrier",
           "cargo": [
             { "type": "fighter" },
             { "type": "diveBomber" }
-          ]
+          ],
+          "sortieTurns": 6
         },
-        { "type": "destroyer" }
+        { "type": "destroyer", "sortieTurns": 6 }
       ]
     },
     {
