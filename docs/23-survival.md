@@ -1,7 +1,7 @@
 # Topic Doc 23: Survival
 
 **Status:** v0 decided 2026-11-20, at the developer's request: the developer answered the six open choices (§10). Built 2026-11-20 and 21 in four milestones (§9): the engine rules, the wave generator, the Wake Island map with the Survival screens, and Japan's plan with a first tuning. Balance needs checking by play (§8).
-**Last updated:** 2026-11-29 (Battleships come in one more at a time)
+**Last updated:** 2026-11-29 (Battleships, then Bombers, come in one more at a time)
 **Depends on:** 00-master-design.md (§8), 01-units.md, 04-economy-production.md (§8 victory conditions, §8a losses), 05-supply-transport.md, 09-ai.md (§4k map plans), 19-fog-of-war.md, 22-campaign.md (title screen, tuning by self-play). **Feeds:** 04-economy §8 (`rout` limited to one side), 09-ai (the waves' plan), 11-tech-setup (milestones, §9).
 
 ---
@@ -108,6 +108,7 @@ After the second landing, history ends and the waves keep coming, **a new wave e
 | Combined (from wave 14) | A landing with a raid and a bombardment together, from two edges | Two of the above |
 
 - **Battleships one more at a time (2026-11-29):** a wave brings at most one more Battleship than the most any wave has brought so far, scripted or generated. On Wake that's 1 in wave 6 and 2 in wave 9, so the first generated wave with Battleships has at most 3, the next at most 4, and so on. When the limit holds a wave's Battleships back, the rest of their share of the budget is left unspent rather than spent on more Destroyers, so an early Bombardment is lighter than its budget. As built: entries marked `ramp` in the pattern data (both Battleship entries of the `pacific` set); the record is `GameState.waveMost`, counted from the scripted waves when the game starts and updated as each wave is generated. Saves from before it have no record and no limit.
+- **Bombers too (2026-11-29, at the developer's request: "by around day 20 there are just too many bombers").** History's raids peak at 5 Bombers (wave 7), and the first generated Air raid brought 8–12; since a raid's Bombers are still flying when the next wave arrives two days later, close to 20 could be over the atoll at once. Bombers now come one more at a time under the same rule, counting from wave 7's 5: the first generated raid has at most 6, the next at most 7. The Bomber entries of the Air raid and the Combined assault are marked `ramp`. Fighters in raids, and the Dive and Torpedo Bombers aboard Carriers, aren't limited.
 - **Edges:** each edge has its entry squares in the map data (sea squares for ships, any edge square for aircraft). The east edge, the US's supply route, opens to Japan from wave 15.
 - **US convoys:** every fourth endless wave (13, 17, 21 …), a US convoy arrives on the east edge the same day: a Supply Ship and a Landing Craft with 2 Infantry. Japan's submarines and raiders will go for it.
 - **Unit cap:** Japan has at most 60 units on the map. A wave's units that would go over wait and arrive with the next wave, still counted in the wave they belong to.
