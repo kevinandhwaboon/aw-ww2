@@ -167,6 +167,38 @@ describe("Endless waves (23-survival §4)", () => {
     for (const wave of landings) expect(everyUnit(wave).some((u) => u.cargo?.some((c) => c.type === "mobileAA"))).toBe(true);
   });
 
+  it("Battleships come in one more at a time: a wave brings at most one more than the most any wave has brought so far (23-survival §4)", () => {
+    for (const seed of SEEDS.slice(0, 10)) {
+      let state: GameState = { ...game({ seed }), waveMost: { battleship: 2 } };
+      for (let wave = 10; wave <= 30; wave++) {
+        const before = state.waveMost?.battleship ?? 0;
+        state = generateWaves({ ...state, wave: wave - 1, arrivals: [] });
+        const battleships = everyUnit(state.arrivals.filter((a) => a.player === 1)).filter((u) => u.type === "battleship").length;
+        expect(battleships).toBeLessThanOrEqual(before + 1);
+        expect(state.waveMost?.battleship).toBe(Math.max(before, battleships));
+      }
+    }
+  });
+
+  it("a Bombardment held back by the Battleship limit doesn't spend the rest on Destroyers (23-survival §4)", () => {
+    const state = game();
+    const bombardments = SEEDS.map((seed) => generated({ ...state, rng: seed, waveMost: { battleship: 2 } }, 20).filter((a) => a.player === 1)).filter((w) => w[0]?.name === "Bombardment");
+    expect(bombardments.length).toBeGreaterThan(0);
+    for (const wave of bombardments) {
+      const units = everyUnit(wave);
+      expect(units.filter((u) => u.type === "battleship")).toHaveLength(3);
+      const destroyers = units.filter((u) => u.type === "destroyer").reduce((sum, u) => sum + valueOf(state, u), 0);
+      expect(destroyers).toBeLessThanOrEqual(0.25 * waveBudget(GENERATOR, 20) + 16000);
+    }
+  });
+
+  it("a save from before the Battleship limit has no limit (23-survival §4)", () => {
+    const old: GameState = { ...game() };
+    delete (old as { waveMost?: unknown }).waveMost;
+    const most = Math.max(...SEEDS.map((seed) => everyUnit(generated({ ...old, rng: seed }, 20)).filter((u) => u.type === "battleship").length));
+    expect(most).toBeGreaterThan(3);
+  });
+
   it("Destroyers covering a generated landing or bombardment sail home after five turns, and are a small share of it (23-survival §4)", () => {
     const state = game();
     for (const seed of SEEDS) {
