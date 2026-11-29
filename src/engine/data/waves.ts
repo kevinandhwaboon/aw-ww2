@@ -41,6 +41,11 @@ export interface WavePattern {
   readonly fromWave?: number;
   /** Each part comes from a different edge where it can. */
   readonly parts: readonly WavePart[];
+  /**
+   * Patterns with the same spacing are never picked for two waves in a row, so the defender gets a
+   * break between them (23-survival §4): on Wake, the waves that bring Bombers.
+   */
+  readonly spacing?: string;
 }
 
 /** Land-based raiders fly two turns after the turn they arrive (23-survival §3). */
@@ -52,12 +57,20 @@ const RAID_SORTIE = 2;
  */
 const SHIP_SORTIE = 5;
 
+/**
+ * Carriers stay six turns, then sail home with their escort and whatever aircraft are aboard, so
+ * carrier aircraft don't pile up wave after wave (23-survival §4, §5c). Long enough to sail in to
+ * their station off the HQ and strike for a few turns.
+ */
+const CARRIER_SORTIE = 6;
+
 /** Japan's waves in the central Pacific (23-survival §4), for Wake Island. */
 const PACIFIC: readonly WavePattern[] = [
   {
     id: "raid",
     name: "Air raid",
     weight: 3,
+    spacing: "bombers",
     parts: [
       {
         edges: ["south", "west"],
@@ -109,9 +122,9 @@ const PACIFIC: readonly WavePattern[] = [
       {
         edges: ["west", "north"],
         units: [
-          { type: "carrier", share: 0.55, cargo: ["fighter", "diveBomber"] },
-          { type: "carrier", share: 0.3, cargo: ["torpedoBomber", "diveBomber"] },
-          { type: "destroyer", share: 0.15 },
+          { type: "carrier", share: 0.55, cargo: ["fighter", "diveBomber"], sortieTurns: CARRIER_SORTIE },
+          { type: "carrier", share: 0.3, cargo: ["torpedoBomber", "diveBomber"], sortieTurns: CARRIER_SORTIE },
+          { type: "destroyer", share: 0.15, sortieTurns: CARRIER_SORTIE },
         ],
       },
     ],
@@ -134,6 +147,7 @@ const PACIFIC: readonly WavePattern[] = [
     id: "combined",
     name: "Combined assault",
     weight: 3,
+    spacing: "bombers",
     fromWave: 14,
     parts: [
       {

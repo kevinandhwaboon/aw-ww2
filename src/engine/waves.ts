@@ -165,7 +165,10 @@ export function generateWaves(state: GameState): GameState {
   if (comingWave) return state;
   const wave = Math.max(state.wave + 1, generator.firstWave);
   const day = waveDay(generator, wave);
-  const patterns = WAVE_PATTERNS[generator.patterns].filter((p) => (p.fromWave ?? 1) <= wave && p.weight > 0);
+  const set = WAVE_PATTERNS[generator.patterns];
+  // Not one with the same spacing as the wave before, so there's a break between them.
+  const lastSpacing = set.find((p) => p.id === state.waveLastPattern)?.spacing;
+  const patterns = set.filter((p) => (p.fromWave ?? 1) <= wave && p.weight > 0 && (lastSpacing === undefined || p.spacing !== lastSpacing));
   const chosen = pick(patterns, (p) => p.weight, state.rng);
   if (!chosen.item) return { ...state, rng: chosen.rng };
   const bought = buyWave(state, generator, chosen.item, wave, chosen.rng);
@@ -184,7 +187,13 @@ export function generateWaves(state: GameState): GameState {
   if (convoy && convoyEdge && hasConvoy(convoy, wave)) {
     arrivals.push({ day, player: convoy.player, name: convoy.name ?? "Convoy", from: convoyEdge.name, zone: convoyEdge.zone, units: convoy.units });
   }
-  return { ...state, rng: bought.rng, arrivals: [...state.arrivals, ...arrivals], ...rampRecord(state, generator, bought.groups.flatMap((g) => g.units)) };
+  return {
+    ...state,
+    rng: bought.rng,
+    arrivals: [...state.arrivals, ...arrivals],
+    waveLastPattern: chosen.item.id,
+    ...rampRecord(state, generator, bought.groups.flatMap((g) => g.units)),
+  };
 }
 
 /** The unit types a pattern set brings in one more at a time (23-survival §4). */

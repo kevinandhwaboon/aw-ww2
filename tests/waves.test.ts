@@ -199,6 +199,31 @@ describe("Endless waves (23-survival §4)", () => {
     expect(most).toBeGreaterThan(3);
   });
 
+  it("a wave with Bombers is never followed by another: an Air raid or Combined assault always has a break after it (23-survival §4)", () => {
+    for (const seed of SEEDS) {
+      let state = gameWithSeed(seed);
+      let last: string | undefined;
+      for (let wave = 1; wave <= 40; wave++) {
+        state = generateWaves({ ...state, wave: wave - 1, arrivals: [] });
+        const name = state.arrivals.find((a) => a.player === 1)?.name;
+        const bombers = name === "Air raid" || name === "Combined assault";
+        if (bombers) expect(last === "Air raid" || last === "Combined assault", `seed ${seed}, wave ${wave}`).toBe(false);
+        last = name;
+      }
+    }
+  });
+
+  it("a generated Carrier strike's Carriers and their escort sail home after six turns (23-survival §4, §5c)", () => {
+    const state = game();
+    const strikes = SEEDS.map((seed) => generated({ ...state, rng: seed }, 12).filter((a) => a.player === 1)).filter((w) => w[0]?.name === "Carrier strike");
+    expect(strikes.length).toBeGreaterThan(0);
+    for (const wave of strikes) {
+      const ships = everyUnit(wave).filter((u) => u.type === "carrier" || u.type === "destroyer");
+      expect(ships.length).toBeGreaterThan(0);
+      expect(ships.every((u) => u.sortieTurns === 6)).toBe(true);
+    }
+  });
+
   it("Destroyers covering a generated landing or bombardment sail home after five turns, and are a small share of it (23-survival §4)", () => {
     const state = game();
     for (const seed of SEEDS) {

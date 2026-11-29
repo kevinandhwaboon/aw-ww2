@@ -165,10 +165,11 @@ const arrivals = [
   wave(6, 9, "Raid and bombardment", "south", [...raid(3), escort, ...ships("battleship", 1, cover)]),
   wave(7, 11, "Daily raid", "south", [...raid(5), escort]),
   // Sōryū and Hiryū, detached on the way home from Pearl Harbor, from 21 December.
+  // They sail home after six turns with their escort, as the generated Carrier strikes do (§4, §5c).
   wave(8, 13, "Carrier Division 2", "west", [
-    { type: "carrier", cargo: [{ type: "fighter" }, { type: "diveBomber" }] },
-    { type: "carrier", cargo: [{ type: "fighter" }, { type: "diveBomber" }] },
-    ...ships("destroyer", 1),
+    { type: "carrier", cargo: [{ type: "fighter" }, { type: "diveBomber" }], sortieTurns: 6 },
+    { type: "carrier", cargo: [{ type: "fighter" }, { type: "diveBomber" }], sortieTurns: 6 },
+    ...ships("destroyer", 1, { sortieTurns: 6 }),
   ]),
   // 23 December: about 1,500 naval infantry, three times the first landing, with the heavy cruisers
   // of Cruiser Division 6 (as Battleships: two of the four, so they come in one at a time) and the

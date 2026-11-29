@@ -128,7 +128,8 @@ class Brain extends ProductionBrain {
   launch(): LaunchCommand | null {
     let best: { command: LaunchCommand; score: number } | null = null;
     for (const carrier of this.state.units) {
-      if (carrier.owner !== this.me || !isCarrier(carrier.type)) continue;
+      // A Carrier heading home keeps its aircraft aboard, to leave with them (23-survival §5c).
+      if (carrier.owner !== this.me || !isCarrier(carrier.type) || carrier.homeward === true) continue;
       for (const aircraft of launchable(carrier)) {
         if (launchProblem(this.state, carrier, aircraft.id) !== null) continue;
         const out = launchState(this.state, carrier.id, aircraft.id);
@@ -153,7 +154,8 @@ class Brain extends ProductionBrain {
     const plan = this.mapPlan;
     if (!plan?.goals) return null;
     for (const carrier of this.state.units) {
-      if (carrier.owner !== this.me || !isCarrier(carrier.type)) continue;
+      // A Carrier heading home keeps its aircraft aboard, to leave with them (23-survival §5c).
+      if (carrier.owner !== this.me || !isCarrier(carrier.type) || carrier.homeward === true) continue;
       for (const aircraft of launchable(carrier)) {
         if (launchProblem(this.state, carrier, aircraft.id) !== null) continue;
         const out = launchState(this.state, carrier.id, aircraft.id);
