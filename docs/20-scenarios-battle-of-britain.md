@@ -80,7 +80,7 @@ The ratio follows August 1940: about 800 Bf 109s and 220 Bf 110s against about 7
 
 ### How it plays
 
-- **Germany has to win the air first.** Its barges cross in a day but can't unload on the cliffs or past the pillboxes without a beach, and five Destroyers and the RAF's Bombers wait for them (a Destroyer does 50% to a Landing Craft, a Bomber 95%). So Germany's Bombers must sink the Royal Navy and silence the guns, and its Fighters must clear the RAF's Fighters out of the way (a Fighter does 100% to a Bomber, which can't fire back).
+- **Germany has to win the air first.** Its barges cross in a day but can't unload on the cliffs or past the pillboxes without a beach, and five Destroyers and the RAF's Bombers wait for them (a Destroyer does 50% to a Landing Craft, a Bomber 55%). So Germany's Bombers must sink the Royal Navy (a slow job since 2026-11-29: a Bomber does only 30% to a Destroyer, 03-combat §5c) and silence the guns, and its Fighters must clear the RAF's Fighters out of the way (a Fighter does 100% to a Bomber, which can't fire back).
 - **The Bf 109 is short-legged.** German Fighters reach Kent and the sector stations south of London and get home; London itself only from Wissant. Escorting a raid to London means a four-day round trip with no fuel to spare.
 - **The RAF fights over home, outnumbered.** Its five Fighters take off from airfields a day's flight from any raid and refuel and repair on the spot, but a fighter lost is replaced only at six airfields, one a day each. Radar tells it where to send them.
 - **Radar first.** Germany's best opening is to find and bomb the radar stations, so that its raids arrive unseen, while keeping its own fighters over the bombers.
@@ -124,6 +124,8 @@ The UK moves first, as the Allies do on every built-in map. Its first turn stand
 Eight Greedy-vs-Greedy games (seeds 1–8) after the revision: **the UK won every one, on day 15**, as before. The computer as Germany now goes after the radar: it destroyed 1 or 2 of the 4 stations a game, by bombing and strafing them and, once ashore, with tanks. German Bombers sank 3–8 Destroyers a game. RAF Fighters still took a heavy toll of German aircraft, about 10 Fighters and 12 Bombers a game against 4–9 RAF Fighters, since the computer sends its bombers without waiting for fighter cover. And it still can't mount an invasion: barges go over a few at a time and are sunk (6–9 a game), and at most four units got ashore. Those are the computer's limits, not the map's (09-ai §8): the revision is aimed at a human playing Germany.
 
 Before the revision (8 RAF Fighters and 2 Bombers on ten airfields, no fog, no radar), the results were much the same against the computer; the developer, playing, found the UK clearly favored.
+
+**After Bombers were weakened against ships (2026-11-29, 03-combat §5c)**, seeds 1–8, against the same seeds before: Greedy-vs-Greedy is unchanged, the UK winning every game on day 15. As a campaign mission (Greedy as the UK, the campaign's computer as Germany) Germany's wins fell from 2 of 8 to **0 of 8**: its Bombers now hit a ship for 29% on average instead of 60%, and sink about 3 Destroyers a game instead of 6, so it rarely sinks the 4 warships that release its barges (22-campaign §5). A Dive Bomber for Germany (the Stuka, once it has art) or a lower `SHIPS_TO_SINK` would give it back a way to clear the Channel.
 
 ## 2. Known gaps
 

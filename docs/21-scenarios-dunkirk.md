@@ -92,7 +92,7 @@ The UK starts with a few more units than Germany but far fewer guns and tanks, a
 
 - **The arithmetic:** a Landing Craft carries 2 units and makes a round trip every two days (load and cross one day, sail back the next), so it brings home about 1 unit a day. Six craft over 8 days can carry about 45 at best, before losses. The UK can build more at Dover and Ramsgate (12,000 each), but its income is small.
 - **The UK's dilemma:** every Infantry on a boat is one fewer on the canal. The vehicles and guns don't count, so they're the natural rearguard, as in 1940, when the guns were spiked and the lorries burned.
-- **Germany's choices:** break the perimeter and take Dunkirk (an outright win), or let the Luftwaffe sink the boats and run the clock down. The Bombers do 95% to a Landing Craft (03-combat §5c) and can't be fought off by the boats, only by RAF Fighters and the Destroyers' AA.
+- **Germany's choices:** break the perimeter and take Dunkirk (an outright win), or let the Luftwaffe sink the boats and run the clock down. The Bombers do 55% to a Landing Craft (95% until 2026-11-29, 03-combat §5c) and can't be fought off by the boats, only by RAF Fighters and the Destroyers' AA.
 - **Without the Halt Order** the panzers on the Aa are 4 squares from Bergues on day 1. The UK's first turns go to holding the west flank and blowing the canal bridges.
 
 ### Fog of war
@@ -159,6 +159,8 @@ AI against AI (the standard Greedy on both sides, Skirmish setup), with the 9-sq
 | **10 (chosen)** | **12 of 20** | **8 of 20**, both by taking Dunkirk and by holding to day 9 |
 
 The UK AI usually brings home 8 to 10 men before the pocket falls, so the target sits on a step: 10 is near even, 11 is lopsided. All three ways to win come up at 10. Before widening the Channel, with one-day crossings, the AI got 17 home every game, so any target from 15 to 17 was a UK win by day 5 and 18 a German one.
+
+After Bombers were weakened against ships (2026-11-29, 03-combat §5c), seeds 1–8 played the same before and after: Germany won 3 of 8 Skirmish games and 5 of 8 campaign missions either way, and as many men got home (74 before, 75 after, across the 8 Skirmish games). German Bombers still sink about as many ships, Landing Craft now rather than Destroyers; the campaign's computer for Germany attacks the perimeter and never bombed the boats at all.
 
 ### Computer opponent
 

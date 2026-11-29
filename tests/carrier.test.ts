@@ -185,10 +185,10 @@ describe("a Carrier in combat (05-supply-transport §10, 03-combat §5b)", () =>
     expect(canCounter(state, destroyer, byId(state, 0) as Unit)).toBe(false);
   });
 
-  it("torpedoes and bombs hurt a Carrier most: Bomber 85, Submarine 75, Torpedo Bomber 60, Battleship 60, Dive Bomber 45, Torpedo Boat 45, Destroyer 10", () => {
+  it("torpedoes and dive bombs hurt a Carrier most: Submarine 75, Torpedo Bomber 75, Dive Bomber 75, Battleship 60, Torpedo Boat 45, high-level Bomber 40, Destroyer 10", () => {
     const vsCarrier = (attacker: Parameters<typeof baseDamage>[0]) => baseDamage(attacker, "carrier")?.base;
-    expect(["bomber", "submarine", "torpedoBomber", "battleship", "diveBomber", "torpedoBoat", "destroyer"].map((a) => vsCarrier(a as Parameters<typeof baseDamage>[0])))
-      .toEqual([85, 75, 60, 60, 45, 45, 10]);
+    expect(["submarine", "torpedoBomber", "diveBomber", "battleship", "torpedoBoat", "bomber", "destroyer"].map((a) => vsCarrier(a as Parameters<typeof baseDamage>[0])))
+      .toEqual([75, 75, 75, 60, 45, 40, 10]);
   });
 
   it("Fighters can't attack a Carrier, and artillery shells it at 45, rockets at 60", () => {
@@ -268,8 +268,14 @@ describe("carrier aircraft (05-supply-transport §10, 01-units §3)", () => {
     expect(UNITS.bomber.movePoints).toBe(7);
   });
 
-  it("a Dive Bomber hits about half as hard as a Bomber, against everything a Bomber can hit", () => {
+  it("a Dive Bomber and a Bomber can hit the same targets", () => {
     for (const target of [...UNIT_TYPE_IDS, "fort" as const]) {
+      expect(baseDamage("diveBomber", target) === null, target).toBe(baseDamage("bomber", target) === null);
+    }
+  });
+
+  it("on land and against fortifications a Dive Bomber hits about half as hard as a Bomber", () => {
+    for (const target of [...UNIT_TYPE_IDS.filter((t) => UNITS[t].category !== "naval"), "fort" as const]) {
       const bomber = baseDamage("bomber", target)?.base;
       const dive = baseDamage("diveBomber", target)?.base;
       expect(dive === undefined, target).toBe(bomber === undefined);
@@ -280,6 +286,20 @@ describe("carrier aircraft (05-supply-transport §10, 01-units §3)", () => {
     }
   });
 
+  it("against ships a Dive Bomber hits harder than a Bomber, whose bombs from high up rarely hit a ship that can turn away (03-combat §5c)", () => {
+    for (const ship of UNIT_TYPE_IDS.filter((t) => UNITS[t].category === "naval")) {
+      const bomber = baseDamage("bomber", ship)?.base;
+      if (bomber === undefined) continue;
+      expect(baseDamage("diveBomber", ship)?.base ?? 0, ship).toBeGreaterThan(bomber);
+    }
+  });
+
+  it("a Torpedo Bomber hits every surface ship harder than a Bomber does (03-combat §5c)", () => {
+    for (const ship of ["battleship", "destroyer", "landingCraft", "torpedoBoat", "carrier", "supplyShip"] as const) {
+      expect(baseDamage("torpedoBomber", ship)?.base ?? 0, ship).toBeGreaterThan(baseDamage("bomber", ship)?.base ?? 0);
+    }
+  });
+
   it("a Torpedo Bomber costs 16,000, moves 6 and carries 1 torpedo", () => {
     expect(UNITS.torpedoBomber).toMatchObject({ cost: 16000, movePoints: 6, primaryWeapon: { maxAmmo: 1 } });
   });
@@ -287,14 +307,18 @@ describe("carrier aircraft (05-supply-transport §10, 01-units §3)", () => {
   it("a Torpedo Bomber attacks only ships on the surface: never land units, aircraft, submarines or fortifications", () => {
     const hits = [...UNIT_TYPE_IDS, "fort" as const].filter((t) => baseDamage("torpedoBomber", t) !== null);
     expect(hits.sort()).toEqual(["battleship", "carrier", "destroyer", "landingCraft", "supplyShip", "torpedoBoat"]);
-    for (const ship of hits) expect(baseDamage("torpedoBomber", ship)?.base).toBe(60);
   });
 
-  it("one torpedo no longer sinks a full-strength ship: it hits for 60, halved from 120 on 2026-11-14 (03-combat §5b)", () => {
+  it("a torpedo hits the big ships, Battleships and Carriers, for 75 and every other surface ship for 65 (03-combat §5b)", () => {
+    for (const ship of ["battleship", "carrier"] as const) expect(baseDamage("torpedoBomber", ship)?.base, ship).toBe(75);
+    for (const ship of ["destroyer", "landingCraft", "torpedoBoat", "supplyShip"] as const) expect(baseDamage("torpedoBomber", ship)?.base, ship).toBe(65);
+  });
+
+  it("one torpedo still doesn't sink a full-strength ship: it leaves a Battleship or Carrier on 25% (03-combat §5b)", () => {
     for (const ship of ["carrier", "battleship"] as const) {
       const state = makeGame(["SSS"], [u("torpedoBomber", 0, 0), u(ship, 1, 2)], atSea);
       const after = run(state, order(0, [P(1, 0)], { type: "attack", target: 1 }));
-      expect(byId(after, 1)?.hp).toBe(40);
+      expect(byId(after, 1)?.hp).toBe(25);
       expect(byId(after, 0)?.ammo).toBe(0);
     }
   });
