@@ -180,6 +180,13 @@ describe("Wake Island (23-survival §2)", () => {
     expect(types).toEqual(["carrier", "destroyer", "landingCraft", "supplyShip"]);
   });
 
+  it("Battleships come one more at a time: one in the bombardment of wave 6, two in the second landing (23-survival §3)", () => {
+    const battleships = (wave: number) => (arrivals ?? []).filter((a) => a.wave === wave).flatMap((a) => a.units).filter((u) => u.type === "battleship").length;
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map(battleships)).toEqual([0, 0, 0, 0, 0, 1, 0, 0, 2]);
+    // So the first generated wave that brings Battleships brings at most three.
+    expect(start().waveMost).toEqual({ battleship: 2 });
+  });
+
   it("the endless waves grow steadily: 200,000 at wave 10, then 20,000 more each wave (23-survival §4)", () => {
     if (!waveGenerator) throw new Error("no waves");
     expect([10, 11, 12, 15, 20, 30].map((wave) => waveBudget(waveGenerator, wave))).toEqual([200000, 220000, 240000, 300000, 400000, 600000]);

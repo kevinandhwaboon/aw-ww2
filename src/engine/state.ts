@@ -301,6 +301,12 @@ export interface GameState {
   readonly arrivals: readonly Arrival[];
   /** The highest wave number that has arrived, 0 before any (23-survival §5e). */
   readonly wave: number;
+  /**
+   * The most of each ramped unit type (a Battleship on Wake) any wave has brought so far, scripted or
+   * generated: the next generated wave brings at most one more (23-survival §4). Missing in saves
+   * from before the ramp, which have no limit.
+   */
+  readonly waveMost?: Partial<Record<UnitTypeId, number>>;
   /** A survival map's endless waves (23-survival §4). */
   readonly waveGenerator?: WaveGenerator;
   /** Set once the game is over; no more commands are accepted after that. */

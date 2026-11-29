@@ -8,6 +8,7 @@ import { unitProblem } from "./arrivals";
 import { inBounds, type GameMap } from "./map";
 import { nextFloat, type RngState } from "./rng";
 import type { Arrival, ArrivingUnit, ConvoyPlan, GameState, PlayerId, WaveEdge, WaveGenerator } from "./state";
+import type { UnitTypeId } from "./data/units";
 import * as stats from "./stats";
 
 /**
@@ -113,17 +114,27 @@ function buyWave(state: GameState, generator: WaveGenerator, pattern: WavePatter
     }
   }
 
+  // A ramped type is held to one more than the most any wave has brought so far (23-survival §4).
+  const room = (type: UnitTypeId) => {
+    if (!state.waveMost) return Infinity;
+    const limit = (state.waveMost[type] ?? 0) + 1;
+    return limit - entries.reduce((sum, e) => sum + (e.entry.type === type && e.entry.ramp ? e.count : 0), 0);
+  };
   const totalShare = entries.reduce((sum, e) => sum + e.entry.share, 0);
   let left = budget;
   for (const e of entries) {
-    e.count = totalShare > 0 ? Math.floor((budget * e.entry.share) / totalShare / e.price) : 0;
-    left -= e.count * e.price;
+    const afford = totalShare > 0 ? Math.floor((budget * e.entry.share) / totalShare / e.price) : 0;
+    e.count = e.entry.ramp ? Math.min(afford, Math.max(0, room(e.entry.type))) : afford;
+    // When the limit holds a ramped entry back, the rest of its share is left unspent, not spent on
+    // more of the others.
+    const held = e.count < afford;
+    left -= held ? (budget * e.entry.share) / totalShare : e.count * e.price;
   }
   const byShare = [...entries].sort((a, b) => b.entry.share - a.entry.share);
   for (let bought = true; bought; ) {
     bought = false;
     for (const e of byShare) {
-      if (e.price > left) continue;
+      if (e.price > left || (e.entry.ramp && room(e.entry.type) <= 0)) continue;
       e.count++;
       left -= e.price;
       bought = true;
@@ -173,7 +184,29 @@ export function generateWaves(state: GameState): GameState {
   if (convoy && convoyEdge && hasConvoy(convoy, wave)) {
     arrivals.push({ day, player: convoy.player, name: convoy.name ?? "Convoy", from: convoyEdge.name, zone: convoyEdge.zone, units: convoy.units });
   }
-  return { ...state, rng: bought.rng, arrivals: [...state.arrivals, ...arrivals] };
+  return { ...state, rng: bought.rng, arrivals: [...state.arrivals, ...arrivals], ...rampRecord(state, generator, bought.groups.flatMap((g) => g.units)) };
+}
+
+/** The unit types a pattern set brings in one more at a time (23-survival §4). */
+export function rampedTypes(generator: WaveGenerator): UnitTypeId[] {
+  const types = WAVE_PATTERNS[generator.patterns].flatMap((p) => p.parts.flatMap((part) => part.units.filter((u) => u.ramp).map((u) => u.type)));
+  return [...new Set(types)];
+}
+
+/** The most of each ramped type in any one of these waves, each a list of its units. */
+export function mostPerWave(generator: WaveGenerator, waves: readonly (readonly ArrivingUnit[])[]): Partial<Record<UnitTypeId, number>> {
+  const most: Partial<Record<UnitTypeId, number>> = {};
+  for (const type of rampedTypes(generator)) most[type] = Math.max(0, ...waves.map((units) => units.filter((u) => u.type === type).length));
+  return most;
+}
+
+/** The state's record of the most of each ramped type a wave has brought, with a new wave's units counted in. */
+function rampRecord(state: GameState, generator: WaveGenerator, units: readonly ArrivingUnit[]): Pick<GameState, "waveMost"> | Record<string, never> {
+  if (!state.waveMost) return {};
+  const added = mostPerWave(generator, [units]);
+  const most = { ...state.waveMost };
+  for (const [type, n] of Object.entries(added) as [UnitTypeId, number][]) most[type] = Math.max(most[type] ?? 0, n);
+  return { waveMost: most };
 }
 
 /** The next wave still to come, for the forecast (23-survival §4): the earliest by wave number. */
