@@ -17,6 +17,11 @@ export interface WaveUnitEntry {
   readonly fromWave?: number;
   /** A transport that turns for home once it has unloaded (23-survival §5c). */
   readonly leavesWhenEmpty?: true;
+  /**
+   * Brought in one more at a time: a wave has at most one more of this type than the most any wave
+   * has brought so far, scripted or generated (23-survival §4). The share it can't spend is left unspent.
+   */
+  readonly ramp?: true;
 }
 
 /** One group of a wave, arriving together from one edge. */
@@ -90,7 +95,7 @@ const PACIFIC: readonly WavePattern[] = [
       {
         edges: ["south", "west", "north", "east"],
         units: [
-          { type: "battleship", share: 0.75, sortieTurns: SHIP_SORTIE },
+          { type: "battleship", share: 0.75, sortieTurns: SHIP_SORTIE, ramp: true },
           { type: "destroyer", share: 0.25, sortieTurns: SHIP_SORTIE },
         ],
       },
@@ -141,7 +146,7 @@ const PACIFIC: readonly WavePattern[] = [
         ],
       },
       { edges: ["south", "west", "north"], units: [{ type: "bomber", share: 0.3, sortieTurns: RAID_SORTIE }] },
-      { edges: ["south", "west", "north", "east"], units: [{ type: "battleship", share: 0.2, sortieTurns: SHIP_SORTIE }] },
+      { edges: ["south", "west", "north", "east"], units: [{ type: "battleship", share: 0.2, sortieTurns: SHIP_SORTIE, ramp: true }] },
     ],
   },
 ];

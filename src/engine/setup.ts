@@ -2,7 +2,7 @@
 // scenario-authoring mistakes, so they throw instead of returning a rejection.
 
 import { arrivalProblem } from "./arrivals";
-import { generatorProblem } from "./waves";
+import { generatorProblem, mostPerWave } from "./waves";
 import { commanderDef, type CommanderId } from "./data/commanders";
 import { NATIONS, type NationId } from "./data/nations";
 import { terrainDef } from "./data/terrain";
@@ -17,6 +17,7 @@ import {
   DEFAULT_WEATHER,
   MAX_HP,
   type Arrival,
+  type ArrivingUnit,
   type Facing,
   type WaveGenerator,
   type FortificationState,
@@ -234,7 +235,7 @@ export function createGame(setup: GameSetup): GameState {
     evacuated: victory.map(() => 0),
     arrivals,
     wave: 0,
-    ...(setup.waveGenerator ? { waveGenerator: setup.waveGenerator } : {}),
+    ...(setup.waveGenerator ? { waveGenerator: setup.waveGenerator, waveMost: scriptedMost(setup.waveGenerator, arrivals) } : {}),
     result: null,
   };
   // A unit that starts full starts with what it can carry under its commander, which may be less
@@ -248,4 +249,14 @@ export function createGame(setup: GameSetup): GameState {
   });
   // Day 1 is a normal turn: the first player collects income too, as in the original (04-economy §2).
   return startTurn({ ...state, units: state.units.map(fitted) }).state;
+}
+
+/** The most of each ramped type in any one scripted wave of the waves' player (23-survival §4). */
+function scriptedMost(generator: WaveGenerator, arrivals: readonly Arrival[]): Partial<Record<UnitTypeId, number>> {
+  const byWave = new Map<number, ArrivingUnit[]>();
+  for (const a of arrivals) {
+    if (a.player !== generator.player || a.wave === undefined) continue;
+    byWave.set(a.wave, [...(byWave.get(a.wave) ?? []), ...a.units]);
+  }
+  return mostPerWave(generator, [...byWave.values()]);
 }

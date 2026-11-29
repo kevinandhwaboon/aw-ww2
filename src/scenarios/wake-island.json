@@ -647,7 +647,7 @@
         { "type": "bomber", "sortieTurns": 2 },
         { "type": "bomber", "sortieTurns": 2 },
         { "type": "fighter", "sortieTurns": 2 },
-        { "type": "destroyer", "sortieTurns": 5 }
+        { "type": "battleship", "sortieTurns": 5 }
       ]
     },
     {
@@ -894,8 +894,6 @@
       ],
       "from": "south",
       "units": [
-        { "type": "battleship", "sortieTurns": 5 },
-        { "type": "battleship", "sortieTurns": 5 },
         { "type": "battleship", "sortieTurns": 5 },
         { "type": "battleship", "sortieTurns": 5 },
         { "type": "destroyer", "sortieTurns": 5 },

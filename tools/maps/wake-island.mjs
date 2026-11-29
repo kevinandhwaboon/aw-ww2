@@ -160,7 +160,9 @@ const arrivals = [
   wave(3, 3, "The first landing", "south", [...ships("destroyer", 2, cover), craft("infantry", "infantry"), craft("infantry", "infantry")]),
   wave(4, 5, "Raid and submarines", "south", [...raid(3), escort, ...ships("submarine", 2)]),
   wave(5, 7, "Daily raid", "south", [...raid(4), escort]),
-  wave(6, 9, "Raid and bombardment", "south", [...raid(3), escort, ...ships("destroyer", 1, cover)]),
+  // Battleships come in one more at a time (§3): one here, two in the second landing, then one more
+  // in each generated wave that brings them (the `ramp` in the pattern data, §4).
+  wave(6, 9, "Raid and bombardment", "south", [...raid(3), escort, ...ships("battleship", 1, cover)]),
   wave(7, 11, "Daily raid", "south", [...raid(5), escort]),
   // Sōryū and Hiryū, detached on the way home from Pearl Harbor, from 21 December.
   wave(8, 13, "Carrier Division 2", "west", [
@@ -168,10 +170,11 @@ const arrivals = [
     { type: "carrier", cargo: [{ type: "fighter" }, { type: "diveBomber" }] },
     ...ships("destroyer", 1),
   ]),
-  // 23 December: about 1,500 naval infantry, three times the first landing, with the four heavy
-  // cruisers of Cruiser Division 6 (as Battleships) and the destroyers in support.
+  // 23 December: about 1,500 naval infantry, three times the first landing, with the heavy cruisers
+  // of Cruiser Division 6 (as Battleships: two of the four, so they come in one at a time) and the
+  // destroyers in support.
   wave(9, 15, "The second landing", "south", [
-    ...ships("battleship", 4, cover),
+    ...ships("battleship", 2, cover),
     ...ships("destroyer", 3, cover),
     craft("infantry", "infantry"), craft("infantry", "infantry"), craft("infantry", "infantry"),
     craft("infantry", "infantry"), craft("infantry", "infantry"), craft("infantry", "assaultInfantry"),
@@ -204,7 +207,7 @@ const waves = {
   firstDay: 17,
   everyDays: 2,
   // Each wave a fixed 20,000 more than the one before, so the waves grow steadily rather than faster
-  // and faster (23-survival §4). Wave 10 matches the second landing without its Landing Craft.
+  // and faster (23-survival §4).
   budget: 200000,
   growth: 0,
   step: 20000,
