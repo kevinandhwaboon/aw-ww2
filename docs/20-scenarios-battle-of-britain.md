@@ -80,7 +80,7 @@ The ratio follows August 1940: about 800 Bf 109s and 220 Bf 110s against about 7
 
 ### How it plays
 
-- **Germany has to win the air first.** Its barges cross in a day but can't unload on the cliffs or past the pillboxes without a beach, and five Destroyers and the RAF's Bombers wait for them (a Destroyer does 50% to a Landing Craft, a Bomber 95%). So Germany's Bombers must sink the Royal Navy and silence the guns, and its Fighters must clear the RAF's Fighters out of the way (a Fighter does 100% to a Bomber, which can't fire back).
+- **Germany has to win the air first.** Its barges cross in a day but can't unload on the cliffs or past the pillboxes without a beach, and five Destroyers and the RAF's Bombers wait for them (a Destroyer does 50% to a Landing Craft, a Bomber 55%). So Germany's Bombers must sink the Royal Navy (a slow job since 2026-11-29: a Bomber does only 30% to a Destroyer, 03-combat §5c) and silence the guns, and its Fighters must clear the RAF's Fighters out of the way (a Fighter does 100% to a Bomber, which can't fire back).
 - **The Bf 109 is short-legged.** German Fighters reach Kent and the sector stations south of London and get home; London itself only from Wissant. Escorting a raid to London means a four-day round trip with no fuel to spare.
 - **The RAF fights over home, outnumbered.** Its five Fighters take off from airfields a day's flight from any raid and refuel and repair on the spot, but a fighter lost is replaced only at six airfields, one a day each. Radar tells it where to send them.
 - **Radar first.** Germany's best opening is to find and bomb the radar stations, so that its raids arrive unseen, while keeping its own fighters over the bombers.

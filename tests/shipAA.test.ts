@@ -49,28 +49,28 @@ describe("return-fire AA on Battleships and Carriers (03-combat §2, §5d)", () 
     }
   });
 
-  it("a Battleship fires back at a Dive Bomber that bombs it: 40% in, then 15% at the Battleship's reduced 6 HP is 9% back", () => {
+  it("a Battleship fires back at a Dive Bomber that bombs it: 55% in, then 15% at the Battleship's reduced 5 HP is 7% back", () => {
     const { state, combat } = fight(duel({ type: "diveBomber" }, { type: "battleship" }));
-    expect(combat.attack.damage).toBe(40);
-    expect(combat.counter).toMatchObject({ weapon: "secondary", damage: 9 });
-    expect(unit(state, 0).hp).toBe(91);
+    expect(combat.attack.damage).toBe(55);
+    expect(combat.counter).toMatchObject({ weapon: "secondary", damage: 7 });
+    expect(unit(state, 0).hp).toBe(93);
   });
 
-  it("a Carrier fires back at a Torpedo Bomber: 60% in, then 15% at the Carrier's reduced 4 HP is 6% back", () => {
+  it("a Carrier fires back at a Torpedo Bomber: 75% in, then 15% at the Carrier's reduced 3 HP is 4% back", () => {
     const { state, combat } = fight(duel({ type: "torpedoBomber" }, { type: "carrier" }));
-    expect(combat.attack.damage).toBe(60);
-    expect(combat.counter).toMatchObject({ weapon: "secondary", damage: 6 });
-    expect(unit(state, 0).hp).toBe(94);
+    expect(combat.attack.damage).toBe(75);
+    expect(combat.counter).toMatchObject({ weapon: "secondary", damage: 4 });
+    expect(unit(state, 0).hp).toBe(96);
   });
 
   it("the damage forecast shows the return fire", () => {
     const state = duel({ type: "diveBomber" }, { type: "battleship" });
-    expect(forecast(state, unit(state, 0), unit(state, 1))?.counter).toEqual({ min: 9, max: 9 });
+    expect(forecast(state, unit(state, 0), unit(state, 1))?.counter).toEqual({ min: 7, max: 7 });
   });
 
   it("it needs no ammo: a Battleship with its main guns empty still fires back, and keeps 0 ammo", () => {
     const { state, combat } = fight(duel({ type: "diveBomber" }, { type: "battleship", ammo: 0 }));
-    expect(combat.counter?.damage).toBe(9);
+    expect(combat.counter?.damage).toBe(7);
     expect(unit(state, 1).ammo).toBe(0);
   });
 
@@ -90,7 +90,7 @@ describe("return-fire AA on Battleships and Carriers (03-combat §2, §5d)", () 
   });
 
   it("a ship sunk by the strike doesn't fire back", () => {
-    const { combat } = fight(duel({ type: "bomber" }, { type: "carrier", hp: 50 }));
+    const { combat } = fight(duel({ type: "diveBomber" }, { type: "carrier", hp: 50 }));
     expect(combat.defender.destroyed).toBe(true);
     expect(combat.counter).toBeNull();
   });

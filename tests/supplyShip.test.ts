@@ -148,8 +148,8 @@ describe("the Supply Ship (01-units §4, 05-supply-transport §3a)", () => {
     expect(unit(nextRound(state).state, 1)).toMatchObject({ ammo: 1, hp: 50 });
   });
 
-  it("is as easy to sink as a Landing Craft: Submarines, Bombers and Battleships hit it for 95 (03-combat §5b)", () => {
-    for (const attacker of ["submarine", "bomber", "battleship", "torpedoBoat", "destroyer", "torpedoBomber"] as const) {
+  it("is as easy to sink as a Landing Craft: Submarines and Battleships hit it for 95 (03-combat §5b)", () => {
+    for (const attacker of ["submarine", "bomber", "battleship", "torpedoBoat", "destroyer", "diveBomber", "torpedoBomber"] as const) {
       expect(baseDamage(attacker, "supplyShip"), attacker).toEqual(baseDamage(attacker, "landingCraft"));
     }
     expect(baseDamage("submarine", "supplyShip")?.base).toBe(95);

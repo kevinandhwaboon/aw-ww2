@@ -127,9 +127,9 @@ Unarmed units (Halftrack, Transport Aircraft, Landing Craft, Carrier) have no at
 | AA | 65 | 75 | 90 | 75 | 75 | — | — | — | — | — | — | — | — |
 | Flak | 67 | 67 | 73 | 67 | 67 | — | — | — | — | — | — | — | — |
 | Ftr | 55 | 50 | 100 | 100 | 100 | — | — | — | 5 | 10 | — | 5 | — |
-| Bmr | — | — | — | — | — | 75 | 85 | 95 | 95 | 95 | 85 | 95 | 55 |
-| Dive | — | — | — | — | — | 40 | 45 | 50 | 50 | 50 | 45 | 50 | 30 |
-| TBmr | — | — | — | — | — | 60 | 60 | — | 60 | 60 | 60 | 60 | — |
+| Bmr | — | — | — | — | — | 35 | 30 | 35 | 55 | 25 | 40 | 55 | 55 |
+| Dive | — | — | — | — | — | 55 | 65 | 70 | 70 | 60 | 75 | 70 | 30 |
+| TBmr | — | — | — | — | — | 75 | 65 | — | 65 | 65 | 75 | 65 | — |
 | BB | — | — | — | — | — | 50 | 85 | 95 | 95 | 95 | 60 | 95 | 55 |
 | DD | 55* | 65* | 105* | 65* | 65* | 10 | 40 | 90 | 50 | 85 | 10 | 50 | 20 |
 | Sub | — | — | — | — | — | 55 | 25 | 55 | 95 | 75 | 75 | 95 | — |
@@ -150,8 +150,9 @@ Unarmed units (Halftrack, Transport Aircraft, Landing Craft, Carrier) have no at
 - **Assault Infantry** is the best ground unit vs. fortifications (65).
 - **Submerged submarines** can only be attacked by Destroyers and Submarines (dive rules in 05-supply-transport §9). That includes counters: a unit that can't attack one can't counter it either.
 - **Ships in port** get the Port's 3 stars. Ships at sea get 0, and on Reef 1 (02-terrain §3).
-- **Dive Bomber** values are about half the Bomber's, and **Torpedo Bomber** values are 60 against every surface ship and nothing else (decided 2026-11-09 at 120; halved on 2026-11-14 at the developer's request, because one torpedo sank a full-strength Carrier. Now a full-strength Torpedo Bomber leaves a ship at sea on about 4 HP, and two sink it). Air defenses hit both as hard as they hit a Bomber, except Fighters, which hit them for 100 and a Bomber for 50 (since 2026-11-19).
-- **Carrier** values are a first guess, from memory of the original's carrier (Battleship 60, Bomber 85, Submarine 75; not confirmed) and intuition elsewhere: thin armor, so torpedoes and bombs hurt it most. It can't attack, and only counters aircraft, weakly (§5d).
+- **Bombers against ships** (2026-11-29, at the developer's request): 25–55, down from 75–95. In WW2, level bombers dropping from medium or high altitude almost never hit a warship at sea: a bomb took half a minute to fall and the ship turned away (at Midway, the B-17s scored no hits on the Japanese carriers). The slow, unarmored ships (Landing Craft and Supply Ship) still take 55; the fast, small ones take least (Torpedo Boat 25, Destroyer 30).
+- **Dive Bomber** values are about half the Bomber's on land and against fortifications, but **55–75 against ships** (40–50 until 2026-11-29): dive bombers were the great ship-killers of the war, and Carriers, with their flight decks full of fuel and bombs, suffered most (75). **Torpedo Bomber** values are 75 against Battleships and Carriers, 65 against every other surface ship, and nothing else (decided 2026-11-09 at 120; halved to 60 on 2026-11-14 at the developer's request, because one torpedo sank a full-strength Carrier; raised on 2026-11-29 at the developer's request). Even with the best luck (+9), one torpedo or dive bomb leaves a full-strength ship at sea on at least 1 HP, so two are needed to sink it. Air defenses hit both as hard as they hit a Bomber, except Fighters, which hit them for 100 and a Bomber for 50 (since 2026-11-19).
+- **Carrier** values are a first guess, from memory of the original's carrier (Battleship 60, Bomber 85, Submarine 75; not confirmed) and intuition elsewhere: thin armor, so torpedoes and dive bombs hurt it most. The Bomber's 85 became 40 on 2026-11-29 (see above). It can't attack, and only counters aircraft, weakly (§5d).
 - Land units can attack ships only when adjacent (coastal tiles); indirect units use their normal range.
 
 ### 5d. Return-fire AA (added 2026-11-14)
@@ -163,7 +164,7 @@ At the developer's request, Battleships and Carriers have anti-aircraft fire, de
 | BB | 10* | 10* | 15* | 15* | 15* |
 | CV | 10* | 10* | 15* | 15* | 15* |
 
-In play only Bombers, Dive Bombers and Torpedo Bombers attack these ships, so those are the columns that matter. Example: a full-strength Dive Bomber hits a Battleship at sea for 40%; the Battleship, down to 6 HP, fires back for 9%. Bombers (high-level bombing) take less than the low-flying Dive and Torpedo Bombers.
+In play only Bombers, Dive Bombers and Torpedo Bombers attack these ships, so those are the columns that matter. Example: a full-strength Dive Bomber hits a Battleship at sea for 55%; the Battleship, down to 5 HP, fires back for 7%. Bombers (high-level bombing) take less than the low-flying Dive and Torpedo Bombers.
 
 ## 6. Veterancy (combat experience)
 

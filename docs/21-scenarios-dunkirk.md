@@ -92,7 +92,7 @@ The UK starts with a few more units than Germany but far fewer guns and tanks, a
 
 - **The arithmetic:** a Landing Craft carries 2 units and makes a round trip every two days (load and cross one day, sail back the next), so it brings home about 1 unit a day. Six craft over 8 days can carry about 45 at best, before losses. The UK can build more at Dover and Ramsgate (12,000 each), but its income is small.
 - **The UK's dilemma:** every Infantry on a boat is one fewer on the canal. The vehicles and guns don't count, so they're the natural rearguard, as in 1940, when the guns were spiked and the lorries burned.
-- **Germany's choices:** break the perimeter and take Dunkirk (an outright win), or let the Luftwaffe sink the boats and run the clock down. The Bombers do 95% to a Landing Craft (03-combat §5c) and can't be fought off by the boats, only by RAF Fighters and the Destroyers' AA.
+- **Germany's choices:** break the perimeter and take Dunkirk (an outright win), or let the Luftwaffe sink the boats and run the clock down. The Bombers do 55% to a Landing Craft (95% until 2026-11-29, 03-combat §5c) and can't be fought off by the boats, only by RAF Fighters and the Destroyers' AA.
 - **Without the Halt Order** the panzers on the Aa are 4 squares from Bergues on day 1. The UK's first turns go to holding the west flank and blowing the canal bridges.
 
 ### Fog of war
