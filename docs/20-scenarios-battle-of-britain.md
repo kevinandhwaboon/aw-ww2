@@ -125,6 +125,8 @@ Eight Greedy-vs-Greedy games (seeds 1–8) after the revision: **the UK won ever
 
 Before the revision (8 RAF Fighters and 2 Bombers on ten airfields, no fog, no radar), the results were much the same against the computer; the developer, playing, found the UK clearly favored.
 
+**After Bombers were weakened against ships (2026-11-29, 03-combat §5c)**, seeds 1–8, against the same seeds before: Greedy-vs-Greedy is unchanged, the UK winning every game on day 15. As a campaign mission (Greedy as the UK, the campaign's computer as Germany) Germany's wins fell from 2 of 8 to **0 of 8**: its Bombers now hit a ship for 29% on average instead of 60%, and sink about 3 Destroyers a game instead of 6, so it rarely sinks the 4 warships that release its barges (22-campaign §5). A Dive Bomber for Germany (the Stuka, once it has art) or a lower `SHIPS_TO_SINK` would give it back a way to clear the Channel.
+
 ## 2. Known gaps
 
 - **Radar can't be repaired.** In 1940 most stations bombed were back on the air within hours (Ventnor took a week). Here a damaged station never heals, since it's never on a property, and a destroyed one is gone; this favors Germany.

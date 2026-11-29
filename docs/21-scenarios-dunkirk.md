@@ -160,6 +160,8 @@ AI against AI (the standard Greedy on both sides, Skirmish setup), with the 9-sq
 
 The UK AI usually brings home 8 to 10 men before the pocket falls, so the target sits on a step: 10 is near even, 11 is lopsided. All three ways to win come up at 10. Before widening the Channel, with one-day crossings, the AI got 17 home every game, so any target from 15 to 17 was a UK win by day 5 and 18 a German one.
 
+After Bombers were weakened against ships (2026-11-29, 03-combat §5c), seeds 1–8 played the same before and after: Germany won 3 of 8 Skirmish games and 5 of 8 campaign missions either way, and as many men got home (74 before, 75 after, across the 8 Skirmish games). German Bombers still sink about as many ships, Landing Craft now rather than Destroyers; the campaign's computer for Germany attacks the perimeter and never bombed the boats at all.
+
 ### Computer opponent
 
 - **As Germany** (the default) the computer needs nothing new: it attacks toward Dunkirk, a capture objective (09-ai §4i), and its Bombers hit ships.
