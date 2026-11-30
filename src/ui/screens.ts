@@ -38,6 +38,8 @@ export interface TitleChoices {
   readonly campaign: () => void;
   /** Opens the Survival screen (23-survival §7). */
   readonly survival: () => void;
+  /** Opens the tutorial's lessons (25-tutorial). */
+  readonly tutorial: () => void;
   /** The game to carry on, if there is one. */
   readonly resume: ResumeChoice | null;
   /** Maps the title's moving pictures may be drawn with besides the Skirmish ones, such as the survival maps. */
@@ -79,6 +81,7 @@ export function showTitleScreen(root: HTMLElement, scenarios: readonly Scenario[
     campaign: () => title.campaign(),
     skirmish: () => showMapSelect(root, scenarios, defaults, onStart, title),
     survival: () => title.survival(),
+    tutorial: () => title.tutorial(),
   };
   const maps = [...scenarios, ...(title.showcase ?? [])];
   const cards = el("div", "title-modes");

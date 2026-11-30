@@ -4,7 +4,7 @@
 import Phaser from "phaser";
 import { aiStep, type AiPlayer } from "./ai/player";
 import { apply } from "./engine/apply";
-import type { Command } from "./engine/commands";
+import type { Command, GameEvent } from "./engine/commands";
 import { inBounds, terrainAt, type Point } from "./engine/map";
 import type { WeatherId } from "./engine/data/weather";
 import { fogInGame } from "./engine/weather";
@@ -51,6 +51,13 @@ export interface SessionOptions {
   readonly pad: boolean;
   readonly onNewGame: () => void;
   /**
+   * Called once each accepted order has played out on screen, the computer's included: the tutorial's
+   * coach (25-tutorial §2) reads the game here to move on to its next instruction.
+   */
+  readonly onOrderPlayed?: (state: GameState, command: Command, events: readonly GameEvent[]) => void;
+  /** Called as the cursor moves, with whether it's in the top half of the view (the tutorial's coach sits away from it). */
+  readonly onCursorHalf?: (inTopHalf: boolean) => void;
+  /**
    * What the results screen offers after the game (22-campaign §7): the button's label in place of
    * New Game, and a line on what the game won, such as the next campaign mission. New Game without it.
    */
@@ -91,7 +98,7 @@ const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 /** Pause before each AI unit acts, so its moves can be followed (09-ai §5). */
 const AI_PAUSE_MS = 250;
 
-export function startSession({ gameRoot, uiRoot, game: initial, resumed, onChange, passDevice, battleScenes, debug, ais, pad, onNewGame, afterGame }: SessionOptions): Session {
+export function startSession({ gameRoot, uiRoot, game: initial, resumed, onChange, passDevice, battleScenes, debug, ais, pad, onNewGame, onOrderPlayed, onCursorHalf, afterGame }: SessionOptions): Session {
   /** Aborted by end(): removes every listener the session added to the page. */
   const listening = new AbortController();
   let ended = false;
@@ -220,6 +227,7 @@ export function startSession({ gameRoot, uiRoot, game: initial, resumed, onChang
     if (!inBounds(state.map, cursor)) return;
     const onLeft = scene.tileInLeftHalf(cursor);
     hud.update(shownGame(), onLeft);
+    onCursorHalf?.(scene.tileInTopHalf(cursor));
     // While an aircraft is out on its Carrier being launched, the panel describes it.
     tileInfoPanel.show(scene.shownState(), cursor, onLeft, viewer !== null && !tileInSight(state, cursor, viewer));
     unitPanel?.show(state, unitAt(seen(state), cursor));
@@ -302,6 +310,7 @@ export function startSession({ gameRoot, uiRoot, game: initial, resumed, onChang
       controller.finish();
       results.show(state, onNewGame, afterGame?.label(state), afterGame?.note(state) ?? null, afterGame?.heading?.(state) ?? null);
     }
+    onOrderPlayed?.(state, command, result.events);
     if (aiTurn()) void runAi();
     return true;
   }
