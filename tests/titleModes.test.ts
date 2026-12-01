@@ -4,8 +4,8 @@ import { shotPlan } from "../src/ui/featurePlan";
 import { TITLE_MODES } from "../src/ui/titleModes";
 
 describe("The title screen's ways to play (00-master-design §12)", () => {
-  it("offers Campaign, Skirmish and Survival, in that order", () => {
-    expect(TITLE_MODES.map((m) => m.name)).toEqual(["Campaign", "Skirmish", "Survival"]);
+  it("offers Campaign, Skirmish, Survival and the Tutorial, in that order", () => {
+    expect(TITLE_MODES.map((m) => m.name)).toEqual(["Campaign", "Skirmish", "Survival", "Tutorial"]);
   });
 
   it("each way to play says what it is", () => {

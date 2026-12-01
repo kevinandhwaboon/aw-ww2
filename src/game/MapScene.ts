@@ -197,6 +197,12 @@ export class MapScene extends Phaser.Scene implements MapView {
     return inLeftHalf(tile.x * TILE_SIZE + TILE_SIZE / 2, this.scroll.x, this.viewSize().width);
   }
 
+  /** Whether the tile is in the top half of the view, so a panel over the map can sit away from it. */
+  tileInTopHalf(tile: Point): boolean {
+    if (!this.created) return tile.y < this.state.map.height / 2;
+    return inLeftHalf(tile.y * TILE_SIZE + TILE_SIZE / 2, this.scroll.y, this.viewSize().height);
+  }
+
   /** Moves the view at once, kept inside the map and on whole screen pixels. */
   private scrollTo(target: Scroll): void {
     const clamped = clampScroll(target, this.viewSize(), this.mapSize());

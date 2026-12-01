@@ -586,9 +586,16 @@ body {
 
 .title-modes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   text-align: left;
+}
+
+/* Four cards don't fit side by side on a tablet: two rows of two. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .title-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .title-mode {
@@ -1407,4 +1414,116 @@ body.pad-layout {
   flex: none;
   padding: 2px 10px;
   font-size: 12px;
+}
+
+/* The tutorial's coach (25-tutorial §2): the current instruction, over the bottom middle of the map,
+   between the tile info panels in the corners. */
+.coach {
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(460px, calc(100vw - 32px));
+  z-index: 1;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coach-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.coach-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coach-count {
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.coach-text {
+  line-height: 1.4;
+}
+
+.coach-note {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--accent);
+}
+
+.coach-btn {
+  font-size: 11px;
+  padding: 1px 8px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* At the top while the cursor is in the bottom half of the map, so it never hides what's being done. */
+.coach.coach-top {
+  bottom: auto;
+  top: 16px;
+}
+
+/* On narrower screens it would meet the HUD and the tile info in the corners: under or above them. */
+@media (max-width: 1000px) {
+  .coach {
+    bottom: 136px;
+  }
+
+  .coach.coach-top {
+    top: 96px;
+  }
+}
+
+/* With the game pad, over the bottom of the game screen, above the square info. */
+.pad-layout .coach {
+  top: auto;
+  bottom: calc(100% - var(--pad-screen-top) - var(--pad-screen-h) + 4px);
+  width: calc(100vw - 16px);
+  font-size: 11px;
+  padding: 3px 8px;
+  gap: 2px;
+}
+
+/* With the pad the game screen is small: the lesson's name gives way to the step and the instruction. */
+.pad-layout .coach-title {
+  display: none;
+}
+
+.pad-layout .coach-head {
+  justify-content: flex-end;
+  font-size: 10px;
+}
+
+.pad-layout .coach-text {
+  line-height: 1.25;
+}
+
+.pad-layout .coach.coach-top {
+  top: calc(var(--pad-screen-top) + 4px);
+  bottom: auto;
+}
+
+.tutorial-wrap {
+  margin: 8px 0 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.tutorial-controls {
+  opacity: 0.8;
+  font-size: 13px;
 }

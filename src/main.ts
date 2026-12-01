@@ -23,6 +23,9 @@ import { readAutosave, writeAutosave, type Autosave } from "./autosave";
 import { createGame } from "./engine/setup";
 import type { GameState } from "./engine/state";
 import { startGamepad } from "./ui/gamepad";
+import { currentStep, EMPTY_LOG, HOLD_STILL, LESSONS, withOrder, type Lesson } from "./tutorial/lessons";
+import { readTutorial, withLesson, writeTutorial } from "./tutorial/progress";
+import { attackNote, createCoach, showTutorial, type Coach } from "./ui/tutorial";
 
 const url = parseUrlOptions(new URLSearchParams(window.location.search));
 setPolish(url.polish);
@@ -83,6 +86,7 @@ function titleChoices(game: HTMLElement, ui: HTMLElement, resume: ResumeChoice |
   return {
     campaign: () => openCampaign(game, ui, resume),
     survival: () => openSurvival(game, ui, resume),
+    tutorial: () => openTutorial(game, ui, resume),
     resume,
     showcase: SURVIVAL_SCENARIOS,
     notes: titleNotes(),
@@ -90,7 +94,7 @@ function titleChoices(game: HTMLElement, ui: HTMLElement, resume: ResumeChoice |
 }
 
 /** The player's progress under each way to play on the title screen. */
-function titleNotes(): { campaign?: string; survival?: string } {
+function titleNotes(): { campaign?: string; survival?: string; tutorial?: string } {
   const missions = campaign.map((e) => e.mission);
   const won = missionsWon(missions, readProgress(store));
   const records = readRecords(store);
@@ -98,9 +102,12 @@ function titleNotes(): { campaign?: string; survival?: string } {
     const run = bestRun(records, e.scenario.id);
     return run ? [`${e.scenario.name}: wave ${run.wave}`] : [];
   });
+  const done = readTutorial(store);
+  const lessonsDone = LESSONS.filter((l) => done.includes(l.id)).length;
   return {
     ...(won > 0 ? { campaign: `${won} of ${missions.length} missions won` } : {}),
     ...(best.length > 0 ? { survival: `Best · ${best.join(" · ")}` } : {}),
+    ...(lessonsDone > 0 ? { tutorial: `${lessonsDone} of ${LESSONS.length} lessons done` } : {}),
   };
 }
 
@@ -118,6 +125,60 @@ function openSurvival(game: HTMLElement, ui: HTMLElement, resume: ResumeChoice |
     backToTitle(game, ui, resume),
     at,
   );
+}
+
+/** The tutorial screen (25-tutorial §1); X goes back to the title. `at` picks the lesson it opens on. */
+function openTutorial(game: HTMLElement, ui: HTMLElement, resume: ResumeChoice | null, at?: string): void {
+  showTutorial(ui, LESSONS, readTutorial(store), (lesson) => startLesson(game, ui, lesson, resume), backToTitle(game, ui, resume), at);
+}
+
+/**
+ * Plays one lesson (25-tutorial §2): the lesson's map against an enemy that holds still, with the
+ * coach over it. Each order that plays out may move the coach on; past the last step the lesson is
+ * complete and kept as done. Not autosaved, so a game left unfinished stays the one to Continue.
+ */
+function startLesson(game: HTMLElement, ui: HTMLElement, lesson: Lesson, resume: ResumeChoice | null): void {
+  let log = EMPTY_LOG;
+  let step = 0;
+  let finished = false;
+  // Made after the session, whose first cursor updates, while it starts, find no coach yet.
+  let coach: Coach | null = null;
+  const leave = (then: () => void) => () => {
+    // An order still playing out when the lesson is left mustn't move a coach that's gone.
+    finished = true;
+    session.end();
+    then();
+  };
+  const toMenu = leave(() => openTutorial(game, ui, resume, lesson.id));
+  const session = startSession({
+    gameRoot: game,
+    uiRoot: ui,
+    game: newGame(lesson.scenario, { ...defaults, luck: false, fog: false, computer: [1], commanders: [null, null] }),
+    resumed: false,
+    onChange: () => {},
+    passDevice: false,
+    battleScenes: defaults.battleScenes,
+    ais: [null, HOLD_STILL],
+    debug: url.debug,
+    pad: padLayout,
+    onNewGame: toMenu,
+    onCursorHalf: (top) => coach?.placeAwayFrom(top),
+    onOrderPlayed: (state, command, events) => {
+      if (finished) return;
+      log = withOrder(log, command, events);
+      step = currentStep(lesson, state, log, step);
+      if (step < lesson.steps.length) {
+        coach?.show(step, attackNote(events));
+        return;
+      }
+      finished = true;
+      writeTutorial(store, withLesson(readTutorial(store), lesson.id));
+      const next = LESSONS[LESSONS.indexOf(lesson) + 1] ?? null;
+      coach?.complete(next, leave(() => next && startLesson(game, ui, next, resume)), toMenu);
+    },
+  });
+  coach = createCoach(ui, lesson, LESSONS.indexOf(lesson) + 1, leave(() => startLesson(game, ui, lesson, resume)), toMenu);
+  coach.show(step, null);
 }
 
 /** The high scores before this game, kept so the results can say where it placed. */

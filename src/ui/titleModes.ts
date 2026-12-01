@@ -4,7 +4,7 @@
 
 import type { FeatureShot } from "./theaters";
 
-export type TitleModeId = "campaign" | "skirmish" | "survival";
+export type TitleModeId = "campaign" | "skirmish" | "survival" | "tutorial";
 
 export interface TitleMode {
   readonly id: TitleModeId;
@@ -65,6 +65,21 @@ export const TITLE_MODES: readonly TitleMode[] = [
       defender: { kind: "destroyer", nation: "japan", terrain: "sea" },
       weapon: "primary",
       counter: null,
+      crop: WIDE,
+    },
+  },
+  {
+    id: "tutorial",
+    name: "Tutorial",
+    description: "New to the game? Three short hands-on lessons: moving troops, capturing and building, and which units beat which.",
+    scenario: "normandy",
+    caption: "Basic training",
+    shot: {
+      kind: "battle",
+      attacker: { kind: "assaultInfantry", nation: "us", terrain: "plains" },
+      defender: { kind: "mediumTank", nation: "germany", terrain: "plains" },
+      weapon: "primary",
+      counter: "secondary",
       crop: WIDE,
     },
   },
