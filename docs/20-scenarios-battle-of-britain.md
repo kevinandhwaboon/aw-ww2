@@ -128,7 +128,7 @@ Before the revision (8 RAF Fighters and 2 Bombers on ten airfields, no fog, no r
 
 **After Bombers were weakened against ships (2026-11-29, 03-combat §5c)**, seeds 1–8, against the same seeds before: Greedy-vs-Greedy is unchanged, the UK winning every game on day 15. As a campaign mission (Greedy as the UK, the campaign's computer as Germany) Germany's wins fell from 2 of 8 to **0 of 8**: its Bombers now hit a ship for 29% on average instead of 60%, and sink about 3 Destroyers a game instead of 6, so it rarely sinks the 4 warships that release its barges (22-campaign §5). A Dive Bomber for Germany (the Stuka, once it has art) or a lower `SHIPS_TO_SINK` would give it back a way to clear the Channel.
 
-**The campaign mission rebuilt (2026-12-02, 22-campaign §5):** at the developer's request Germany no longer starts with troops or towns in England. Instead it gets 3 more Fighters, 2 more Bombers, 4 Stukas and three loaded barges off the invasion ports, and its barges wait at the French ports until 4 warships are sunk. With the standard AI's spending fixed (09-ai §4n), its plan spending on aircraft and +50% income, the Allied AI wins 5 of 20, down from 20 of 20.
+**The campaign mission rebuilt (2026-12-02, 22-campaign §5):** at the developer's request Germany no longer starts with troops or towns in England. Instead it gets 3 more Fighters, 2 more Bombers, 4 Stukas and three loaded barges off the invasion ports, and its barges wait at the French ports until 4 warships are sunk. With the standard AI's spending fixed (09-ai §4n), its plan spending on aircraft and +50% income, the Allied AI wins 6 of 20, down from 20 of 20.
 
 ## 2. Known gaps
 
