@@ -1,7 +1,7 @@
 # Topic Doc 20: The Battle of Britain
 
 **Status:** built (v0), 2026-11-19, at the developer's request ("focused on aerial fighting and bombing runs"). Revised the same day after the developer played it and found it favored Britain: always in fog of war, Chain Home radar stations, fewer RAF airfields and aircraft in the 1940 ratio. Balance untested beyond computer-vs-computer games.
-**Last updated:** 2026-11-19 (fog, radar, rescaled air forces)
+**Last updated:** 2026-12-02 (Stukas; the campaign mission starts with nothing in England)
 **Depends on:** 01-units (aircraft, Landing Craft, Radar Station §2a), 02-terrain, 03-combat, 05-supply-transport (fuel, landings), 12-weather (rain), 19-fog-of-war (§1 fog always on, §2a radar). **Feeds:** 00-master-design §8, 09-ai (known gaps).
 
 ---
@@ -101,7 +101,7 @@ The UK moves first, as the Allies do on every built-in map. Its first turn stand
 ### Build lists
 
 - **United Kingdom:** Fighter, Bomber; Destroyer, Torpedo Boat; land units except Heavy Tank and Rocket Artillery (none in 1940). Never a Radar Station: no unit list offers one (01-units §2a). No Landing Craft, Battleship, Carrier or Submarine: the Home Fleet's heavy ships stayed in Scapa Flow, out of range of the Luftwaffe.
-- **Germany:** Fighter, Bomber; **Landing Craft** (the barges, at its ports); Infantry, Assault Infantry, Mortar, Light and Medium Tank, Artillery, Mobile AA, Flak Gun. No warships: after Norway the Kriegsmarine had almost no destroyers left. No Transport Aircraft: the computer spent its money on them and lost them all to British Fighters, and Sea Lion's paratroopers were a small part of the plan. No Dive Bomber: Germany has no Stuka art yet (08-art-pipeline §17), though the Stuka fought here until it was withdrawn on 18 August after heavy losses.
+- **Germany:** Fighter, Bomber, **Dive Bomber** (the Ju 87 Stuka, since 2026-12-02); **Landing Craft** (the barges, at its ports); Infantry, Assault Infantry, Mortar, Light and Medium Tank, Artillery, Mobile AA, Flak Gun. No warships: after Norway the Kriegsmarine had almost no destroyers left. No Transport Aircraft: the computer spent its money on them and lost them all to British Fighters, and Sea Lion's paratroopers were a small part of the plan. The Stuka fought here until it was withdrawn on 18 August after heavy losses; it was left off this list until Germany had Stuka art, and added on 2026-12-02 (08-art-pipeline §17). It has a Bomber's targets, hits ships harder and land targets about half as hard (03-combat §5c), and has no fuel modifier, so like the real Ju 87 it is short-legged: from Wissant it can strike about 13 squares out and fly home, which covers the Strait, Dover and Hawkinge but none of the sector stations round London.
 
 ### Victory
 
@@ -113,6 +113,7 @@ The UK moves first, as the Allies do on every built-in map. Its first turn stand
 
 - **Germany's Landing Craft** is a Sea Lion barge (*Prahm*), a Rhine barge converted for the invasion: a long, low, blunt hull with an open hold and a wheelhouse aft (`de-naval-32-*.png`, LC row). Its battle scene is still the generic German landing craft on an LCT hull.
 - **The Radar Station** (UK): on the map, two Chain Home lattice masts over a transmitter hut (`uk-radar-32-*.png`, `tools/art/radar32.mjs`); in battle scenes, three tall masts that topple one by one as it loses HP.
+- **The Ju 87 Stuka** (since 2026-12-02), Germany's Dive Bomber: on the map, the inverted gull wing, fixed spatted legs, a long canopy and the bomb under the belly (`de-air-32-*.png`, DB row); in battle scenes the same, side-on, with mottle and the Balkenkreuz.
 - The map select features Ju 88s bombing a Chain Home station, and its description explains the radar.
 
 ### How it's made
@@ -127,12 +128,14 @@ Before the revision (8 RAF Fighters and 2 Bombers on ten airfields, no fog, no r
 
 **After Bombers were weakened against ships (2026-11-29, 03-combat §5c)**, seeds 1–8, against the same seeds before: Greedy-vs-Greedy is unchanged, the UK winning every game on day 15. As a campaign mission (Greedy as the UK, the campaign's computer as Germany) Germany's wins fell from 2 of 8 to **0 of 8**: its Bombers now hit a ship for 29% on average instead of 60%, and sink about 3 Destroyers a game instead of 6, so it rarely sinks the 4 warships that release its barges (22-campaign §5). A Dive Bomber for Germany (the Stuka, once it has art) or a lower `SHIPS_TO_SINK` would give it back a way to clear the Channel.
 
+**The campaign mission rebuilt (2026-12-02, 22-campaign §5):** at the developer's request Germany no longer starts with troops or towns in England. Instead it gets 3 more Fighters, 2 more Bombers, 4 Stukas and three loaded barges off the invasion ports, and its barges wait at the French ports until 4 warships are sunk. The Allied AI wins 12 of 20, down from 20 of 20.
+
 ## 2. Known gaps
 
 - **Radar can't be repaired.** In 1940 most stations bombed were back on the air within hours (Ventnor took a week). Here a damaged station never heals, since it's never on a property, and a destroyed one is gone; this favors Germany.
 - **Radar shows exactly where every aircraft is.** Chain Home's plots were rough, and it couldn't track aircraft over land at all (the Observer Corps did that).
 - **Bombing an airfield does nothing to it.** In 1940 the Luftwaffe cratered the sector stations; here a Bomber can't hit an aircraft (01-units §3), and properties have no HP, so the only targets are units: ships, AA guns, ground troops and pillboxes. Damaged airfields that can't build or repair for a day would need a new rule.
-- **No Stuka**, no Bf 110 or Hurricane as their own units: the Fighter and Bomber stand for several types each.
+- No Bf 110 or Hurricane as their own units: the Fighter and Bomber stand for several types each.
 - **The RAF Bomber is drawn as a Lancaster**, which didn't fly until 1942. A Blenheim or Wellington would need new art.
 - **Luftflotte 3** in Normandy is off the map; its raids on Portsmouth and the south coast come from Le Touquet and Abbeville instead.
 - **No night bombing**, no Blitz damage to cities, and no pilot shortage (the RAF's real constraint by September), though the six airfields now limit how fast it replaces Fighters.

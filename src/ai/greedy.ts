@@ -216,6 +216,10 @@ class Brain extends ProductionBrain {
     // of our ports or airfields, or once the landing is nearer than home and within reach, rather
     // than turning for home just short of it (09-ai §4b, §4c).
     if ((isLandingCraft(unit.type) || isAirTransport(unit.type)) && unit.cargo.length > 0) {
+      // A map plan can hold a loaded transport back, as the Sea Lion barges wait for the Channel to
+      // be clear (22-campaign §6c). Its orders come before the ferry's own.
+      const ordered = this.mapPlan?.goals?.(this.state, unit);
+      if (ordered) return this.advance(unit, ordered, `plan${unit.id}:${ordered.map((p) => this.index(p)).join(",")}`);
       const ferry = this.planFerry(unit);
       if (ferry.kind === "idle" && ferry.hold) return ferry;
       if (ferry.kind === "advance") {

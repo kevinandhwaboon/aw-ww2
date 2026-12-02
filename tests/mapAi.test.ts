@@ -249,6 +249,26 @@ describe("the Battle of Britain's map AI: Sea Lion (22-campaign §6c)", () => {
     expect(battleOfBritainPlan().goals?.(state, barge)).toEqual([barge.pos]);
   });
 
+  it("in the air war the barges that start loaded at sea don't cross: on Germany's first turn they stay off the French ports with their troops aboard", async () => {
+    let state = game();
+    const ports = [{ x: 17, y: 13 }, { x: 19, y: 10 }, { x: 23, y: 9 }, { x: 26, y: 7 }];
+    const loaded = state.units.filter((u) => u.owner === 1 && u.type === "landingCraft" && u.cargo.length > 0).map((u) => u.id);
+    expect(loaded.length).toBeGreaterThan(0);
+    const ai = campaignAi("battle-of-britain");
+    for (let sent = 0; state.currentPlayer === 1 && sent < 400; sent++) {
+      const step = await aiStep(state, ai, sent);
+      expect(step.bug).toBeNull();
+      state = step.state;
+    }
+    expect(seaLionPhase(state)).toBe("airWar");
+    for (const id of loaded) {
+      const barge = state.units.find((u) => u.id === id);
+      if (!barge) throw new Error(`barge ${id} is gone`);
+      expect(barge.cargo, `barge ${id}`).toHaveLength(2);
+      expect(Math.min(...ports.map((p) => Math.abs(p.x - barge.pos.x) + Math.abs(p.y - barge.pos.y))), `barge ${id} at ${barge.pos.x},${barge.pos.y}`).toBeLessThanOrEqual(3);
+    }
+  });
+
   it("before the invasion, warships and radar stations are the targets worth most", () => {
     const state = game();
     const plan = battleOfBritainPlan();

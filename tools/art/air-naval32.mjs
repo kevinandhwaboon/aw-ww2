@@ -201,6 +201,13 @@ const ju88 = def("plane", {
   farWing: [[11, 12], [21, 12], [18, 4], [16, 4]], nearWing: [[10, 16], [22, 16], [19, 29], [15, 29]],
   farEngine: [15], nearEngine: [15], camo: [[11, 13, 15, 14]], cross: [17, 25],
 });
+// Ju 87 Stuka: the inverted gull wing, kinked down at the root and up again at the fixed legs in their
+// spats, a long canopy over pilot and gunner, a bomb on the crutch under the belly, the Balkenkreuz.
+const ju87 = def("plane", {
+  tail: 3, nose: 27, girth: 3, fin: 7, canopy: [12, 20], noseProp: 4, gear: [18], store: [14, 18],
+  farWing: [[12, 12], [21, 12], [19, 9], [18, 5], [16, 5], [15, 9]], nearWing: [[11, 16], [22, 16], [20, 20], [19, 26], [15, 26], [14, 20]],
+  camo: [[8, 12, 11, 13], [22, 14, 24, 15]], wingCamo: [[17, 23, 18, 24]], cross: [17, 22],
+});
 const ju52 = def("plane", {
   tail: 1, nose: 28, girth: 4, fin: 8, canopy: [23, 25], ribs: true, noseProp: 4, gear: [16, 21],
   farWing: [[10, 11], [22, 11], [19, 3], [15, 3]], nearWing: [[9, 17], [23, 17], [20, 30], [14, 30]],
@@ -448,6 +455,7 @@ export const deAir = [
   { code: "FT", name: "Fighter", real: "Bf 109", frames: frames(bf109), views: views(bf109) },
   { code: "BM", name: "Bomber", real: "Ju 88", frames: frames(ju88), views: views(ju88) },
   { code: "TA", name: "Transport Aircraft", real: "Ju 52", frames: frames(ju52), views: views(ju52) },
+  { code: "DB", name: "Dive Bomber", real: "Ju 87 Stuka", frames: frames(ju87), views: views(ju87) },
 ];
 export const deNaval = [
   { code: "DD", name: "Destroyer", real: "Z-class", frames: frames(zClass), views: views(zClass) },

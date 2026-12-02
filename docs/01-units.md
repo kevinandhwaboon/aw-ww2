@@ -74,7 +74,7 @@ Added at the developer's request for Sevastopol (15-scenarios-eastern-front §3)
 | Dive Bomber | Carrier strike, light | Flies from Carriers and airfields. Hits land units about half as hard as a Bomber, but ships harder (55–75%, since 2026-11-29), 1 bomb (2 until 2026-11-14), moves one less. Cannot attack air | SBD Dauntless / D3A (Japan) |
 | Torpedo Bomber | Carrier strike vs. ships | Flies from Carriers and airfields. 1 torpedo, which hits a Battleship or Carrier for 75% and any other surface ship for 65% (120% until 2026-11-14, 60% until 2026-11-29: two are needed to sink a full-strength ship). Can't attack land units, aircraft, submarines or fortifications | TBF Avenger / B5N (Japan) |
 
-Dive and Torpedo Bombers: added 2026-11-09 so Carriers carry their own lighter aircraft instead of Bombers. Built at airfields like other aircraft. Only the US, UK and Japan get them (they're carrier aircraft); Germany none.
+Dive and Torpedo Bombers: added 2026-11-09 so Carriers carry their own lighter aircraft instead of Bombers. Built at airfields like other aircraft. Only the US, UK and Japan get them as carrier aircraft. Germany gets the Dive Bomber alone, as the land-based Ju 87 Stuka, so far only on the Battle of Britain (decided 2026-12-02, 20-scenarios-battle-of-britain); it has no Torpedo Bomber.
 
 ## 4. Naval units (phase 2)
 

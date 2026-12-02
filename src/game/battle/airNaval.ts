@@ -1,10 +1,11 @@
 // Battle figures for aircraft (08-art-pipeline §18), seen side-on with the near wing below the
-// fuselage. US: P-51, B-26, C-47, SBD Dauntless, TBF Avenger. Germany: Bf 109, Ju 88, Ju 52.
+// fuselage. US: P-51, B-26, C-47, SBD Dauntless, TBF Avenger. Germany: Bf 109, Ju 88, Ju 52, Ju 87 Stuka.
 // Germany's carry the Balkenkreuz on the fuselage and wing, never the swastika on the fin.
 // Japan: A6M Zero, G4M, Ki-57, D3A (Val), B5N (Kate), each with the hinomaru on body and wing. Soviet Union: Yak-9, Il-2 Sturmovik (its
 // Bomber), Li-2. UK (and Canada): Spitfire, Lancaster, Dakota, Fairey Barracuda, Fairey Swordfish.
 // Italy: Macchi C.202, SM.79, SM.82, with the white fuselage band and the plain white rudder cross,
-// never the fasces or the Savoy crest. Germany, the Soviet Union and Italy have no carrier aircraft.
+// never the fasces or the Savoy crest. Germany's only dive bomber is the land-based Stuka; Germany,
+// the Soviet Union and Italy have no Torpedo Bombers.
 // Ships are in ships.ts.
 
 import { C, mix, shade, type Painter } from "./paint";
@@ -501,6 +502,21 @@ export const diveBomberRig: Rig = {
       sun(p, 2, 5, 2);
       p.line(10, 4, 11, 11, T.lo, 2);
       p.ellipse(11, 12, 3, 2, T.mid);
+      radialNose(p, 22, -5, 4, pose.t);
+    } else if (de(look)) {
+      // Ju 87 Stuka: the inverted gull wing, bent down at the root and up again outboard of the
+      // legs, fixed legs in big spats, a long framed canopy, mottle and the Balkenkreuz.
+      longCanopy(p, -8, 14, -12, T.deep);
+      mottle(p, -24, -4, 30, look);
+      balkenkreuz(p, -17, -1, 3, 0);
+      p.poly([[-10, 2], [0, 7], [14, 2], [12, 7], [2, 11], [-12, 7]], T.mid);
+      p.line(-10, 2, 0, 7, T.hi);
+      p.line(0, 7, 14, 2, T.hi);
+      balkenkreuz(p, -4, 6, 2, 0);
+      // The legs drop from the bend in the wing into their spats; dive brakes under the outer wing.
+      p.line(10, 5, 12, 11, T.lo, 2);
+      p.ellipse(12, 13, 3, 3, T.mid);
+      p.rect(-11, 8, 8, 1, C("battleSteelDark"));
       radialNose(p, 22, -5, 4, pose.t);
     } else {
       // SBD Dauntless: a long canopy for pilot and gunner, perforated dive flaps on the wing, a star.

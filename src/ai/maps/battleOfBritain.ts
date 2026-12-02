@@ -1,18 +1,21 @@
 // The Battle of Britain's map AI for Germany (22-campaign §6c): Sea Lion as planned. First the
-// Luftwaffe breaks the Royal Navy and the radar while the barges wait in port; then the invasion
-// goes over together and drives on Dover and Hawkinge. Germany knows only what it sees and what it
+// Luftwaffe breaks the Royal Navy and the radar while the barges wait in or just off port, loaded or
+// not; then the invasion goes over together and drives on Dover and Hawkinge. Germany knows only what it sees and what it
 // has sunk (22-campaign §6).
 
-import { distance, propertyDefAt, type GameState, type Unit, type UnitTypeId } from "../../engine";
+import { distance, propertyDefAt, type GameState, type Point, type Unit, type UnitTypeId } from "../../engine";
 import { isLandingCraft } from "../greedyBase";
 import type { MapPlan } from "../mapPlan";
 import { objectivePlan, objectivesToTake } from "./objectives";
 
 /** Royal Navy warships to sink before the barges sail (of 5 Destroyers and a Torpedo Boat). */
-export const SHIPS_TO_SINK = 5;
+export const SHIPS_TO_SINK = 4;
 
 /** The day the invasion sails whatever the Navy has left: the season is running out (day 15 ends it). */
 export const LAST_SAILING_DAY = 9;
+
+/** In the air war a barge keeps within this many squares of one of Germany's ports, so it can't be tempted across early. */
+export const BARGE_LEASH = 2;
 
 /** An attack on a warship or a radar station before the invasion is worth this much more, in funds. */
 export const AIR_WAR_BONUS = 8000;
@@ -60,6 +63,15 @@ export function battleOfBritainPlan(): MapPlan {
     },
 
     keepOff(state, unit) {
+      // The barges, loaded or not, stay off the English side until the invasion sails.
+      if (seaLionPhase(state) === "airWar" && isLandingCraft(unit.type)) {
+        const ports = ownPorts(state);
+        const away: Point[] = [];
+        for (let y = 0; y < state.map.height; y++) {
+          for (let x = 0; x < state.map.width; x++) if (!ports.some((p) => distance(p, { x, y }) <= BARGE_LEASH)) away.push({ x, y });
+        }
+        return away;
+      }
       return drive.keepOff?.(state, unit) ?? [];
     },
   };

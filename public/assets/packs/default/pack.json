@@ -508,7 +508,8 @@
       "rows": [
         "fighter",
         "bomber",
-        "transportAircraft"
+        "transportAircraft",
+        "diveBomber"
       ]
     },
     {
@@ -525,7 +526,8 @@
       "rows": [
         "fighter",
         "bomber",
-        "transportAircraft"
+        "transportAircraft",
+        "diveBomber"
       ]
     },
     {
@@ -542,7 +544,8 @@
       "rows": [
         "fighter",
         "bomber",
-        "transportAircraft"
+        "transportAircraft",
+        "diveBomber"
       ]
     },
     {
@@ -1082,7 +1085,8 @@
       "rows": [
         "fighter",
         "bomber",
-        "transportAircraft"
+        "transportAircraft",
+        "diveBomber"
       ]
     },
     {

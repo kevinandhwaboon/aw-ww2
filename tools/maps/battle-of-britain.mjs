@@ -474,7 +474,7 @@ const scenario = {
       name: "Germany",
       nation: "germany",
       funds: 20000,
-      buildable: ["infantry", "assaultInfantry", "mortar", "lightTank", "mediumTank", "artillery", "mobileAA", "flakGun", ...AIR, "landingCraft"],
+      buildable: ["infantry", "assaultInfantry", "mortar", "lightTank", "mediumTank", "artillery", "mobileAA", "flakGun", ...AIR, "diveBomber", "landingCraft"],
       facing: "left",
     },
   ],
