@@ -48,8 +48,8 @@ function reachable(from: Point, type: MovementType, blocked: (p: Point, terrain:
 const pocket = reachable(dunkirk, "foot", (p, t) => t === "river" || t === "bridge" || t === "majorBridge" || t === "saltMarsh" || t === "bunker" || key(p) === key(bergues));
 
 describe("Dunkirk (21-scenarios-dunkirk)", () => {
-  it("the UK wins by evacuating 10 foot units to England", () => {
-    expect(evacuation).toMatchObject({ side: "allies", count: 10, unitTypes: FOOT });
+  it("the UK wins by evacuating 15 foot units to England", () => {
+    expect(evacuation).toMatchObject({ side: "allies", count: 15, unitTypes: FOOT });
     // The zone is England: every square of it is land, and none of it is on the Continent.
     expect(evacuation.zone.every((p) => terrainAt(map, p) !== "sea")).toBe(true);
     expect(zone.has(key(dunkirk))).toBe(false);
@@ -75,10 +75,10 @@ describe("Dunkirk (21-scenarios-dunkirk)", () => {
     expect(propertyOwners).toContainEqual({ pos: saintOmer, owner: GERMANY });
   });
 
-  it("the UK starts with 24 foot units and has to bring home 10 of them", () => {
+  it("the UK starts with 24 foot units and has to bring home 15 of them", () => {
     const foot = units.filter((u) => u.owner === UK && FOOT.includes(u.type));
     expect(foot).toHaveLength(24);
-    expect(evacuation.count / foot.length).toBeCloseTo(10 / 24, 2);
+    expect(evacuation.count / foot.length).toBeCloseTo(15 / 24, 2);
   });
 
   it("the UK can't build land units and has no factory", () => {

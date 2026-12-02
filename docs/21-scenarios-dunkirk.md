@@ -123,7 +123,7 @@ Rain gives fog of war for the day and makes every unit see 1 square less (12-wea
 
 ### Victory
 
-- **United Kingdom:** evacuate **10 foot units** (`evacuateUnits`, below) of the 24 it starts with. Or capture Saint-Omer. (The draft's 15 was set for one-day crossings; see "Balance".)
+- **United Kingdom:** evacuate **15 foot units** (`evacuateUnits`, below) of the 24 it starts with. Or capture Saint-Omer. (Raised from 10 at the developer's request, 2026-12-02; see "Balance".)
 - **Germany:** still be in the game when **day 9** starts (`surviveDays`): 5 June, the day after Dunkirk fell. Or capture **Dunkirk**, the UK HQ (`hqCapture`).
 - Rout as usual. Resign is always available.
 

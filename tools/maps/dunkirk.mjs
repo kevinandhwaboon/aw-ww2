@@ -613,7 +613,7 @@ const scenario = {
   victory: [
     { type: "hqCapture" },
     { type: "rout" },
-    { type: "evacuateUnits", side: "allies", count: 10, unitTypes: ["infantry", "assaultInfantry", "mortar"], zone },
+    { type: "evacuateUnits", side: "allies", count: 15, unitTypes: ["infantry", "assaultInfantry", "mortar"], zone },
     { type: "surviveDays", side: "axis", days: 9 },
   ],
   weather: {
