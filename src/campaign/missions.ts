@@ -60,7 +60,7 @@ export const MISSIONS: readonly CampaignMission[] = [
         { type: "landingCraft", owner: 1, pos: { x: 21, y: 9 }, cargo: [{ type: "infantry" }, { type: "infantry" }] },
       ],
       funds: { 1: 4000 },
-      incomePercent: 25,
+      incomePercent: 50,
     },
   },
   {

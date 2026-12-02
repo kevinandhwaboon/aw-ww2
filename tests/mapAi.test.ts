@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { campaignAi, hasMapPlan } from "../src/ai/maps";
 import { CARRIER_STRIKE_BONUS, midwayPhase, midwayPlan, SEARCH_POINTS } from "../src/ai/maps/midway";
 import { objectivePlan } from "../src/ai/maps/objectives";
-import { AIR_WAR_BONUS, battleOfBritainPlan, LAST_SAILING_DAY, seaLionPhase, SHIPS_TO_SINK } from "../src/ai/maps/battleOfBritain";
+import { AIR_BUILD_BONUS, AIR_WAR_BONUS, battleOfBritainPlan, LAST_SAILING_DAY, seaLionPhase, SHIPS_TO_SINK } from "../src/ai/maps/battleOfBritain";
 import { gazalaPlan, LINE_EAST, SWEEP_POINT } from "../src/ai/maps/gazala";
 import { greedyAi } from "../src/ai/greedy";
 import { aiStep, makeView } from "../src/ai/player";
@@ -267,6 +267,16 @@ describe("the Battle of Britain's map AI: Sea Lion (22-campaign §6c)", () => {
       expect(barge.cargo, `barge ${id}`).toHaveLength(2);
       expect(Math.min(...ports.map((p) => Math.abs(p.x - barge.pos.x) + Math.abs(p.y - barge.pos.y))), `barge ${id} at ${barge.pos.x},${barge.pos.y}`).toBeLessThanOrEqual(3);
     }
+  });
+
+  it("Germany's money goes to the Luftwaffe: aircraft are worth more to build, and the factory builds only the troops and tanks the barges carry", () => {
+    const state = game();
+    const plan = battleOfBritainPlan();
+    const factory = { x: 22, y: 13 };
+    const airfield = { x: 18, y: 11 };
+    for (const type of ["fighter", "bomber", "diveBomber"] as const) expect(plan.buildBonus?.(state, type, airfield), type).toBe(AIR_BUILD_BONUS);
+    for (const type of ["infantry", "assaultInfantry", "mediumTank"] as const) expect(plan.buildBonus?.(state, type, factory), type).toBe(0);
+    for (const type of ["mobileAA", "flakGun", "artillery", "mortar", "lightTank"] as const) expect(plan.buildBonus?.(state, type, factory), type).toBe(-Infinity);
   });
 
   it("before the invasion, warships and radar stations are the targets worth most", () => {

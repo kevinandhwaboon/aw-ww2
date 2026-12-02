@@ -3,7 +3,7 @@
 // not; then the invasion goes over together and drives on Dover and Hawkinge. Germany knows only what it sees and what it
 // has sunk (22-campaign §6).
 
-import { distance, propertyDefAt, type GameState, type Point, type Unit, type UnitTypeId } from "../../engine";
+import { distance, propertyDefAt, UNITS, type GameState, type Point, type Unit, type UnitTypeId } from "../../engine";
 import { isLandingCraft } from "../greedyBase";
 import type { MapPlan } from "../mapPlan";
 import { objectivePlan, objectivesToTake } from "./objectives";
@@ -19,6 +19,12 @@ export const BARGE_LEASH = 2;
 
 /** An attack on a warship or a radar station before the invasion is worth this much more, in funds. */
 export const AIR_WAR_BONUS = 8000;
+
+/** Germany spends on the Luftwaffe: each aircraft it builds is worth this much more, in funds (09-ai §4n). */
+export const AIR_BUILD_BONUS = 6000;
+
+/** The land units worth building for Sea Lion: the troops and tanks the barges carry over. Nothing else. */
+export const INVASION_TROOPS: readonly UnitTypeId[] = ["infantry", "assaultInfantry", "mediumTank"];
 
 /** In the invasion, an attack on a unit this close to an objective is worth this much more. */
 export const BEACHHEAD_BONUS = 6000;
@@ -49,6 +55,13 @@ export function battleOfBritainPlan(): MapPlan {
       if (!isEnemy(state, target.owner)) return 0;
       if (seaLionPhase(state) === "airWar") return WARSHIPS.includes(target.type) || target.type === "radarStation" ? AIR_WAR_BONUS : 0;
       return objectivesToTake(state).some((p) => distance(p, target.pos) <= 3) ? BEACHHEAD_BONUS : 0;
+    },
+
+    // The money goes to the Luftwaffe, and the factory builds only what the barges will carry.
+    buildBonus(_state, type) {
+      const category = UNITS[type].category;
+      if (category === "air") return AIR_BUILD_BONUS;
+      return category === "land" && !INVASION_TROOPS.includes(type) ? -Infinity : 0;
     },
 
     goals(state, unit: Unit) {
