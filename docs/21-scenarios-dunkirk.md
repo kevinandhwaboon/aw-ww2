@@ -155,10 +155,11 @@ AI against AI (the standard Greedy on both sides, Skirmish setup), with the 9-sq
 
 | Evacuation target | UK wins | Germany wins |
 |---|---|---|
+| **15 (chosen 2026-12-02)** | **0 of 20** | **20 of 20**, by day 8 or 9 |
 | 11 | 1 of 16 | 15 of 16 |
-| **10 (chosen)** | **12 of 20** | **8 of 20**, both by taking Dunkirk and by holding to day 9 |
+| 10 (until 2026-12-02) | 12 of 20 | 8 of 20, both by taking Dunkirk and by holding to day 9 |
 
-The UK AI usually brings home 8 to 10 men before the pocket falls, so the target sits on a step: 10 is near even, 11 is lopsided. All three ways to win come up at 10. Before widening the Channel, with one-day crossings, the AI got 17 home every game, so any target from 15 to 17 was a UK win by day 5 and 18 a German one.
+The UK AI usually brings home 8 to 10 men before the pocket falls, so the target sits on a step: 10 is near even, 11 is lopsided. All three ways to win come up at 10. **The developer raised the target to 15 on 2026-12-02**, knowing the AI rarely gets that many home: at 15 the UK AI lost all 20 Skirmish games (seeds 1–20) and all 8 campaign missions (seeds 1–8). A human UK has to run the evacuation far better than the AI does. Before widening the Channel, with one-day crossings, the AI got 17 home every game, so any target from 15 to 17 was a UK win by day 5 and 18 a German one.
 
 After Bombers were weakened against ships (2026-11-29, 03-combat §5c), seeds 1–8 played the same before and after: Germany won 3 of 8 Skirmish games and 5 of 8 campaign missions either way, and as many men got home (74 before, 75 after, across the 8 Skirmish games). German Bombers still sink about as many ships, Landing Craft now rather than Destroyers; the campaign's computer for Germany attacks the perimeter and never bombed the boats at all.
 
