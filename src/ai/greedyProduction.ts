@@ -132,8 +132,8 @@ export abstract class ProductionBrain extends LandingBrain {
   /**
    * Whether one of our aircraft or ships coming in for fuel, ammo or repairs needs this airfield or
    * port kept free rather than built on, or the new unit would be standing there when it arrives
-   * (09-ai §4c). Each one coming home reserves only the nearest such site it could reach next turn,
-   * and never more than half our sites of that kind are kept, so a busy air war doesn't keep every
+   * (09-ai §4c). Each one coming home reserves only the nearest such site it could reach within two
+   * turns, and never more than half our sites of that kind are kept, so a busy air war doesn't keep every
    * airfield empty and stop all building (09-ai §4l, §4n).
    */
   protected neededForService(site: Point): boolean {
@@ -153,7 +153,7 @@ export abstract class ProductionBrain extends LandingBrain {
     for (const unit of homeward) {
       const category = defOf(unit.type).category;
       if ((kept.get(category) ?? 0) >= limit(category)) continue;
-      const reach = stats.movePoints(this.state, unit);
+      const reach = 2 * stats.movePoints(this.state, unit);
       let best: { i: number; d: number } | null = null;
       for (const property of this.state.properties) {
         if (property.owner !== this.me || propertyDefAt(this.state, property.pos)?.repairs !== category) continue;
