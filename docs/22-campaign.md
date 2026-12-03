@@ -69,7 +69,7 @@ Measured with `npm run selfplay -- --campaign` (09-ai §7), which plays the camp
 
 | # | Mission | Axis commander | Advantage | Result (measured 2026-11-20): Allied AI wins, or who is ahead on day 20 |
 |---|---|---|---|---|
-| 1 | Dunkirk | Konrad Falk | +5,000 funds; +25% income. A first guess; extra units may come once the map's layout settles | 3 of 8 (Skirmish: 12 of 20) |
+| 1 | Dunkirk | Konrad Falk | +5,000 funds; +25% income. A first guess; extra units may come once the map's layout settles | 0 of 8 since the evacuation target went from 10 to 15 (2026-12-02); 3 of 8 at 10 (Skirmish at 15: 0 of 20) |
 | 2 | Battle of Britain | Kenji Arakawa | Nothing in England (since 2026-12-02, at the developer's request): 3 more Fighters, 2 more Bombers and 4 Stukas (Dive Bombers); three barges loaded and at sea off Boulogne, Calais and Dunkirk (an Infantry and a Medium Tank, an Assault Infantry and a Medium Tank, two Infantry); +4,000 funds; +50% income; the Sea Lion plan (§6c), which spends on aircraft | 6 of 20 (measured 2026-12-02) |
 | 3 | Gazala | Jakob Wendt (Germany), Aldo Ferrante (Italy) | More for the sweep round Bir Hakeim: 4 Medium Tanks, 5 Halftracks carrying Infantry and 2 Supply Trucks for Germany, a Medium Tank and 2 Halftracks carrying Infantry for Italy; +3,000 and +2,000 funds; +25% income; Rommel's sweep (§6d). Not Falk, whose units carry 20% less fuel: here fuel decides the battle | 4 of 20 |
 | 4 | Midway | Kenji Arakawa | The invasion force's oiler (a Supply Ship) and a fourth Landing Craft with an Infantry; the Midway plan (§6a) | 4 of 20 |
@@ -91,7 +91,7 @@ Measured with `npm run selfplay -- --campaign` (09-ai §7), which plays the camp
 
 | Mission | Before | After |
 |---|---|---|
-| Dunkirk | Allies 3 of 8 | 3 of 8 |
+| Dunkirk (evacuation target 10, as then) | Allies 3 of 8 | 3 of 8; at the new target of 15, 0 of 8 after the fix too |
 | Battle of Britain | 4 of 8 (the new setup, +25% income) | 2 of 8 (+50% income; 6 of 20 over seeds 1–20) |
 | Gazala | 8 of 8 | 8 of 8 |
 | Midway | 3 of 8 | 2 of 8 |
