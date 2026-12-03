@@ -1107,10 +1107,11 @@ describe("AI vs AI on the built-in maps (09-ai §7)", () => {
   }, 60_000);
 
   it("the-slot: both sides land on other islands, and properties change hands (09-ai §4b)", async () => {
-    // Two games, since in any one game the landings can all be beaten off (seed 7 has no capture
-    // since the change to which airfields and ports are kept for service, 09-ai §4l).
+    // Several games, since in any one game the landings can all be beaten off (seed 7 has no capture
+    // since the change to which airfields and ports are kept for service, 09-ai §4l, and seed 1 none
+    // since aircraft stopped blocking movement, 02-terrain §5).
     let captures = 0;
-    for (const seed of [7, 1]) {
+    for (const seed of [7, 1, 4]) {
       const state = start("the-slot", seed);
       const result = await playMatch(state, everyone(state), 25);
       const count = tally(state, result.commands);
@@ -1127,7 +1128,7 @@ describe("AI vs AI on the built-in maps (09-ai §7)", () => {
       }
     }
     expect(captures).toBeGreaterThan(0);
-  }, 240_000);
+  }, 360_000);
 
   it("same seed, same game: an AI vs AI game replays exactly", async () => {
     const first = await playMatch(start("bastogne", 3), everyone(start("bastogne")), 10);
