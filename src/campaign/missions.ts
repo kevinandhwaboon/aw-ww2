@@ -161,7 +161,7 @@ export const MISSIONS: readonly CampaignMission[] = [
         { type: "artillery", owner: 1, pos: { x: 43, y: 63 } },
       ],
       funds: { 1: 5000 },
-      incomePercent: 50,
+      incomePercent: 115,
     },
   },
   {

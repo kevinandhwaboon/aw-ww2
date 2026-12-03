@@ -79,13 +79,35 @@ Measured with `npm run selfplay -- --campaign` (09-ai §7), which plays the camp
 | 8 | Stalingrad | Jakob Wendt | +3,000 funds; +25% income | Ahead on day 20: the computer 7 of 8 (6 of them Axis wins by day 12) |
 | 9 | The Slot | Kenji Arakawa | A Battleship and a Destroyer more off Japan's home island. Not Kuramochi: his ships' +20% put Japan ahead in 8 of 8 even with no other advantage | Ahead on day 20: the computer 10 of 12 (Skirmish: 3 of 8) |
 | 10 | Kursk | Konrad Falk | +5% income, to make up for Falk's short fuel (with him alone, 4 of 8; with +10%, 8 of 8) | Ahead on day 20: the computer 9 of 12 (Skirmish, no commanders: 6 of 8) |
-| 11 | Normandy | Jakob Wendt | The panzer reserve by Caen at once (a Heavy Tank, 2 Medium Tanks, 2 Infantry, an Artillery); +5,000 funds; +50% income, since Normandy is a production race and the Allies hold 36 properties to Germany's 19 | Ahead on day 20: the computer 9 of 12 (Skirmish: 0 of 8) |
+| 11 | Normandy | Jakob Wendt | The panzer reserve by Caen at once (a Heavy Tank, 2 Medium Tanks, 2 Infantry, an Artillery); +5,000 funds; +115% income (+50% until 2026-12-02), since Normandy is a production race and the Allies hold 36 properties to Germany's 19 | Ahead on day 20: the computer 13 of 16 (measured 2026-12-02; before: 9 of 12) |
 | 12 | Market Garden | Konrad Falk | None: Germany already wins every AI game (the Allied AI can't link the drops with XXX Corps, 17-scenarios-market-garden) | 0 of 4 (Skirmish) |
 | 13 | Bastogne | Konrad Falk | +3,000 funds; +25% income | Ahead on day 20: the computer 7 of 8 (Skirmish: 0 of 8) |
 | 14 | Iwo Jima | Kenji Arakawa | None: Japan already wins every AI game | 0 of 8 (Skirmish) |
 | 15 | Ten-Go | Isao Kuramochi | 13 more of the 32nd Army in front of Shuri (6 Infantry, 2 Assault Infantry, 2 Medium Tanks, 2 Artillery, a Mortar Team); +2,000 funds; +25% income; the Okinawa plan (§6b) | 5 of 20 |
 
 **The Battle of Britain, 2026-12-02.** Until then Sea Lion's first wave started ashore inland of Hythe, with Maidstone and four Kent towns German and a loaded barge at Ostend. The developer asked for no German forces in England at the start, and for every other edge instead. Before the change the Allied AI won 20 of 20: since Bombers were weakened against ships (2026-11-29, 03-combat §5c) even the landing hadn't been enough. With the new setup and the barges held back in the air war (§6c) it wins 12 of 20. A fourth loaded barge off Ostend made no difference (13 of 20), and sailing after 3 warships made it worse (14 of 20). Most of the gap was the computer not spending its money: it built almost no aircraft after day 2 and ended with tens of thousands unspent (§5a). With that fixed in the standard AI (09-ai §4n) and the plan spending on aircraft (§6c), 10 of 20; with +50% income instead of +25%, now that the money becomes aircraft, **6 of 20**.
+
+**Every mission re-measured after the AI's spending fix (2026-12-02, 09-ai §4n)**, seeds 1–8, against the same seeds just before it (Allied AI wins, or who is ahead on day 20):
+
+| Mission | Before | After |
+|---|---|---|
+| Dunkirk | Allies 3 of 8 | 3 of 8 |
+| Battle of Britain | 4 of 8 (the new setup, +25% income) | 2 of 8 (+50% income; 6 of 20 over seeds 1–20) |
+| Gazala | 8 of 8 | 8 of 8 |
+| Midway | 3 of 8 | 2 of 8 |
+| Sevastopol | 2 of 8 | 2 of 8 |
+| Guadalcanal | 3 of 8 | 3 of 8 |
+| El Alamein, Market Garden, Iwo Jima | 0 of 8 each | 0 of 8 each |
+| Ten-Go | 3 of 8 | 3 of 8 |
+| Stalingrad | computer ahead 5 of 8 | 7 of 8 |
+| The Slot | computer ahead 7 of 8 | 6 of 8 |
+| Kursk | computer ahead 7 of 8 | 7 of 8 |
+| Normandy | computer ahead 5 of 8 | **the Allies ahead 8 of 8** at +50% income, so retuned: +115% |
+| Bastogne | computer ahead 8 of 8 | 8 of 8 |
+
+Normandy is a production race where the Allies have about twice Germany's income; with the old AI both sides left much of it unspent. Either half of the fix alone turned it. Retuning by income (computer ahead on day 20, seeds 1–8): +75% 0, +100% 2, +115% 6, +125% 0, +150% 8, +200% 8. The jump at +125% shows how sensitive day 20 is on this map; +115% was confirmed on seeds 9–16 (7 of 8), 13 of 16 in all.
+
+**Gazala is off target, and was before this change:** the Allied AI wins 8 of 8 against the 4 of 20 measured on 2026-11-20. Something since then (likely the Bombers' change against ships, 2026-11-29, or later AI work) has moved it; not retuned here.
 
 Seeds 1–20 (1–12 or 1–8 where marked), standard AI at Normal as the Allies: a 40-day limit for wins, and day 20 for who is ahead on the big maps (§5b).
 
