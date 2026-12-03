@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chooseCommand, greedyAi, scoreUnitCommands } from "../src/ai/greedy";
 import { EASY_WEIGHTS, GREEDY_WEIGHTS, weightsFor } from "../src/ai/weights";
+import type { MapPlan } from "../src/ai/mapPlan";
 import { aiStep, COMMAND_LIMIT, makeView, playMatch, type AiPlayer } from "../src/ai/player";
 import { apply } from "../src/engine/apply";
 import type { Command } from "../src/engine/commands";
@@ -567,6 +568,57 @@ describe("Greedy v3: coordination, fuel and difficulty (09-ai §4c)", () => {
     ], setup);
     const build = chooseCommand(waitAll(state));
     expect(build).toMatchObject({ type: "build", pos: P(0, 0) });
+  });
+
+  it("an airfield whose cheapest aircraft isn't worth building still builds a better one the funds pay for, though it costs more than the site's share (09-ai §4n)", () => {
+    // Two airfields share 30,000: 15,000 each, enough for a Dive Bomber but not a Fighter. A Dive
+    // Bomber can't touch the enemy Bombers; a Fighter can.
+    const state = makeGame(["A.A" + ".".repeat(17), ".".repeat(20)], [
+      { type: "bomber", owner: 1, pos: P(18, 1) },
+      { type: "bomber", owner: 1, pos: P(19, 1) },
+    ], {
+      players: [{ name: "Allies", nation: "us", funds: 30000, buildable: ["fighter", "diveBomber"] }, { name: "Axis", nation: "germany" }],
+      propertyOwners: [{ pos: P(0, 0), owner: 0 }, { pos: P(2, 0), owner: 0 }],
+    });
+    expect(nextBuild(state)).toBe("fighter");
+  });
+
+  it("however many aircraft are coming home, at most half our airfields are kept free for them: the rest still build (09-ai §4n)", () => {
+    // Four airfields, a Fighter low on fuel beside each: before, every airfield was kept and nothing was built.
+    const state = makeGame(["A.A.A.A" + ".".repeat(13), ".".repeat(20)], [
+      ...[0, 2, 4, 6].map((x) => ({ type: "fighter" as const, owner: 0, pos: P(x, 1), fuel: 12 })),
+      { type: "bomber", owner: 1, pos: P(19, 1) },
+    ], {
+      players: [{ name: "Allies", nation: "us", funds: 200000, buildable: ["fighter"] }, { name: "Axis", nation: "germany" }],
+      propertyOwners: [0, 2, 4, 6].map((x) => ({ pos: P(x, 0), owner: 0 })),
+    });
+    let current = waitAll(state);
+    const builtAt: Point[] = [];
+    for (let command = chooseCommand(current); command.type === "build"; command = chooseCommand(current)) {
+      builtAt.push(command.pos);
+      const next = apply(current, command);
+      if (!next.ok) throw new Error(next.message);
+      current = next.state;
+    }
+    expect(builtAt).toHaveLength(2);
+  });
+
+  it("a map plan can steer what's built: a type it rules out is never built, and a bonus makes another the pick (22-campaign §6)", () => {
+    const state = makeGame(["f" + ".".repeat(23), ".".repeat(24), ".".repeat(24)], [
+      ...threeInfantry(2),
+      { type: "mediumTank", owner: 1, pos: P(23, 0) },
+      { type: "mediumTank", owner: 1, pos: P(23, 1) },
+    ], { players: [{ name: "Allies", nation: "us", funds: 50000 }, { name: "Axis", nation: "germany" }], propertyOwners: [{ pos: P(0, 0), owner: 0 }] });
+    const plain = nextBuild(state);
+    if (!plain) throw new Error("builds nothing");
+    const planned = (buildBonus: MapPlan["buildBonus"]) => {
+      const command = chooseCommand(waitAll(state), GREEDY_WEIGHTS, { name: "test", ...(buildBonus ? { buildBonus } : {}) });
+      return command.type === "build" ? command.unitType : null;
+    };
+    const without = planned((_s, type) => (type === plain ? -Infinity : 0));
+    expect(without).not.toBeNull();
+    expect(without).not.toBe(plain);
+    expect(planned((_s, type) => (type === "mortar" ? 50000 : 0))).toBe("mortar");
   });
 
   it("an empty Landing Craft goes into our own port to collect stranded units", async () => {

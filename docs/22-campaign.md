@@ -1,7 +1,7 @@
 # Topic Doc 22: Campaign and Skirmish
 
 **Status:** v0 decided and built 2026-11-20. Every built map is a campaign mission with an advantage for the computer, tuned by self-play to the target (§5): by wins on the maps where AI games finish, by who is ahead on day 20 on the five big maps (§5b). Map AIs on the Battle of Britain (§6c), Gazala (§6d), Midway (§6a) and Ten-Go (§6b).
-**Last updated:** 2026-11-20
+**Last updated:** 2026-12-02 (Battle of Britain: nothing in England at the start, Stukas, loaded barges)
 **Depends on:** 00-master-design.md (§8, §15), 06-commanders.md, 09-ai.md, 11-tech-setup.md §3j. **Feeds:** every scenario doc (each map's campaign setup is listed here, §5).
 
 ---
@@ -70,7 +70,7 @@ Measured with `npm run selfplay -- --campaign` (09-ai §7), which plays the camp
 | # | Mission | Axis commander | Advantage | Result (measured 2026-11-20): Allied AI wins, or who is ahead on day 20 |
 |---|---|---|---|---|
 | 1 | Dunkirk | Konrad Falk | +5,000 funds; +25% income. A first guess; extra units may come once the map's layout settles | 0 of 8 since the evacuation target went from 10 to 15 (2026-12-02); 3 of 8 at 10 (Skirmish at 15: 0 of 20) |
-| 2 | Battle of Britain | Kenji Arakawa | Sea Lion's first wave ashore inland of Hythe (4 Infantry, an Assault Infantry, 2 Medium Tanks, an Artillery, a Flak Gun); a fourth barge at Ostend loaded with an Infantry and a Medium Tank; Maidstone's factory and four Kent towns start German; +4,000 funds; +25% income; the Sea Lion plan (§6c) | 5 of 20 |
+| 2 | Battle of Britain | Kenji Arakawa | Nothing in England (since 2026-12-02, at the developer's request): 3 more Fighters, 2 more Bombers and 4 Stukas (Dive Bombers); three barges loaded and at sea off Boulogne, Calais and Dunkirk (an Infantry and a Medium Tank, an Assault Infantry and a Medium Tank, two Infantry); +4,000 funds; +50% income; the Sea Lion plan (§6c), which spends on aircraft | 6 of 20 (measured 2026-12-02) |
 | 3 | Gazala | Jakob Wendt (Germany), Aldo Ferrante (Italy) | More for the sweep round Bir Hakeim: 4 Medium Tanks, 5 Halftracks carrying Infantry and 2 Supply Trucks for Germany, a Medium Tank and 2 Halftracks carrying Infantry for Italy; +3,000 and +2,000 funds; +25% income; Rommel's sweep (§6d). Not Falk, whose units carry 20% less fuel: here fuel decides the battle | 4 of 20 |
 | 4 | Midway | Kenji Arakawa | The invasion force's oiler (a Supply Ship) and a fourth Landing Craft with an Infantry; the Midway plan (§6a) | 4 of 20 |
 | 5 | Sevastopol | Jakob Wendt | +4,500 funds; +45% income | 4 of 20 |
@@ -79,18 +79,42 @@ Measured with `npm run selfplay -- --campaign` (09-ai §7), which plays the camp
 | 8 | Stalingrad | Jakob Wendt | +3,000 funds; +25% income | Ahead on day 20: the computer 7 of 8 (6 of them Axis wins by day 12) |
 | 9 | The Slot | Kenji Arakawa | A Battleship and a Destroyer more off Japan's home island. Not Kuramochi: his ships' +20% put Japan ahead in 8 of 8 even with no other advantage | Ahead on day 20: the computer 10 of 12 (Skirmish: 3 of 8) |
 | 10 | Kursk | Konrad Falk | +5% income, to make up for Falk's short fuel (with him alone, 4 of 8; with +10%, 8 of 8) | Ahead on day 20: the computer 9 of 12 (Skirmish, no commanders: 6 of 8) |
-| 11 | Normandy | Jakob Wendt | The panzer reserve by Caen at once (a Heavy Tank, 2 Medium Tanks, 2 Infantry, an Artillery); +5,000 funds; +50% income, since Normandy is a production race and the Allies hold 36 properties to Germany's 19 | Ahead on day 20: the computer 9 of 12 (Skirmish: 0 of 8) |
+| 11 | Normandy | Jakob Wendt | The panzer reserve by Caen at once (a Heavy Tank, 2 Medium Tanks, 2 Infantry, an Artillery); +5,000 funds; +115% income (+50% until 2026-12-02), since Normandy is a production race and the Allies hold 36 properties to Germany's 19 | Ahead on day 20: the computer 13 of 16 (measured 2026-12-02; before: 9 of 12) |
 | 12 | Market Garden | Konrad Falk | None: Germany already wins every AI game (the Allied AI can't link the drops with XXX Corps, 17-scenarios-market-garden) | 0 of 4 (Skirmish) |
 | 13 | Bastogne | Konrad Falk | +3,000 funds; +25% income | Ahead on day 20: the computer 7 of 8 (Skirmish: 0 of 8) |
 | 14 | Iwo Jima | Kenji Arakawa | None: Japan already wins every AI game | 0 of 8 (Skirmish) |
 | 15 | Ten-Go | Isao Kuramochi | 13 more of the 32nd Army in front of Shuri (6 Infantry, 2 Assault Infantry, 2 Medium Tanks, 2 Artillery, a Mortar Team); +2,000 funds; +25% income; the Okinawa plan (§6b) | 5 of 20 |
+
+**The Battle of Britain, 2026-12-02.** Until then Sea Lion's first wave started ashore inland of Hythe, with Maidstone and four Kent towns German and a loaded barge at Ostend. The developer asked for no German forces in England at the start, and for every other edge instead. Before the change the Allied AI won 20 of 20: since Bombers were weakened against ships (2026-11-29, 03-combat §5c) even the landing hadn't been enough. With the new setup and the barges held back in the air war (§6c) it wins 12 of 20. A fourth loaded barge off Ostend made no difference (13 of 20), and sailing after 3 warships made it worse (14 of 20). Most of the gap was the computer not spending its money: it built almost no aircraft after day 2 and ended with tens of thousands unspent (§5a). With that fixed in the standard AI (09-ai §4n) and the plan spending on aircraft (§6c), 10 of 20; with +50% income instead of +25%, now that the money becomes aircraft, **6 of 20**.
+
+**Every mission re-measured after the AI's spending fix (2026-12-02, 09-ai §4n)**, seeds 1–8, against the same seeds just before it (Allied AI wins, or who is ahead on day 20):
+
+| Mission | Before | After |
+|---|---|---|
+| Dunkirk (evacuation target 10, as then) | Allies 3 of 8 | 3 of 8; at the new target of 15, 0 of 8 after the fix too |
+| Battle of Britain | 4 of 8 (the new setup, +25% income) | 2 of 8 (+50% income; 6 of 20 over seeds 1–20) |
+| Gazala | 8 of 8 | 8 of 8 |
+| Midway | 3 of 8 | 2 of 8 |
+| Sevastopol | 2 of 8 | 2 of 8 |
+| Guadalcanal | 3 of 8 | 3 of 8 |
+| El Alamein, Market Garden, Iwo Jima | 0 of 8 each | 0 of 8 each |
+| Ten-Go | 3 of 8 | 3 of 8 |
+| Stalingrad | computer ahead 5 of 8 | 7 of 8 |
+| The Slot | computer ahead 7 of 8 | 6 of 8 |
+| Kursk | computer ahead 7 of 8 | 7 of 8 |
+| Normandy | computer ahead 5 of 8 | **the Allies ahead 8 of 8** at +50% income, so retuned: +115% |
+| Bastogne | computer ahead 8 of 8 | 8 of 8 |
+
+Normandy is a production race where the Allies have about twice Germany's income; with the old AI both sides left much of it unspent. Either half of the fix alone turned it. Retuning by income (computer ahead on day 20, seeds 1–8): +75% 0, +100% 2, +115% 6, +125% 0, +150% 8, +200% 8. The jump at +125% shows how sensitive day 20 is on this map; +115% was confirmed on seeds 9–16 (7 of 8), 13 of 16 in all.
+
+**Gazala is off target, and was before this change:** the Allied AI wins 8 of 8 against the 4 of 20 measured on 2026-11-20. Something since then (likely the Bombers' change against ships, 2026-11-29, or later AI work) has moved it; not retuned here.
 
 Seeds 1–20 (1–12 or 1–8 where marked), standard AI at Normal as the Allies: a 40-day limit for wins, and day 20 for who is ahead on the big maps (§5b).
 
 ### 5a. What tuning found
 
 - **Units and bases move the result; money mostly doesn't**, except on production maps. On Midway, Guadalcanal and Ten-Go, extra funds and income changed nothing measurable; the extra units decided it. On Normandy, a buildup race, income decided it, steeply: +25% put Germany ahead in 1 of 8, +50% in 8 of 8. Sevastopol, a straight siege, tuned with funds and income alone, also steeply: +4,000 and +40% gave the Allies 10 of 20, +5,000 and +50% gave them 1 of 20.
-- **The computer can't spend money on some maps.** On the Battle of Britain, Germany ended the game with tens of thousands unspent (95,600 in one game). Part of it was a fault in the standard AI, which kept every airfield free while any aircraft was heading home to one; that's fixed for every game (09-ai §4l). The rest is the map: Germany has more aircraft than airfields and one factory, so extra money can't become units there.
+- **The computer can't spend money on some maps.** On the Battle of Britain, Germany ended the game with tens of thousands unspent (95,600 in one game). Part of it was a fault in the standard AI, which kept every airfield free while any aircraft was heading home to one; that's fixed for every game (09-ai §4l). The rest was put down to the map (more aircraft than airfields, one factory), but measured again on 2026-12-02 the airfields are often all free: the cause is how the standard AI shares its funds between sites. Each free site gets an equal share and buys only what the share pays for, raised to the site's cheapest unit when the share is less. So with about 60,000 over seven free sites each airfield considers only its cheapest aircraft (the Stuka, before that the Fighter), and builds nothing when that one doesn't score well; and every free airfield was kept for an aircraft heading home. Both fixed 2026-12-02 (09-ai §4n).
 - **More units can make a map AI worse.** An extra Carrier at Midway (Zuikaku) took Japan from 6 of 12 wins to none, and two extra Submarines to 1 of 12, because both found the US carriers sooner and the strike phase then stopped all attacks on Midway. The fix was in the invasion: without the oiler, Japan's Landing Craft ran dry after landing on Sand Island and never crossed to Eastern Island's airfield.
 - **The plan mattered more than the numbers on the first two missions.** With extra units alone the Allied AI still won 10 of 12 on the Battle of Britain and 12 of 12 on Gazala. With their map AIs (§6c, §6d) and a few more units, 5 and 4 of 20.
 - **The commander matters.** Konrad Falk's drawback (20% less fuel and ammo) left Gazala's panzers starting with 24 fuel and running dry halfway to Tobruk; Gazala uses Jakob Wendt instead.
@@ -128,10 +152,11 @@ Used on Ten-Go (the two airfields), where it's enough: the 32nd Army takes both 
 
 Sea Lion as planned: the Luftwaffe first, then the barges (20-scenarios-battle-of-britain).
 
-1. **The air war.** Until the Royal Navy has lost 4 warships (`SHIPS_TO_SINK`; Germany knows, it sank them), the barges stay in their ports, and an attack on a warship or a Radar Station scores a bonus, so the bombers go for the Navy and the radar.
+0. **Production** (since 2026-12-02, 09-ai §4n): the money goes to the Luftwaffe. Every aircraft is worth 6,000 more to build (`AIR_BUILD_BONUS`), and the factory builds only what the barges carry over, Infantry, Assault Infantry and Medium Tanks (`INVASION_TROOPS`): no Mobile AA, Flak Guns or Artillery left standing in France.
+1. **The air war.** Until the Royal Navy has lost 4 warships (`SHIPS_TO_SINK`; Germany knows, it sank them), the barges stay in their ports or within 2 squares of one (`BARGE_LEASH`, loaded or not: the plan's orders come before Greedy's own ferrying, and every square further out is one to keep off), and an attack on a warship or a Radar Station scores a bonus, so the bombers go for the Navy and the radar.
 2. **The invasion.** Once the Navy is broken, or on day 9 at the latest (`LAST_SAILING_DAY`, so there's time before day 15), the barges sail with Greedy's own massed landings (09-ai §4c), land units drive on Dover and Hawkinge (§6b), units that can't capture keep off them, and attacks near the objectives score a bonus.
 
-Measured (seeds 1–20): sailing earlier (3 warships, day 7) made it worse, 14 Allied wins; waiting for 5 warships and day 9, 7. With the fourth barge, 5.
+Measured (seeds 1–20), 2026-11-20, with the first wave ashore: sailing earlier (3 warships, day 7) made it worse, 14 Allied wins; waiting for 5 warships and day 9, 7. With the fourth barge, 5. Measured again 2026-12-02, with nothing in England (§5): 5 warships, 20 of 20 before the barges were held back; 4 warships with the barges held back, 12; 3 warships, 14.
 
 ### 6d. Gazala: the Axis, Rommel's sweep (built 2026-11-20)
 

@@ -2,7 +2,7 @@
 // scores moves; everything a plan leaves out is Greedy as usual. A plan sees only what the AI sees
 // (the state it's given is the AI's view, with remembered enemies, 09-ai §4g), so it can't cheat.
 
-import type { GameState, Point, Unit } from "../engine";
+import type { GameState, Point, Unit, UnitTypeId } from "../engine";
 
 export interface MapPlan {
   readonly name: string;
@@ -24,6 +24,11 @@ export interface MapPlan {
    * with goals is launched toward them even with nothing to attack (a scout).
    */
   goals?(state: GameState, unit: Unit): readonly Point[] | null;
+  /**
+   * Extra score, in funds, for building this unit type at this site, as if each one were worth that
+   * much more; -Infinity rules the type out there. Steers what the plan's side spends on (09-ai §4n).
+   */
+  buildBonus?(state: GameState, type: UnitTypeId, site: Point): number;
   /** Squares this unit shouldn't end its move on, such as an objective it can't capture and would only block. */
   keepOff?(state: GameState, unit: Unit): readonly Point[];
 }

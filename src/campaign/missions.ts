@@ -42,30 +42,25 @@ export const MISSIONS: readonly CampaignMission[] = [
     map: "battle-of-britain",
     commanders: { 1: "arakawa" },
     advantage: {
-      // Sea Lion's first wave is already ashore, inland of Hythe.
+      // Nothing starts in England: the invasion has to cross. The extra strength is in the air and in the Channel.
       units: [
-        { type: "infantry", owner: 1, pos: { x: 9, y: 8 } },
-        { type: "infantry", owner: 1, pos: { x: 9, y: 7 } },
-        { type: "infantry", owner: 1, pos: { x: 10, y: 7 } },
-        { type: "infantry", owner: 1, pos: { x: 7, y: 8 } },
-        { type: "assaultInfantry", owner: 1, pos: { x: 8, y: 8 } },
-        { type: "mediumTank", owner: 1, pos: { x: 10, y: 8 } },
-        { type: "mediumTank", owner: 1, pos: { x: 11, y: 8 } },
-        { type: "artillery", owner: 1, pos: { x: 8, y: 7 } },
-        { type: "flakGun", owner: 1, pos: { x: 8, y: 9 } },
-        // A fourth barge at Ostend, loaded for the second wave.
-        { type: "landingCraft", owner: 1, pos: { x: 26, y: 7 }, cargo: [{ type: "infantry" }, { type: "mediumTank" }] },
-      ],
-      // The towns the first wave has taken, between Hythe and Ashford, and the factory at Maidstone.
-      properties: [
-        { pos: { x: 9, y: 6 }, owner: 1 },
-        { pos: { x: 11, y: 7 }, owner: 1 },
-        { pos: { x: 11, y: 10 }, owner: 1 },
-        { pos: { x: 10, y: 11 }, owner: 1 },
-        { pos: { x: 8, y: 11 }, owner: 1 },
+        // More of Luftflotte 2: Fighters for escort, Bombers, and the Stukas (Ju 87 dive bombers) that hit ships hardest.
+        { type: "fighter", owner: 1, pos: { x: 20, y: 13 } },
+        { type: "fighter", owner: 1, pos: { x: 19, y: 14 } },
+        { type: "fighter", owner: 1, pos: { x: 25, y: 13 } },
+        { type: "bomber", owner: 1, pos: { x: 19, y: 16 } },
+        { type: "bomber", owner: 1, pos: { x: 25, y: 15 } },
+        { type: "diveBomber", owner: 1, pos: { x: 19, y: 15 } },
+        { type: "diveBomber", owner: 1, pos: { x: 20, y: 15 } },
+        { type: "diveBomber", owner: 1, pos: { x: 20, y: 14 } },
+        { type: "diveBomber", owner: 1, pos: { x: 20, y: 16 } },
+        // Three barges already loaded and at sea off Boulogne, Calais and Dunkirk: the first wave, ready to cross.
+        { type: "landingCraft", owner: 1, pos: { x: 16, y: 12 }, cargo: [{ type: "infantry" }, { type: "mediumTank" }] },
+        { type: "landingCraft", owner: 1, pos: { x: 18, y: 10 }, cargo: [{ type: "assaultInfantry" }, { type: "mediumTank" }] },
+        { type: "landingCraft", owner: 1, pos: { x: 21, y: 9 }, cargo: [{ type: "infantry" }, { type: "infantry" }] },
       ],
       funds: { 1: 4000 },
-      incomePercent: 25,
+      incomePercent: 50,
     },
   },
   {
@@ -166,7 +161,7 @@ export const MISSIONS: readonly CampaignMission[] = [
         { type: "artillery", owner: 1, pos: { x: 43, y: 63 } },
       ],
       funds: { 1: 5000 },
-      incomePercent: 50,
+      incomePercent: 115,
     },
   },
   {

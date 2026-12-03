@@ -176,6 +176,16 @@ describe("the packs that ship with the game", () => {
     expect(pack.unitSheets.filter((s) => s.nation === "germany").some((s) => s.rows.includes("landingCraft"))).toBe(true);
   });
 
+  it("Germany has a Dive Bomber, the Ju 87 Stuka, for the Battle of Britain, but no Torpedo Bomber (20-scenarios-battle-of-britain)", () => {
+    const pack = parseArtPack(defaultPack);
+    const sheets = pack.unitSheets.filter((s) => s.nation === "germany" && s.rows.includes("fighter"));
+    expect(sheets.length).toBeGreaterThan(0);
+    for (const sheet of sheets) {
+      expect(sheet.rows, sheet.path).toContain("diveBomber");
+      expect(sheet.rows, sheet.path).not.toContain("torpedoBomber");
+    }
+  });
+
   it("the US and Japan have Carrier art and Germany has none (01-units §4)", () => {
     const pack = parseArtPack(defaultPack);
     const drawn = (nation: string) => new Set(pack.unitSheets.filter((s) => s.nation === nation).flatMap((s) => s.rows));

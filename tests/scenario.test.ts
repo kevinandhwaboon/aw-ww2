@@ -760,9 +760,10 @@ describe("built-in scenarios (00-master-design §8)", () => {
       for (const d of destroyers) expect(connected(map, "sea", d.pos, P(16, 9)), `${d.pos.x},${d.pos.y}`).toBe(true);
     });
 
-    it("Germany builds aircraft, barges and troops, but no transport aircraft and no warships; the UK builds no landing craft", () => {
+    it("Germany builds aircraft, Stukas (Dive Bombers) included, barges and troops, but no transport aircraft and no warships; the UK builds no landing craft", () => {
       const germany = players[GERMANY]?.buildable ?? [];
-      expect(germany).toEqual(expect.arrayContaining(["fighter", "bomber", "landingCraft", "infantry"]));
+      expect(germany).toEqual(expect.arrayContaining(["fighter", "bomber", "diveBomber", "landingCraft", "infantry"]));
+      expect(germany).not.toContain("torpedoBomber");
       expect(germany.filter((t) => UNITS[t].category === "naval")).toEqual(["landingCraft"]);
       expect(germany).not.toContain("transportAircraft");
       const uk = players[UK]?.buildable ?? [];

@@ -7,6 +7,8 @@ import { alliesWon, CAMPAIGN_KEY, missionStatus, NO_PROGRESS, readProgress, with
 import { axisPlayers, missionScenario } from "../src/campaign/setup";
 import { NATIONS } from "../src/engine/data/nations";
 import { COMMANDERS } from "../src/engine/data/commanders";
+import { TERRAIN } from "../src/engine/data/terrain";
+import { terrainAt, type Point } from "../src/engine/map";
 import type { Scenario } from "../src/engine/scenario";
 import { createGame } from "../src/engine/setup";
 import { propertyIncome } from "../src/engine/stats";
@@ -184,6 +186,59 @@ describe("the computer's advantage (22-campaign §4)", () => {
       `${germany ?? ""}, under Konrad Falk: 2 Tanks more, 3,000 more funds and 25% more income.`,
       `${italy ?? ""}: 25% more income.`,
     ]);
+  });
+});
+
+describe("the Battle of Britain mission (22-campaign §5)", () => {
+  const base = scenarioOf("battle-of-britain");
+  const mission = MISSIONS.find((m) => m.map === "battle-of-britain");
+  if (!mission) throw new Error("no Battle of Britain mission");
+  const game = start(missionScenario(base, mission));
+  const UK = 0;
+  const GERMANY = 1;
+  const london = { x: 6, y: 4 };
+  const invasionPorts = [{ x: 17, y: 13 }, { x: 19, y: 10 }, { x: 23, y: 9 }];
+  const key = (p: Point) => `${p.x},${p.y}`;
+  // England: every square a soldier can walk to from London. No land route crosses the Channel (20-scenarios-battle-of-britain).
+  const england = new Set([key(london)]);
+  for (const queue = [london]; queue.length > 0; ) {
+    const p = queue.shift();
+    if (!p) break;
+    for (const [dx, dy] of [[0, 1], [1, 0], [0, -1], [-1, 0]] as const) {
+      const q = { x: p.x + dx, y: p.y + dy };
+      if (q.x < 0 || q.y < 0 || q.x >= game.map.width || q.y >= game.map.height || england.has(key(q))) continue;
+      if (TERRAIN[terrainAt(game.map, q)].moveCost.foot === null) continue;
+      england.add(key(q));
+      queue.push(q);
+    }
+  }
+  const count = (state: GameState, type: string) => state.units.filter((u) => u.owner === GERMANY && u.type === type).length;
+  const map = start(base);
+
+  it("no German unit and no German property starts in England: the invasion has to cross the Channel", () => {
+    expect(game.units.filter((u) => u.owner === GERMANY && england.has(key(u.pos)))).toEqual([]);
+    expect(game.properties.filter((p) => p.owner === GERMANY && england.has(key(p.pos)))).toEqual([]);
+    expect(mission.advantage.properties ?? []).toEqual([]);
+  });
+
+  it("the Luftwaffe gets 3 more Fighters, 2 more Bombers and 4 Stukas (Dive Bombers), which the map alone doesn't start with", () => {
+    expect(count(game, "fighter") - count(map, "fighter")).toBe(3);
+    expect(count(game, "bomber") - count(map, "bomber")).toBe(2);
+    expect(count(map, "diveBomber")).toBe(0);
+    expect(count(game, "diveBomber")).toBe(4);
+  });
+
+  it("three barges start at sea next to Boulogne, Calais and Dunkirk, each already carrying two units", () => {
+    const atSea = game.units.filter((u) => u.owner === GERMANY && u.type === "landingCraft" && terrainAt(game.map, u.pos) === "sea");
+    expect(atSea).toHaveLength(3);
+    for (const port of invasionPorts) expect(atSea.some((b) => Math.abs(b.pos.x - port.x) + Math.abs(b.pos.y - port.y) <= 2), key(port)).toBe(true);
+    for (const barge of atSea) expect(barge.cargo, key(barge.pos)).toHaveLength(2);
+  });
+
+  it("the Royal Navy and the RAF start as the map has them", () => {
+    for (const type of ["fighter", "bomber", "destroyer", "torpedoBoat", "radarStation"]) {
+      expect(game.units.filter((u) => u.owner === UK && u.type === type).length, type).toBe(map.units.filter((u) => u.owner === UK && u.type === type).length);
+    }
   });
 });
 

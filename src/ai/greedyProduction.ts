@@ -66,19 +66,26 @@ export abstract class ProductionBrain extends LandingBrain {
     for (const { pos, options } of sites) {
       if (this.w.keepSitesForService && this.neededForService(pos)) continue;
       const threatened = this.enemies.some((e) => this.nearThreat(e, pos));
-      // Never into the funds kept back for a transport (09-ai §4h): before, every site could still buy one unit.
-      const budget = threatened ? funds : Math.min(funds, Math.max(share, options[0]?.cost ?? 0));
       const opponents = this.opponentsFor(pos);
       const capturers = propertyDefAt(this.state, pos)?.builds === "land" ? this.capturersNeeded() : "enough";
-      const capturersOnly = capturers === "belowMinimum" && options.some((o) => o.cost <= budget && defOf(o.type).canCapture);
       const mix = this.armyMix(propertyDefAt(this.state, pos)?.builds ?? "land");
+      // A map plan's preferences (22-campaign §6) and the capturer bonus, in funds; -Infinity rules a type out here.
+      const bonusFor = (type: UnitTypeId) =>
+        (defOf(type).canCapture && capturers !== "enough" ? this.w.capturerBonus : 0) + (this.mapPlan?.buildBonus?.(this.state, type, pos) ?? 0);
+      // Never into the funds kept back for a transport (09-ai §4h): before, every site could still buy one unit.
+      // The share is raised to the cheapest unit worth building here, not just the cheapest unit (09-ai §4n):
+      // otherwise a site whose cheapest unit scores badly builds nothing, however much is in the bank.
+      const floor = this.cheapestWorthBuilding(options, funds, pos, opponents, bonusFor) ?? options[0]?.cost ?? 0;
+      const budget = threatened ? funds : Math.min(funds, Math.max(share, floor));
+      const capturersOnly = capturers === "belowMinimum" && options.some((o) => o.cost <= budget && defOf(o.type).canCapture);
       // Enough artillery: no more indirect fire while it's already its full share of the land army.
       const directOnly = mix.indirectShare >= this.w.maxIndirectShare && options.some((o) => o.cost <= budget && !isIndirect(o.type));
       let best: { type: UnitTypeId; score: number } | null = null;
       for (const option of options) {
         const canCapture = defOf(option.type).canCapture;
         if (option.cost > budget || (capturersOnly && !canCapture) || (directOnly && isIndirect(option.type))) continue;
-        const bonus = canCapture && capturers !== "enough" ? this.w.capturerBonus : 0;
+        const bonus = bonusFor(option.type);
+        if (bonus === -Infinity) continue;
         const raw = this.buildScore(option.type, option.cost, budget, pos, opponents, bonus);
         // A mixed army: the more of this type we already have, the less another one is worth.
         const keep = Math.max(0.1, 1 - this.w.mixWeight * (mix.shares.get(option.type) ?? 0));
@@ -86,6 +93,26 @@ export abstract class ProductionBrain extends LandingBrain {
         if ((score > 0 || threatened || capturersOnly) && (!best || score > best.score)) best = { type: option.type, score };
       }
       if (best) return { type: "build", unitType: best.type, pos };
+    }
+    return null;
+  }
+
+  /**
+   * The cost of the cheapest unit the funds pay for that would be worth building at this site (it
+   * scores above zero), or null when none would (09-ai §4n). The score's sign doesn't depend on the
+   * budget, so any budget will do to find it.
+   */
+  protected cheapestWorthBuilding(
+    options: readonly { readonly type: UnitTypeId; readonly cost: number }[],
+    funds: number,
+    site: Point,
+    opponents: readonly Opponent[],
+    bonusFor: (type: UnitTypeId) => number,
+  ): number | null {
+    for (const option of options) {
+      if (option.cost > funds) break;
+      const bonus = bonusFor(option.type);
+      if (bonus !== -Infinity && this.buildScore(option.type, option.cost, option.cost, site, opponents, bonus) > 0) return option.cost;
     }
     return null;
   }
@@ -106,7 +133,8 @@ export abstract class ProductionBrain extends LandingBrain {
    * Whether one of our aircraft or ships coming in for fuel, ammo or repairs needs this airfield or
    * port kept free rather than built on, or the new unit would be standing there when it arrives
    * (09-ai §4c). Each one coming home reserves only the nearest such site it could reach within two
-   * turns, so a busy air war doesn't keep every airfield empty and stop all building (09-ai §4l).
+   * turns, and never more than half our sites of that kind are kept, so a busy air war doesn't keep every
+   * airfield empty and stop all building (09-ai §4l, §4n).
    */
   protected neededForService(site: Point): boolean {
     return this.serviceSites().has(this.index(site));
@@ -118,8 +146,13 @@ export abstract class ProductionBrain extends LandingBrain {
     const homeward = this.state.units
       .filter((u) => u.owner === this.me && (defOf(u.type).category === "air" || defOf(u.type).category === "naval") && this.headingHome(u) !== null)
       .sort((a, b) => a.id - b.id);
+    // At most half of each kind of site (airfields, ports) is kept for service, or one if we have only one.
+    const kept = new Map<UnitCategory, number>();
+    const limit = (category: UnitCategory) =>
+      Math.max(1, Math.floor(this.state.properties.filter((p) => p.owner === this.me && propertyDefAt(this.state, p.pos)?.repairs === category).length / 2));
     for (const unit of homeward) {
       const category = defOf(unit.type).category;
+      if ((kept.get(category) ?? 0) >= limit(category)) continue;
       const reach = 2 * stats.movePoints(this.state, unit);
       let best: { i: number; d: number } | null = null;
       for (const property of this.state.properties) {
@@ -131,7 +164,10 @@ export abstract class ProductionBrain extends LandingBrain {
         if (occupant && occupant.id !== unit.id) continue;
         if (!best || d < best.d) best = { i, d };
       }
-      if (best) reserved.add(best.i);
+      if (best) {
+        reserved.add(best.i);
+        kept.set(category, (kept.get(category) ?? 0) + 1);
+      }
     }
     this.serviceCache = reserved;
     return reserved;

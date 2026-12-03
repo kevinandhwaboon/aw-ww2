@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { campaignAi, hasMapPlan } from "../src/ai/maps";
 import { CARRIER_STRIKE_BONUS, midwayPhase, midwayPlan, SEARCH_POINTS } from "../src/ai/maps/midway";
 import { objectivePlan } from "../src/ai/maps/objectives";
-import { AIR_WAR_BONUS, battleOfBritainPlan, LAST_SAILING_DAY, seaLionPhase, SHIPS_TO_SINK } from "../src/ai/maps/battleOfBritain";
+import { AIR_BUILD_BONUS, AIR_WAR_BONUS, battleOfBritainPlan, LAST_SAILING_DAY, seaLionPhase, SHIPS_TO_SINK } from "../src/ai/maps/battleOfBritain";
 import { gazalaPlan, LINE_EAST, SWEEP_POINT } from "../src/ai/maps/gazala";
 import { greedyAi } from "../src/ai/greedy";
 import { aiStep, makeView } from "../src/ai/player";
@@ -247,6 +247,36 @@ describe("the Battle of Britain's map AI: Sea Lion (22-campaign §6c)", () => {
     const barge = state.units.find((u) => u.owner === 1 && u.type === "landingCraft");
     if (!barge) throw new Error("no barge");
     expect(battleOfBritainPlan().goals?.(state, barge)).toEqual([barge.pos]);
+  });
+
+  it("in the air war the barges that start loaded at sea don't cross: on Germany's first turn they stay off the French ports with their troops aboard", async () => {
+    let state = game();
+    const ports = [{ x: 17, y: 13 }, { x: 19, y: 10 }, { x: 23, y: 9 }, { x: 26, y: 7 }];
+    const loaded = state.units.filter((u) => u.owner === 1 && u.type === "landingCraft" && u.cargo.length > 0).map((u) => u.id);
+    expect(loaded.length).toBeGreaterThan(0);
+    const ai = campaignAi("battle-of-britain");
+    for (let sent = 0; state.currentPlayer === 1 && sent < 400; sent++) {
+      const step = await aiStep(state, ai, sent);
+      expect(step.bug).toBeNull();
+      state = step.state;
+    }
+    expect(seaLionPhase(state)).toBe("airWar");
+    for (const id of loaded) {
+      const barge = state.units.find((u) => u.id === id);
+      if (!barge) throw new Error(`barge ${id} is gone`);
+      expect(barge.cargo, `barge ${id}`).toHaveLength(2);
+      expect(Math.min(...ports.map((p) => Math.abs(p.x - barge.pos.x) + Math.abs(p.y - barge.pos.y))), `barge ${id} at ${barge.pos.x},${barge.pos.y}`).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it("Germany's money goes to the Luftwaffe: aircraft are worth more to build, and the factory builds only the troops and tanks the barges carry", () => {
+    const state = game();
+    const plan = battleOfBritainPlan();
+    const factory = { x: 22, y: 13 };
+    const airfield = { x: 18, y: 11 };
+    for (const type of ["fighter", "bomber", "diveBomber"] as const) expect(plan.buildBonus?.(state, type, airfield), type).toBe(AIR_BUILD_BONUS);
+    for (const type of ["infantry", "assaultInfantry", "mediumTank"] as const) expect(plan.buildBonus?.(state, type, factory), type).toBe(0);
+    for (const type of ["mobileAA", "flakGun", "artillery", "mortar", "lightTank"] as const) expect(plan.buildBonus?.(state, type, factory), type).toBe(-Infinity);
   });
 
   it("before the invasion, warships and radar stations are the targets worth most", () => {
