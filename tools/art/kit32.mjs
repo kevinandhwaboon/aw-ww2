@@ -21,6 +21,8 @@ const MATERIALS = {
   glass: ["c", "c", "c", "c", "c"],
   // The RAF roundel's blue, and the Airborne's maroon beret (two tones).
   roundel: ["u", "u", "u", "u", "u"],
+  // The yellow of an Italian tank company's rectangle (the 3rd company's color).
+  company: ["Y", "Y", "Y", "Y", "Y"],
   beret: ["v", "v", "m", "m", "y"],
 };
 
@@ -29,7 +31,7 @@ export const fixedColors = {
   K: "#16160f", t: "#2e2c26", r: "#6a665a", p: "#8e8a7c", W: "#9c9888", h: "#4a473e", X: "#c4c0b0",
   S: "#f2efe0", o: "#ecc090", q: "#c08a5c", b: "#7a4e28", B: "#b07a42", x: "#4a3a24",
   i: "#e6dab4", a: "#c8b88c", A: "#9c8c64", k: "#1e1e1e", c: "#a8d8e8", e: "#c03028",
-  u: "#2c3c8c", v: "#a83442", m: "#80202e", y: "#4e1420",
+  u: "#2c3c8c", v: "#a83442", m: "#80202e", y: "#4e1420", Y: "#e8c030",
 };
 
 /** Five-tone team ramps. */
@@ -147,7 +149,7 @@ export function finish(s, inner = true) {
     if (neighbors.some((n) => !n || (inner && n.part < c.part))) return "K";
     const ramp = MATERIALS[c.mat];
     if (!ramp) throw new Error(`unknown material ${c.mat}`);
-    if (["star", "sun", "card", "ink", "glass", "roundel"].includes(c.mat)) return ramp[0];
+    if (["star", "sun", "card", "ink", "glass", "roundel", "company"].includes(c.mat)) return ramp[0];
     let tone = c.tone;
     const ul = at(x - 1, y - 1), dr = at(x + 1, y + 1);
     if (!ul || ul.part !== c.part) tone -= 1;
@@ -276,6 +278,16 @@ export function balkenkreuz(s, x, y, n = 7) {
     if (dx === mid || dy === mid) s.dot(x + dx, y + dy, "ink", 0);
     else if (Math.abs(dx - mid) <= 1 || Math.abs(dy - mid) <= 1) s.dot(x + dx, y + dy, "star", 0);
   }
+}
+
+/**
+ * An Italian tank company's rectangle (08-art-pipeline §12): not a national emblem but the unit
+ * marking Italian armour carried on the turret side and rear. The company's color (yellow, the 3rd
+ * company's, which shows on every team color) with a white vertical bar for the platoon. Painted into
+ * the current shape; (x, y) is the top left of its 5 x 3 box.
+ */
+export function companyMark(s, x, y) {
+  for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 5; dx++) s.dot(x + dx, y + dy, dx === 2 ? "star" : "company", 0);
 }
 
 /** Engine grilles on a rear deck: dark slats every other row. */

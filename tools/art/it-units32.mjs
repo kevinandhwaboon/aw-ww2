@@ -1,10 +1,11 @@
 // Italian (Regio Esercito) land units at 32x32 in a top-down 3/4 view, two idle frames each, facing
-// right (08-art-pipeline §17). No national insignia on vehicles, as for Germany (§12): Italian armour
-// carried little more than unit numbers. What tells them apart: the deep round M33 helmet, the Carcano
+// right (08-art-pipeline §17). No national emblem (§12): Italian armour carried its unit marking
+// instead, the company's colored rectangle with a white platoon bar (companyMark), on the tanks, the
+// Semovente and the AB 41. What tells them apart: the deep round M33 helmet, the Carcano
 // with its folding bayonet, puttees, the long Solothurn anti-tank rifle, the M13/40's riveted box and
 // leaf-sprung bogies of four little wheels, the L6/40's small turret, the Semovente's squat casemate,
 // the 75/27's wooden spoked wheels and the long 90/53.
-import { arches, carcano, finish, grille, hands, m33Helmet, overlay, sprite, wheel, wheelsInWells } from "./kit32.mjs";
+import { arches, carcano, companyMark, finish, grille, hands, m33Helmet, overlay, sprite, wheel, wheelsInWells } from "./kit32.mjs";
 
 const frames = (draw) => [draw(0), draw(1)];
 
@@ -95,6 +96,7 @@ function ab41(frame) {
   s.poly([[2, 17 + dip], [5, 12 + dip], [26, 12 + dip], [30, 17 + dip]], "team", 1);
   s.fill(25, 14 + dip, 27, 14 + dip, "ink", 0).fill(4, 14 + dip, 5, 14 + dip, "ink", 0);
   for (let x = 6; x < 26; x += 4) s.dot(x, 13 + dip, "team", 3);
+  companyMark(s, 12, 14 + dip);
   s.poly([[10, 12 + dip], [11, 7 + dip], [20, 7 + dip], [22, 12 + dip]], "team", 2).shadow();
   s.oval(14, 9 + dip, 1.5, 1.1, "metal", 1);
   s.rect(21, 9 + dip, 31, 9 + dip, "metal", 2);
@@ -152,6 +154,7 @@ function l640(frame) {
   rivets(s, 5, 26, 18 + dip);
   s.poly([[3, 12 + dip], [24, 12 + dip], [29, 16 + dip], [29, 17 + dip], [3, 17 + dip]], "team", 1);
   grille(s, 4, 9, 13 + dip, 16 + dip);
+  companyMark(s, 13, 13 + dip);
   s.poly([[9, 12 + dip], [10, 7 + dip], [18, 7 + dip], [20, 12 + dip]], "team", 2).shadow();
   s.oval(13, 9 + dip, 1.5, 1.1, "metal", 1);
   s.rect(19, 9 + dip, 31, 9 + dip, "metal", 2);
@@ -173,6 +176,7 @@ function m1340(frame) {
   s.rect(26, 13 + dip, 31, 13 + dip, "metal", 2).rect(26, 15 + dip, 31, 15 + dip, "metal", 2);
   s.poly([[8, 10 + dip], [9, 4 + dip], [20, 4 + dip], [22, 10 + dip]], "team", 1).shadow();
   rivets(s, 10, 19, 6 + dip, 3);
+  companyMark(s, 14, 7 + dip);
   s.oval(12, 6 + dip, 1.6, 1.2, "metal", 1);
   s.rect(21, 6 + dip, 28, 7 + dip, "metal", 2);
   s.rect(21, 8 + dip, 24, 8 + dip, "metal", 3);
@@ -191,6 +195,7 @@ function semovente(frame) {
   grille(s, 2, 6, 13 + dip, 16 + dip);
   s.poly([[7, 12 + dip], [8, 7 + dip], [22, 7 + dip], [26, 12 + dip]], "team", 1).shadow();
   rivets(s, 9, 21, 8 + dip, 3);
+  companyMark(s, 14, 9 + dip);
   s.oval(11, 9 + dip, 1.5, 1.1, "metal", 1);
   s.rect(23, 9 + dip, 30, 11 + dip, "metal", 2);
   s.rect(28, 8 + dip, 30, 12 + dip, "metal", 1);
