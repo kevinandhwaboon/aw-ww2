@@ -42,12 +42,13 @@ function sideOf(state: GameState, unit: Unit) {
 const isAir = (unit: Unit) => UNITS[unit.type].category === "air";
 
 /**
- * Whether an enemy on this tile stops the unit passing (02-terrain §5): enemies block, except that
- * aircraft fly over enemy ground units and ships. Enemy aircraft block everything.
+ * Whether an enemy on this tile stops the unit passing (02-terrain §5): an enemy blocks only units
+ * at its own level. Aircraft fly over enemy ground units and ships, and ground units and ships pass
+ * under enemy aircraft. Enemy aircraft still block aircraft.
  */
 function blocks(state: GameState, unit: Unit, occupant: Unit): boolean {
   if (sideOf(state, occupant) === sideOf(state, unit)) return false;
-  return !isAir(unit) || isAir(occupant);
+  return isAir(unit) === isAir(occupant);
 }
 
 /**
