@@ -95,9 +95,12 @@ function mortar(frame) {
   return overlay(tube, finish(s));
 }
 
-function daimler(frame) {
-  // The Daimler armoured car: four big wheels evenly spaced, a low hull sloping down at both ends,
-  // and a small round-fronted turret with the 2-pounder.
+/**
+ * The Daimler armoured car: four big wheels evenly spaced, a low hull sloping down at both ends,
+ * and a small round-fronted turret with the 2-pounder. `mark` paints the marking on the hull side:
+ * the RAF roundel, or Free France's tricolour roundel (freefrench32.mjs).
+ */
+export function daimler(frame, mark = roundel) {
   const s = sprite();
   const dip = frame;
   const wheels = [[8, 26.5, 4], [22, 26.5, 4]];
@@ -105,7 +108,7 @@ function daimler(frame) {
   arches(s, wheels);
   s.poly([[2, 16 + dip], [6, 11 + dip], [25, 11 + dip], [30, 16 + dip]], "team", 1);
   s.fill(25, 13 + dip, 27, 14 + dip, "ink", 0);
-  roundel(s, 15, 19 + dip);
+  mark(s, 15, 19 + dip);
   s.rect(9, 6 + dip, 20, 12 + dip, "team", 1, true).shadow();
   s.oval(12, 8 + dip, 1.6, 1.2, "metal", 1);
   s.rect(20, 8 + dip, 30, 9 + dip, "metal", 2);

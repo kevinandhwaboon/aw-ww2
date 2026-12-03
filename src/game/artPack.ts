@@ -145,6 +145,8 @@ const BUILT_IN_COLORS = {
   battleLeather: "#5a3c22",
   battleBrass: "#e0b040",
   battleStar: "#f4f0e4",
+  // The yellow of an Italian tank company's rectangle (the 3rd company's color; its platoon bar is battleStar)
+  battleCompany: "#e8c030",
   battleInk: "#141418",
   // Battle scenes, polish (08-art-pipeline §18): shadows lean toward the shade tint; lit faces get
   // lighter and turn a little toward the light tint's hue

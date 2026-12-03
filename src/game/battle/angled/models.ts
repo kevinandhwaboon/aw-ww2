@@ -3,7 +3,7 @@
 // recognizable. US: M5 Stuart, M4 Sherman, Churchill, M10. Germany: Panzer II, Panzer IV, Tiger I,
 // StuG III. Japan: Type 95 Ha-Go, Type 97 Shinhoto Chi-Ha, Type 1 Ho-Ni I. Soviet Union: T-70,
 // T-34/76 (1943), KV-1, SU-152. UK (and Canada): Stuart, Sherman Firefly, Churchill, Achilles, with
-// the RAF roundel where the US carries its star. Germany's carry the Balkenkreuz on the hull side or skirts. Italy: L6/40, M13/40, Semovente 75/18, unmarked. `recoil` slides the gun back along its barrel.
+// the RAF roundel where the US carries its star. Germany's carry the Balkenkreuz on the hull side or skirts. Italy: L6/40, M13/40, Semovente 75/18, with the company rectangle on the turret or casemate side instead of a national emblem. `recoil` slides the gun back along its barrel.
 
 import { C, mix, type TeamShades } from "../colors";
 import { barrel, beam, box, circle, decalY, extrudeX, extrudeY, loftZ, shift, wheel, type Face, type V3 } from "./mesh";
@@ -55,6 +55,16 @@ export const roundelDecal: Marking = (y, x, z, r) => [
   decalY(y - 0.06, circle(x, z, r * 0.36, 10), C("battleSun")),
 ];
 
+/**
+ * The French tricolour roundel, Free France's marking (08-art-pipeline §12): the RAF roundel's rings
+ * the other way round, a blue centre in a white ring in a red ring. Never the Cross of Lorraine.
+ */
+export const cockadeDecal: Marking = (y, x, z, r) => [
+  decalY(y, circle(x, z, r, 14), C("battleSun")),
+  decalY(y - 0.03, circle(x, z, r * 0.66, 12), C("battleStar")),
+  decalY(y - 0.06, circle(x, z, r * 0.36, 10), C("battleRoundel")),
+];
+
 /** A plus sign centred at (x, z): arms `arm` long each way and `half` thick each way. */
 function plus(x: number, z: number, arm: number, half: number): Poly {
   return [
@@ -71,6 +81,16 @@ export const crossDecal: Marking = (y, x, z, r) => [
   decalY(y, plus(x, z, r, r * 0.34), C("battleStar")),
   decalY(y - 0.03, plus(x, z, r, r * 0.15), C("battleInk")),
 ];
+
+/**
+ * An Italian tank company's rectangle (08-art-pipeline §12): Italy's armour carried this unit marking
+ * instead of a national emblem. The company's color (yellow, the 3rd company's) with a white vertical
+ * bar for the platoon, on the vehicle's right side, centred at (x, z), `w` wide and `h` tall.
+ */
+export function companyDecal(y: number, x: number, z: number, w: number, h: number): Face[] {
+  const rect = (half: number): Poly => [[x - half, z - h / 2], [x + half, z - h / 2], [x + half, z + h / 2], [x - half, z + h / 2]];
+  return [decalY(y, rect(w / 2), C("battleCompany")), decalY(y - 0.03, rect(w * 0.1), C("battleStar"))];
+}
 
 /** Camouflage blotches on a German vehicle's side, under its cross. */
 export function camoDecals(y: number, x0: number, x1: number, z0: number, z1: number, t: TeamShades, seed: number): Face[] {
@@ -544,6 +564,7 @@ export function m1340(t: TeamShades, recoil = 0): Model {
   const roof: Poly = [[-10, -8], [5, -8], [9, -5], [9, 5], [5, 8], [-10, 8], [-12, 5], [-12, -5]];
   f.push(...loftZ(21, turret, 32, roof, t.mid));
   f.push(...rivets(-9.05, -10, 6, 30, t));
+  f.push(...companyDecal(-9.1, -1, 25.5, 7, 3.6));
   f.push(...box(10, 14, -4, 4, 23, 29, t.lo));
   f.push(...barrel(13 - recoil, 32 - recoil, 0, 26.5, 1.2, steelDark()));
   f.push(...barrel(13, 18, 3, 27, 0.5, steelDark()));
@@ -567,6 +588,7 @@ export function l640(t: TeamShades, recoil = 0): Model {
   const turret: Poly = [[-7, -2], [3, -2], [6, 1], [6, 8], [3, 11], [-7, 11], [-9, 8], [-9, 1]];
   const roof: Poly = [[-6, -1], [2, -1], [5, 2], [5, 7], [2, 10], [-6, 10], [-8, 7], [-8, 2]];
   f.push(...loftZ(19, turret, 26, roof, t.mid));
+  f.push(...companyDecal(-2.1, -2, 22.5, 6, 3));
   f.push(...box(5, 8, 2, 6, 21, 24, t.lo));
   f.push(...barrel(7 - recoil, 31 - recoil, 4, 22.5, 0.6, steelDark()));
   f.push(...barrel(28 - recoil, 31 - recoil, 4, 22.5, 0.9, steelDark()));
@@ -580,6 +602,7 @@ export function semovente(t: TeamShades, recoil = 0): Model {
   const roof: Poly = [[-13, -12], [9, -12], [13, -8], [13, 8], [9, 12], [-13, 12]];
   f.push(...loftZ(20, casemate, 29, roof, t.mid));
   f.push(...rivets(-14.05, -12, 10, 27, t));
+  f.push(...companyDecal(-14.1, -3, 23.5, 7, 3.6));
   f.push(...loftZ(22, circle(17, 0, 3.6, 8), 28, circle(17, 0, 3.2, 8), t.lo));
   f.push(...barrel(17 - recoil, 31 - recoil, 0, 25, 1.7, steelDark()));
   f.push(...loftZ(29, circle(-5, -5, 3, 8), 30.5, circle(-5, -5, 2.7, 8), t.lo));

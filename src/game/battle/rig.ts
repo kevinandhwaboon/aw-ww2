@@ -12,7 +12,10 @@ export interface Pt {
 
 export interface Look {
   readonly team: TeamShades;
+  /** The nation whose equipment is drawn (ART_LOANS applied). */
   readonly nation: NationId | null;
+  /** The player's own nation when it borrows another's art, for its marking (BattleHalf.ownNation). */
+  readonly ownNation?: NationId;
   readonly paratrooper: boolean;
   /** A paratrooper's helmet card suit: 0 spade, 1 heart, 2 diamond, 3 club. */
   readonly suit: number;

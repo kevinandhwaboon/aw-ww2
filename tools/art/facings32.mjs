@@ -3,7 +3,7 @@
 // views in the nation files face right and are mirrored for left. Same 3/4 view from above, same
 // light from the top left, same two frames, which step, roll or spin, since these views are shown
 // while a unit moves.
-import { balkenkreuz, finish, hinomaru, overlay, redStar, roundel, sprite, star, SUITS } from "./kit32.mjs";
+import { balkenkreuz, cockade, companyMark, finish, hinomaru, overlay, redStar, roundel, sprite, star, SUITS } from "./kit32.mjs";
 
 const CX = 15.5;
 const VIEWS = ["down", "up"];
@@ -311,7 +311,8 @@ function armsAcross(s, [[lx, ly], [rx, ry]]) {
  * o.turret   { shape: "round" | "box" | "hex" | "open" | "casemate", w, h, y, dx, bustle }
  * o.gun      { w: barrel thickness, len, brake: muzzle brake, mantlet }
  * o.marking  "star" (US, on the engine deck), "roundel" (UK, on the deck), "cross" (German, on the
- *            deck), "redStar" (Soviet, on the turret), or none
+ *            deck), "redStar" (Soviet, on the turret), "company" (Italy's company rectangle, on the
+ *            turret or casemate rear), or none
  * extras: camo, rivets, skirts, spareTanks, handrail, rack (the Calliope's rockets), muffler, bowMg
  */
 function tracked(o) {
@@ -388,6 +389,7 @@ function turretAndGun(s, down, dip, o) {
   else s.oval(tx, ty, t.w, t.h, "team", 1, true).shadow();
   // Markings are painted into the turret before anything else covers it.
   if (!down && o.marking === "redStar") redStar(s, tx - 3, bottom - (t.bustle ? 6 : 5));
+  if (!down && o.marking === "company") companyMark(s, Math.round(tx) - 1, Math.floor(bottom) - 3);
   if (o.turretCamo) camo(s, o.turretCamo.map(([a, b, c, d]) => [tx + a, ty + b, tx + c, ty + d]));
   if (t.shape === "open") s.fill(Math.round(tx - t.w + 2), top + 2, Math.round(tx + t.w - 2), bottom - (down ? 2 : 1), "team", 4);
   else if (t.shape !== "casemate" || o.hatch !== false) s.oval(tx + (down ? 2 : -2), ty - 1, 1.6, 1.2, "metal", 1);
@@ -771,7 +773,10 @@ function type4Launcher(view, frame) {
 }
 
 /** The Daimler armoured car: four big wheels, a low hull sloping at both ends, a small turret and its 2-pounder. */
-function daimler(view, frame) {
+/** The Daimler armoured car, the RAF roundel (or `mark`) on the rear deck going away. */
+const daimler = (view, frame) => armouredCar(view, frame, roundel);
+
+function armouredCar(view, frame, mark) {
   const s = sprite();
   const down = view === "down", d = frame;
   for (const y of [10, 25]) for (const x of [6, 25]) tyre(s, x, y, 3.8, frame, 2.4);
@@ -780,7 +785,7 @@ function daimler(view, frame) {
   if (down) s.fill(11, 25 + d, 20, 25 + d, "ink", 0);
   else {
     s.fill(11, 25 + d, 20, 26 + d, "team", 3);
-    roundel(s, CX - 0.5, 18 + d);
+    mark(s, CX - 0.5, 18 + d);
   }
   s.oval(CX, 14 + d, 5, 4, "team", 1, true).shadow();
   s.oval(CX + (down ? 2 : -2), 13 + d, 1.4, 1, "metal", 1);
@@ -788,7 +793,7 @@ function daimler(view, frame) {
   return finish(s);
 }
 
-/** The AB 41: four big wheels, an angular hull sloped at both ends, a small turret with the 20mm. No marking. */
+/** The AB 41: four big wheels, an angular hull sloped at both ends, a small turret with the 20mm. The company rectangle on the turret rear. */
 function ab41(view, frame) {
   const s = sprite();
   const down = view === "down", d = frame;
@@ -797,6 +802,7 @@ function ab41(view, frame) {
   s.rect(9, 23 + d, 22, 29 + d, "team", 2);
   s.fill(12, 25 + d, 19, 25 + d, "ink", 0);
   s.poly([[11, 17 + d], [12, 11 + d], [19, 11 + d], [20, 17 + d]], "team", 1).shadow();
+  if (!down) companyMark(s, 14, 14 + d);
   s.oval(CX + (down ? 2 : -2), 13 + d, 1.3, 1, "metal", 1);
   s.rect(15, (down ? 17 : 3) + d, 16, (down ? 24 : 11) + d, "metal", 2);
   return finish(s);
@@ -1103,9 +1109,9 @@ const LAND = {
     MO: soldierUnit({ helmet: "m33", kit: "pack", legs: "puttees", weapon: "mortar" }),
     RC: ab41,
     HT: truck({ load: "tilt" }),
-    LT: tank({ w: 9, rivets: true, turret: { shape: "hex", w: 4.5, h: 3.5, y: 13, dx: -1.5 }, gun: { w: 1, len: 10 } }),
-    MT: tank({ w: 12, rivets: true, turret: { shape: "box", w: 5.5, h: 4.5, y: 12 }, gun: { w: 2, len: 8 }, bowMg: true }),
-    TD: tank({ w: 12, rivets: true, turret: { shape: "casemate", w: 8.5, h: 4, y: 15 }, gun: { w: 3, len: 6 }, hatch: false }),
+    LT: tank({ w: 9, rivets: true, turret: { shape: "hex", w: 4.5, h: 3.5, y: 13, dx: -1.5 }, gun: { w: 1, len: 10 }, marking: "company" }),
+    MT: tank({ w: 12, rivets: true, turret: { shape: "box", w: 5.5, h: 4.5, y: 12 }, gun: { w: 2, len: 8 }, bowMg: true, marking: "company" }),
+    TD: tank({ w: 12, rivets: true, turret: { shape: "casemate", w: 8.5, h: 4, y: 15 }, gun: { w: 3, len: 6 }, hatch: false, marking: "company" }),
     AR: fieldGun({ spoked: true }),
     AA: truck({ load: "cannon" }),
     FK: flakGun({ brake: true }),
@@ -1148,6 +1154,9 @@ export function specViews(kind, spec) {
   const fn = kind === "plane" ? planeView : kind === "ship" ? shipView : carrierView;
   return draw((view, frame) => fn(view, frame, spec));
 }
+
+/** Free France's Daimler: the UK's, with the tricolour roundel in place of the RAF's. */
+export const freeFrenchReconViews = () => draw((view, frame) => armouredCar(view, frame, cockade));
 
 /** The Supply Truck's front and rear views: an open bed of ammunition boxes and jerrycans. */
 export const supplyTruckViews = (marking) => draw(truck({ load: "supplies", marking }));

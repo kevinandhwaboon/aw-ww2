@@ -224,6 +224,7 @@ export class BattleRenderer {
     const look: Look = {
       team: teamShades(data.owner, data.nation),
       nation: data.nation,
+      ...(data.ownNation === undefined ? {} : { ownNation: data.ownNation }),
       paratrooper: data.paratrooper,
       suit: data.suit,
       submerged: data.submerged,

@@ -1858,6 +1858,51 @@
       "rows": [
         "supplyTruck"
       ]
+    },
+    {
+      "nation": "freeFrance",
+      "team": "olive",
+      "path": "../../units/ff-recon-32-olive.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "recon"
+      ]
+    },
+    {
+      "nation": "freeFrance",
+      "team": "red",
+      "path": "../../units/ff-recon-32-red.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "recon"
+      ]
+    },
+    {
+      "nation": "freeFrance",
+      "team": "blue",
+      "path": "../../units/ff-recon-32-blue.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "recon"
+      ]
     }
   ],
   "terrain": {
