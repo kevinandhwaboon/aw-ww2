@@ -551,6 +551,22 @@ describe("each nation's colors (08-art-pipeline §12)", () => {
     }
   });
 
+  it("Free France's Recon is its own sprite, the UK's Daimler with the tricolour roundel, in every player color; the rest is borrowed (08-art-pipeline §12)", () => {
+    const pack = parseArtPack(defaultPack);
+    const own = pack.unitSheets.filter((sheet) => sheet.nation === "freeFrance");
+    expect(new Set(own.flatMap((sheet) => sheet.rows))).toEqual(new Set(["recon"]));
+    expect(own.map((sheet) => sheet.team).sort()).toEqual(["blue", "olive", "red"]);
+    try {
+      setGameNations(["uk", "freeFrance", "germany", "italy"]);
+      const recon = findUnitArt(pack, "freeFrance", 1, "recon");
+      expect(recon && pack.unitSheets[recon.sheet]?.nation).toBe("freeFrance");
+      const ukRecon = findUnitArt(pack, "uk", 0, "recon");
+      expect(ukRecon && pack.unitSheets[ukRecon.sheet]?.nation).toBe("uk");
+    } finally {
+      setGameNations([]);
+    }
+  });
+
   it("battle scenes draw each nation's own equipment; Canada and Free France borrow the UK's", () => {
     expect(drawnAs("italy")).toBe("italy");
     expect(drawnAs("freeFrance")).toBe("uk");

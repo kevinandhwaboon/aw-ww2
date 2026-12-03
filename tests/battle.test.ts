@@ -439,6 +439,29 @@ describe("national markings on battle machines (08-art-pipeline §12)", () => {
     }
     expect(faces(daimler(team)).some((f) => f.color === C("battleCompany"))).toBe(false);
   });
+
+  it("Free France's armoured car carries the French tricolour roundel, blue in the middle and red outside, never the RAF's", () => {
+    const rings = (m: ReturnType<typeof daimler>) => faces(m).filter((f) => f.decal && f.points.length >= 10).map((f) => f.color);
+    expect(rings(daimler(team, "cockade"))).toEqual([C("battleSun"), C("battleStar"), C("battleRoundel")]);
+    expect(rings(daimler(team, "roundel"))).toEqual([C("battleRoundel"), C("battleStar"), C("battleSun")]);
+  });
+
+  it("Free France fights in the UK's equipment but keeps its own nation for its marking", () => {
+    const state = makeGame(
+      [".."],
+      [
+        { owner: 0, pos: P(0, 0), type: "recon" },
+        { owner: 1, pos: P(1, 0), type: "infantry" },
+      ],
+      { settings: { luck: false }, players: [{ name: "Free France", nation: "freeFrance" }, { name: "Axis", nation: "italy" }] },
+    );
+    const plan = planCombat(state, combat(state));
+    expect(plan.left.nation).toBe("uk");
+    expect(plan.left.ownNation).toBe("freeFrance");
+    // Italy has art of its own, so it has nothing to keep apart.
+    expect(plan.right.nation).toBe("italy");
+    expect(plan.right.ownNation).toBeUndefined();
+  });
 });
 
 describe("soldiers falling in battle scenes (08-art-pipeline §18)", () => {

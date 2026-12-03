@@ -31,7 +31,10 @@ import { justFired, kick, kitOf, lerp, seg, type Look, type Muzzle, type Pose, t
 const de = (look: Look) => kitOf(look) === "de" || kitOf(look) === "jp" || kitOf(look) === "it";
 /** The UK's own machines, which Canada shares. */
 const uk = (look: Look) => kitOf(look) === "uk";
-/** Recon in an armoured car: the UK's Daimler, or Italy's AB 41 (drawn as the Daimler with the company rectangle). */
+/**
+ * Recon in an armoured car: the UK's Daimler (with the tricolour roundel for Free France), or Italy's
+ * AB 41 (drawn as the Daimler with the company rectangle).
+ */
 const armouredCar = (look: Look) => uk(look) || kitOf(look) === "it";
 /** Germany's own machines carry the Balkenkreuz; Japan and Italy drive the same shapes unmarked. */
 const crossed = (look: Look) => kitOf(look) === "de";
@@ -211,7 +214,8 @@ const reconModel = (look: Look, shake: number): Built<"muzzle"> =>
     : de(look)
       ? memo(`r75|${crossed(look)}|${look.team.mid}|${shake}`, () => r75(look.team, shake, crossed(look)))
       : memo(`willys|${look.nation ?? ""}|${look.team.mid}|${shake}`, () => willys(look.team, shake, markOf(look)));
-const daimlerModel = (look: Look) => memo(`daimler|${uk(look)}|${look.team.mid}`, () => daimler(look.team, uk(look) ? "roundel" : "company"));
+const armouredCarMark = (look: Look) => (!uk(look) ? "company" : look.ownNation === "freeFrance" ? "cockade" : "roundel");
+const daimlerModel = (look: Look) => memo(`daimler|${armouredCarMark(look)}|${look.team.mid}`, () => daimler(look.team, armouredCarMark(look)));
 
 export const reconRig: Rig = {
   body: "machine",

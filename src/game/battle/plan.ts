@@ -57,7 +57,13 @@ export interface BattleHalf {
   readonly kind: FigureKind;
   /** Null for a fortification, which no one owns. */
   readonly owner: PlayerId | null;
+  /** The nation whose equipment is drawn: the player's own, or the one it borrows art from (ART_LOANS). */
   readonly nation: NationId | null;
+  /**
+   * The player's own nation when it borrows another's art, for the marking it paints on that art
+   * (Free France's tricolour roundel on the UK's Daimler, 08-art-pipeline §12). Absent otherwise.
+   */
+  readonly ownNation?: NationId;
   /** The terrain the unit stands on, which sets the half's background. */
   readonly terrain: TerrainId;
   /** Displayed HP (1–10) when the scene opens. */
@@ -232,11 +238,13 @@ function halves(state: GameState, attackerOwner: PlayerId, defenderOwner: Player
 
 function half(state: GameState, id: HalfId, kind: FigureKind, owner: PlayerId | null, pos: Point, hp: number, unitId: number | null): BattleHalf {
   const unit = unitId === null ? undefined : state.units.find((u) => u.id === unitId);
+  const own = owner === null ? null : (state.players[owner]?.nation ?? null);
   return {
     half: id,
     kind,
     owner,
-    nation: owner === null ? null : drawnAs(state.players[owner]?.nation ?? null),
+    nation: owner === null ? null : drawnAs(own),
+    ...(own !== null && drawnAs(own) !== own ? { ownNation: own } : {}),
     terrain: terrainAt(state.map, pos),
     hp,
     submerged: unit?.submerged === true,

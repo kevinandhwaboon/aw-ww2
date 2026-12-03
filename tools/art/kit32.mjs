@@ -249,6 +249,22 @@ export function roundel(s, cx, cy, r = 3) {
   }
 }
 
+/**
+ * The French tricolour roundel, Free France's marking (08-art-pipeline §12): the RAF roundel's rings
+ * the other way round, a blue centre in a white ring in a red ring. Never the Cross of Lorraine.
+ */
+export function cockade(s, cx, cy, r = 3) {
+  const ox = Math.floor(cx) + 0.5, oy = Math.floor(cy) + 0.5;
+  for (let y = Math.floor(oy - r); y <= Math.ceil(oy + r); y++) {
+    for (let x = Math.floor(ox - r); x <= Math.ceil(ox + r); x++) {
+      const d = Math.hypot(x + 0.5 - ox - 0.5, y + 0.5 - oy - 0.5);
+      if (d <= 0.8) s.dot(x, y, "roundel", 0);
+      else if (d <= 1.75) s.dot(x, y, "star", 0);
+      else if (d <= r) s.dot(x, y, "sun", 0);
+    }
+  }
+}
+
 /** The roundel where a nation file paints a star: (x, y) is the top left of the star's 7x5 box. */
 export const roundelMark = (s, x, y) => roundel(s, x + 3, y + 2);
 

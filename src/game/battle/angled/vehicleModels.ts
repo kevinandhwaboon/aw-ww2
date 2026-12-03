@@ -12,7 +12,7 @@
 
 import { C, mix, type TeamShades } from "../colors";
 import { barrel, beam, box, circle, decalX, decalY, decalZ, elevate, elevatePoint, extrudeX, extrudeY, loftZ, wheel, type Face, type V3 } from "./mesh";
-import { camoDecals, companyDecal, crossDecal, redStarDecal, roadWheel, roundelDecal, running, sherman, starDecal, type Marking } from "./models";
+import { camoDecals, cockadeDecal, companyDecal, crossDecal, redStarDecal, roadWheel, roundelDecal, running, sherman, starDecal, type Marking } from "./models";
 
 /** A machine's parts, drawn in order with the crew between them, and the points the rig needs. */
 export interface Built<A extends string> {
@@ -126,17 +126,18 @@ export function r75(t: TeamShades, shake = 0, cross = true): Built<"rider" | "ba
  * ends, mudguards over the wheels, and a small two-man turret with the 2-pounder and a coaxial Besa.
  */
 /**
- * The Daimler armoured car, with the roundel; with Italy's company rectangle instead, it stands in for
- * the AB 41.
+ * The Daimler armoured car, with the RAF roundel, or Free France's tricolour roundel; with Italy's
+ * company rectangle instead, it stands in for the AB 41.
  */
-export function daimler(t: TeamShades, mark: "roundel" | "company" = "roundel"): Built<"commander" | "muzzle"> {
+export function daimler(t: TeamShades, mark: "roundel" | "cockade" | "company" = "roundel"): Built<"commander" | "muzzle"> {
   const far: Face[] = [];
   far.push(...tire(-15, 13, 6.5, 6.5), ...tire(15, 13, 6.5, 6.5));
   far.push(...box(-22, 22, -9, 9, 6, 8, steelDark()));
   const low: Poly = [[-24, -12], [22, -12], [26, -8], [26, 8], [22, 12], [-24, 12]];
   const high: Poly = [[-19, -11], [16, -11], [21, -7], [21, 7], [16, 11], [-19, 11]];
   far.push(...loftZ(7, low, 18, high, t.mid));
-  far.push(...(mark === "roundel" ? roundelDecal(-11.6, -2, 12.5, 3) : companyDecal(-11.6, -3, 12.5, 7, 3.6)));
+  const decal = { roundel: () => roundelDecal(-11.6, -2, 12.5, 3), cockade: () => cockadeDecal(-11.6, -2, 12.5, 3), company: () => companyDecal(-11.6, -3, 12.5, 7, 3.6) };
+  far.push(...decal[mark]());
   far.push(decalX(23.6, [[-6, 13], [6, 13], [6, 14], [-6, 14]], ink()));
   for (const x of [-15, 15]) far.push(...box(x - 7, x + 7, -15.5, -12, 13, 14, t.lo), ...box(x - 7, x + 7, 12, 15.5, 13, 14, t.lo));
   far.push(...tire(-15, -13, 6.5, 6.5), ...tire(15, -13, 6.5, 6.5));

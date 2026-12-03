@@ -3,7 +3,7 @@
 // views in the nation files face right and are mirrored for left. Same 3/4 view from above, same
 // light from the top left, same two frames, which step, roll or spin, since these views are shown
 // while a unit moves.
-import { balkenkreuz, companyMark, finish, hinomaru, overlay, redStar, roundel, sprite, star, SUITS } from "./kit32.mjs";
+import { balkenkreuz, cockade, companyMark, finish, hinomaru, overlay, redStar, roundel, sprite, star, SUITS } from "./kit32.mjs";
 
 const CX = 15.5;
 const VIEWS = ["down", "up"];
@@ -773,7 +773,10 @@ function type4Launcher(view, frame) {
 }
 
 /** The Daimler armoured car: four big wheels, a low hull sloping at both ends, a small turret and its 2-pounder. */
-function daimler(view, frame) {
+/** The Daimler armoured car, the RAF roundel (or `mark`) on the rear deck going away. */
+const daimler = (view, frame) => armouredCar(view, frame, roundel);
+
+function armouredCar(view, frame, mark) {
   const s = sprite();
   const down = view === "down", d = frame;
   for (const y of [10, 25]) for (const x of [6, 25]) tyre(s, x, y, 3.8, frame, 2.4);
@@ -782,7 +785,7 @@ function daimler(view, frame) {
   if (down) s.fill(11, 25 + d, 20, 25 + d, "ink", 0);
   else {
     s.fill(11, 25 + d, 20, 26 + d, "team", 3);
-    roundel(s, CX - 0.5, 18 + d);
+    mark(s, CX - 0.5, 18 + d);
   }
   s.oval(CX, 14 + d, 5, 4, "team", 1, true).shadow();
   s.oval(CX + (down ? 2 : -2), 13 + d, 1.4, 1, "metal", 1);
@@ -1151,6 +1154,9 @@ export function specViews(kind, spec) {
   const fn = kind === "plane" ? planeView : kind === "ship" ? shipView : carrierView;
   return draw((view, frame) => fn(view, frame, spec));
 }
+
+/** Free France's Daimler: the UK's, with the tricolour roundel in place of the RAF's. */
+export const freeFrenchReconViews = () => draw((view, frame) => armouredCar(view, frame, cockade));
 
 /** The Supply Truck's front and rear views: an open bed of ammunition boxes and jerrycans. */
 export const supplyTruckViews = (marking) => draw(truck({ load: "supplies", marking }));

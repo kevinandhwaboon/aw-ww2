@@ -55,6 +55,16 @@ export const roundelDecal: Marking = (y, x, z, r) => [
   decalY(y - 0.06, circle(x, z, r * 0.36, 10), C("battleSun")),
 ];
 
+/**
+ * The French tricolour roundel, Free France's marking (08-art-pipeline §12): the RAF roundel's rings
+ * the other way round, a blue centre in a white ring in a red ring. Never the Cross of Lorraine.
+ */
+export const cockadeDecal: Marking = (y, x, z, r) => [
+  decalY(y, circle(x, z, r, 14), C("battleSun")),
+  decalY(y - 0.03, circle(x, z, r * 0.66, 12), C("battleStar")),
+  decalY(y - 0.06, circle(x, z, r * 0.36, 10), C("battleRoundel")),
+];
+
 /** A plus sign centred at (x, z): arms `arm` long each way and `half` thick each way. */
 function plus(x: number, z: number, arm: number, half: number): Poly {
   return [
