@@ -2,6 +2,7 @@
   "id": "normandy",
   "name": "Normandy",
   "description": "Southern England faces Normandy across the Channel. The Allies start small but England's cities and ports pay for a huge invasion force; the Germans hold the Atlantic Wall with a thin garrison. Ferry troops over in Landing Craft and capture the German HQ at Falaise. Too wide for rockets to fire across.",
+  "airRange": 2.5,
   "map": [
     "F...F..F......F..~~................................H.FH.............H...F..H.....SSSSSSSSSSS",
     "F..........F......~~.......F........F....F......H....H.....F..............C..F..SSSSSSSSSSSS",

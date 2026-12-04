@@ -85,6 +85,17 @@ Added at the developer's request, so that two Supply Ships can't keep each other
 - **Service:** owned airfields repair and resupply air units (04-economy §5), and Carriers their aircraft (§10). Nothing else does: a Supply Truck can't resupply an aircraft (§3), so it has to return to an airfield.
 - **Defense:** air units always get 0 terrain stars (02-terrain §1).
 
+## 5a. Air range by map (decided and built 2026-12-04)
+
+At the developer's request: aircraft stats are set so carrier strikes work at Midway's scale (about 30 nautical miles a square), where a Fighter flies 9 squares a day and two days out and back on a full tank (01-units §8a). On a big map of small squares that leaves airfields too far from anything to matter. So **each map can set an air range multiplier**, `airRange` in the scenario file (1 when left out).
+
+- It multiplies every aircraft's **move**, **fuel tank** and **daily fuel burn**, for every player, as scenario modifiers (`scenario:air-range`). Fuel per square flown stays 2.
+- So on a ×2 map an aircraft flies twice as many squares a day and twice as many on a full tank, but stays up **the same number of days** as anywhere else, and the range rule (two days out, two back) still holds. The map acts as if its squares were that much smaller, for aircraft only. Land units and ships are untouched.
+- Part multipliers round down, as every modifier does (00-master-design §7): at ×2.5 a Fighter moves 22, carries 225 and burns 12 a day.
+- Fuel a scenario sets for a unit that doesn't start full is taken as is, in the map's own (scaled) amounts.
+- Weather, commanders and other modifiers combine with it in the usual order: adds first, then multipliers.
+- **Values, chosen by map size**: the map's diagonal in squares over Midway's (40 × 28), to the nearest half, never below 1. That gives **Normandy ×2.5** (92 × 78), **Kursk ×2** (68 × 80) and **Stalingrad ×2** (70 × 68); every other built-in map comes out at 1 and is unchanged. The Battle of Britain keeps 1 (its scale was already set by Fighter fuel). It is a data edit per map, so any value can be tuned after playing.
+
 ## 6. Transport Aircraft (phase 2)
 
 - **Capacity:** 2 foot units. It's unarmed and reusable.

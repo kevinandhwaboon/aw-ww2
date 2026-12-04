@@ -1474,6 +1474,27 @@ describe("built-in scenarios (00-master-design §8)", () => {
   });
 });
 
+describe("air range by map size (05-supply-transport §5a)", () => {
+  const range = (id: string) => SCENARIOS.find((s) => s.id === id)?.setup.airRange ?? 1;
+
+  it("the big theater maps give aircraft more range: Normandy ×2.5, Kursk and Stalingrad ×2", () => {
+    expect([range("normandy"), range("kursk"), range("stalingrad")]).toEqual([2.5, 2, 2]);
+  });
+
+  it("every other built-in map leaves aircraft range as it is", () => {
+    const others = SCENARIOS.filter((s) => !["normandy", "kursk", "stalingrad"].includes(s.id));
+    expect(others.filter((s) => range(s.id) !== 1).map((s) => s.id)).toEqual([]);
+  });
+
+  it("on Normandy a Fighter flies 22 squares a day with a 225 tank", () => {
+    const scenario = SCENARIOS.find((s) => s.id === "normandy");
+    if (!scenario) throw new Error("no Normandy");
+    const game = createGame({ ...scenario.setup, seed: 1 });
+    const fighter = { id: -1, type: "fighter" as const, owner: 0, pos: P(0, 0), hp: 100, fuel: 0, ammo: 0, kills: 0, hasActed: false, cargo: [] };
+    expect([stats.movePoints(game, fighter), stats.maxFuel(game, fighter)]).toEqual([22, 225]);
+  });
+});
+
 describe("the scenario file format", () => {
   it("reads a valid file", () => {
     const scenario = parseScenario(valid());
@@ -1492,6 +1513,12 @@ describe("the scenario file format", () => {
     expect(setup.victory).toEqual([{ type: "rout" }]);
     expect(setup.settings).toEqual({ luck: false, incomePerProperty: 500, unitCap: 10 });
     expect(setup.modifiers).toHaveLength(1);
+  });
+
+  it("a map can set an air range multiplier, read from the file (05-supply-transport §5a)", () => {
+    const { setup } = parseScenario({ ...valid(), airRange: 1.5 });
+    expect(setup.airRange).toBe(1.5);
+    expect(parseScenario(valid()).setup.airRange).toBeUndefined();
   });
 
   it("units face right unless the map says otherwise (08-art-pipeline §12)", () => {
@@ -1549,6 +1576,8 @@ describe("the scenario file format", () => {
     ["a bad modifier", { modifiers: [{ source: "x", stat: "charisma", op: "add", value: 1 }] }, /unknown stat/],
     ["a bad build list", { players: [{ name: "A", nation: "us", buildable: ["dragon"] }, { name: "B", nation: "germany" }] }, /unknown unit type/],
     ["a bad facing", { players: [{ name: "A", nation: "us", facing: "up" }, { name: "B", nation: "germany" }] }, /"facing" must be left or right/],
+    ["an air range that isn't a number", { airRange: "far" }, /"airRange" must be a number/],
+    ["an air range of 0", { airRange: 0 }, /airRange must be a number above 0/],
   ])("rejects %s, naming the scenario and the problem", (_, change, message) => {
     const attempt = () => parseScenario({ ...valid(), ...change });
     expect(attempt).toThrow(message);
