@@ -2,6 +2,7 @@
   "id": "stalingrad",
   "name": "Stalingrad",
   "description": "November 1942. The German 6th Army holds nearly all of Stalingrad, but the Soviets still cling to three footholds on the Volga, fed by boats from the far bank. Its flanks along the Don are thin. The Soviets strike from the north-west and the south to meet at Kalach and close the ring. Germany wins by taking Beketovka or the last three footholds in the city; the Soviet Union wins by taking Kalach.",
+  "airRange": 2,
   "map": [
     ".......................................~..........................S...",
     ".......................................~..........................S...",

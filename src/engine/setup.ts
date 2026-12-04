@@ -78,6 +78,11 @@ export interface GameSetup {
   readonly seed: number;
   readonly settings?: Partial<Settings>;
   readonly modifiers?: readonly Modifier[];
+  /**
+   * The map's air range multiplier (05-supply-transport §5a): aircraft move, carry fuel and burn it
+   * by the day this many times over, so they reach this many times as far in squares. Defaults to 1.
+   */
+  readonly airRange?: number;
   /** How this scenario is won; defaults to HQ capture and rout. */
   readonly victory?: readonly VictoryCondition[];
   /** Clear all game and summer art unless the scenario says otherwise (12-weather §1). */
@@ -86,6 +91,18 @@ export interface GameSetup {
   readonly arrivals?: readonly Arrival[];
   /** A survival map's endless waves (23-survival §4). */
   readonly waveGenerator?: WaveGenerator;
+}
+
+/**
+ * A map's air range multiplier as scenario modifiers (05-supply-transport §5a). Move, tank and daily
+ * burn scale together, so an aircraft reaches `scale` times as many squares on a day and on a full
+ * tank, and stays up as many days as on any other map. Fuel per square flown is unchanged.
+ */
+export function airRangeModifiers(scale: number): Modifier[] {
+  if (scale === 1) return [];
+  return (["movePoints", "maxFuel", "fuelPerDay"] as const).map((stat) => ({
+    source: "scenario:air-range", stat, op: "multiply", value: scale, scope: { categories: ["air"] },
+  }));
 }
 
 const samePoint = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
@@ -193,6 +210,9 @@ export function createGame(setup: GameSetup): GameState {
     if (problem) throw new Error(`waves: ${problem}`);
   }
 
+  const airRange = setup.airRange ?? 1;
+  if (!(Number.isFinite(airRange) && airRange > 0)) throw new Error(`airRange must be a number above 0, not ${airRange}`);
+
   const victory = setup.victory ?? DEFAULT_VICTORY;
   checkVictory(victory, properties, setup.players);
 
@@ -227,7 +247,7 @@ export function createGame(setup: GameSetup): GameState {
     currentPlayer: 0,
     rng: seedRng(setup.seed),
     nextUnitId: nextId,
-    modifiers: [...(setup.modifiers ?? [])],
+    modifiers: [...airRangeModifiers(airRange), ...(setup.modifiers ?? [])],
     settings: { ...DEFAULT_SETTINGS, ...setup.settings },
     weather,
     victoryConditions: victory,

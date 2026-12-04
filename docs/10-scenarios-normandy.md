@@ -16,6 +16,7 @@ Army green properties are Allied, red German, grey neutral. The inner mark shows
 
 - **92 × 78 squares**: southern England from Dorset to Suffolk, the Channel, and northern France from the Cotentin to Calais.
 - The shape follows the real coastlines, but **scale isn't uniform**. Normandy and the Solent get the most squares (about 3 km a square). Inland England, Kent and the Pas-de-Calais are squeezed, and the Channel is narrowed so a crossing takes a few turns, not ten.
+- **Aircraft range ×2.5** (since 2026-12-04, 05-supply-transport §5a): the English airfields are 30–45 squares from the German properties, out of reach of a normal Fighter's 18-square radius. At ×2.5 a Fighter moves 22 a day and can strike about 45 squares out.
 - Crossing times with a Landing Craft (6 moves): the Isle of Wight to the Cotentin is about 14 squares, Portsmouth to Omaha about 30 (5 turns).
 - **The Channel is wider than Rocket Artillery range** (5): no land square on the English side is within 5 squares of the French mainland, so rockets can't fire from coast to coast. The narrowest gap is the Strait of Dover. Battleships (range 6) in mid-Channel can still reach a coast.
 

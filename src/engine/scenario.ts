@@ -258,6 +258,7 @@ function parseSetup(raw: Json): Omit<GameSetup, "seed"> {
     units: list(raw, "units", "scenario").map(parseUnit),
     ...(raw.victory === undefined ? {} : { victory: list(raw, "victory", "scenario").map(parseVictory) }),
     ...(raw.modifiers === undefined ? {} : { modifiers: list(raw, "modifiers", "scenario").map(parseModifier) }),
+    ...(raw.airRange === undefined ? {} : { airRange: number(raw, "airRange", "scenario") }),
     ...(raw.settings === undefined ? {} : { settings: parseSettings(raw.settings) }),
     ...(raw.weather === undefined ? {} : { weather: parseWeather(raw.weather) }),
     ...(raw.arrivals === undefined ? {} : { arrivals: list(raw, "arrivals", "scenario").map(parseArrival) }),
