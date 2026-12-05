@@ -67,6 +67,11 @@ export interface GreedyWeights {
   readonly unloadPerStep: number;
   /** Value of merging two damaged units: negative, as it's rarely worth an action. */
   readonly join: number;
+  /**
+   * A capturer badly hurt mid-capture is joined by one of ours nearby when that finishes the
+   * capture sooner, and acts first so it captures before the join (09-ai §4o).
+   */
+  readonly joinCapturers: boolean;
   /** Fewest capture-capable units to keep before building anything else. Above it, up to the wanted count, they get `capturerBonus`. */
   readonly minCapturers: number;
   /** Most capture-capable units the "one per N properties" rule asks for. */
@@ -178,6 +183,7 @@ export const GREEDY_WEIGHTS: GreedyWeights = {
   unloadValue: 1800,
   unloadPerStep: 150,
   join: -300,
+  joinCapturers: true,
   minCapturers: 3,
   maxCapturers: 8,
   propertiesPerCapturer: 3,
@@ -242,6 +248,7 @@ export const EASY_WEIGHTS: GreedyWeights = {
   waveSize: 1,
   escortsPerCraft: 0,
   garrisonSize: 0,
+  joinCapturers: false,
   // Nor does it mix its army or guard objectives, and it stays shy of expensive units (09-ai §4d).
   buildRisk: 0.5,
   mixWeight: 0,

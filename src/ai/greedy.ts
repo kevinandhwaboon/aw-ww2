@@ -75,16 +75,34 @@ class Brain extends ProductionBrain {
 
   /**
    * Order of play (09-ai §4): a unit standing on a square the map plan wants kept clear goes first,
-   * so the square is free for the units it's kept clear for; then units that can attack, then
+   * so the square is free for the units it's kept clear for; then a capturer one of ours is about
+   * to join, so it captures before the join (09-ai §4o); then units that can attack, then
    * capturers, then everything else, with transports last so passengers can board before they
    * leave. Most valuable first in each group.
    */
   nextUnit(): Unit | undefined {
     const ready = this.state.units.filter((u) => u.owner === this.me && !u.hasActed);
     const inTheWay = (unit: Unit) => (this.mapPlan?.keepOff?.(this.state, unit) ?? []).some((p) => samePoint(p, unit.pos));
-    const ranked = ready.map((unit) => ({ unit, group: inTheWay(unit) ? -1 : this.group(unit), value: this.cost(unit) }));
+    const rank = (unit: Unit) => (inTheWay(unit) ? -1 : this.awaitsJoin(unit, ready) ? -0.5 : this.group(unit));
+    const ranked = ready.map((unit) => ({ unit, group: rank(unit), value: this.cost(unit) }));
     ranked.sort((a, b) => a.group - b.group || b.value - a.value || a.unit.id - b.unit.id);
     return ranked[0]?.unit;
+  }
+
+  /**
+   * Whether this capturer, part way through a capture, has one of our ready units of its type near
+   * enough to join it this turn and finish the capture sooner (09-ai §4o). Nearness is a first guess
+   * in straight-line squares; the joiner's own scoring decides whether it really goes.
+   */
+  private awaitsJoin(unit: Unit, ready: readonly Unit[]): boolean {
+    if (!this.w.joinCapturers || !this.captureUnderway(unit)) return false;
+    return ready.some(
+      (other) =>
+        other.id !== unit.id &&
+        !this.captureUnderway(other) &&
+        distance(other.pos, unit.pos) <= movementBudget(this.state, other) &&
+        this.turnsSavedByJoin(unit, other) > 0,
+    );
   }
 
   private group(unit: Unit): number {
