@@ -245,5 +245,132 @@
   ],
   "settings": {
     "incomePerProperty": 500
-  }
+  },
+  "arrivals": [
+    {
+      "day": 3,
+      "player": 1,
+      "name": "Tokyo Express",
+      "zone": [
+        { "x": 11, "y": 11 },
+        { "x": 12, "y": 12 },
+        { "x": 10, "y": 12 },
+        { "x": 11, "y": 12 },
+        { "x": 10, "y": 13 },
+        { "x": 11, "y": 13 },
+        { "x": 9, "y": 12 },
+        { "x": 9, "y": 13 }
+      ],
+      "units": [
+        {
+          "type": "landingCraft",
+          "cargo": [
+            { "type": "infantry" },
+            { "type": "infantry" }
+          ],
+          "leavesWhenEmpty": true
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "player": 1,
+      "name": "Tokyo Express",
+      "zone": [
+        { "x": 11, "y": 11 },
+        { "x": 12, "y": 12 },
+        { "x": 10, "y": 12 },
+        { "x": 11, "y": 12 },
+        { "x": 10, "y": 13 },
+        { "x": 11, "y": 13 },
+        { "x": 9, "y": 12 },
+        { "x": 9, "y": 13 }
+      ],
+      "units": [
+        {
+          "type": "landingCraft",
+          "cargo": [
+            { "type": "infantry" },
+            { "type": "mortar" }
+          ],
+          "leavesWhenEmpty": true
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "player": 1,
+      "name": "Tokyo Express",
+      "zone": [
+        { "x": 11, "y": 11 },
+        { "x": 12, "y": 12 },
+        { "x": 10, "y": 12 },
+        { "x": 11, "y": 12 },
+        { "x": 10, "y": 13 },
+        { "x": 11, "y": 13 },
+        { "x": 9, "y": 12 },
+        { "x": 9, "y": 13 }
+      ],
+      "units": [
+        {
+          "type": "landingCraft",
+          "cargo": [
+            { "type": "infantry" },
+            { "type": "infantry" }
+          ],
+          "leavesWhenEmpty": true
+        }
+      ]
+    },
+    {
+      "day": 9,
+      "player": 1,
+      "name": "Tokyo Express",
+      "zone": [
+        { "x": 11, "y": 11 },
+        { "x": 12, "y": 12 },
+        { "x": 10, "y": 12 },
+        { "x": 11, "y": 12 },
+        { "x": 10, "y": 13 },
+        { "x": 11, "y": 13 },
+        { "x": 9, "y": 12 },
+        { "x": 9, "y": 13 }
+      ],
+      "units": [
+        {
+          "type": "landingCraft",
+          "cargo": [
+            { "type": "infantry" },
+            { "type": "artillery" }
+          ],
+          "leavesWhenEmpty": true
+        }
+      ]
+    },
+    {
+      "day": 11,
+      "player": 1,
+      "name": "Tokyo Express",
+      "zone": [
+        { "x": 11, "y": 11 },
+        { "x": 12, "y": 12 },
+        { "x": 10, "y": 12 },
+        { "x": 11, "y": 12 },
+        { "x": 10, "y": 13 },
+        { "x": 11, "y": 13 },
+        { "x": 9, "y": 12 },
+        { "x": 9, "y": 13 }
+      ],
+      "units": [
+        {
+          "type": "landingCraft",
+          "cargo": [
+            { "type": "infantry" },
+            { "type": "infantry" }
+          ],
+          "leavesWhenEmpty": true
+        }
+      ]
+    }
+  ]
 }

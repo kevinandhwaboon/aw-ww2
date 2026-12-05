@@ -1306,6 +1306,34 @@ describe("built-in scenarios (00-master-design §8)", () => {
       expect(at(26, 17)).toBe("ridge");
     });
 
+    it("the Tokyo Express: every other day from day 3 to day 11, a Landing Craft with two units arrives for Japan off the Russells, and leaves once it has landed them", () => {
+      const convoys = guadalcanal.setup.arrivals ?? [];
+      expect(convoys.map((a) => a.day)).toEqual([3, 5, 7, 9, 11]);
+      for (const convoy of convoys) {
+        expect(convoy.player).toBe(JAPAN);
+        expect(convoy.name).toBe("Tokyo Express");
+        expect(convoy.units).toHaveLength(1);
+        const craft = convoy.units[0];
+        expect(craft?.type).toBe("landingCraft");
+        expect(craft?.leavesWhenEmpty).toBe(true);
+        expect(craft?.cargo?.map((c) => UNITS[c.type].category)).toEqual(["land", "land"]);
+      }
+    });
+
+    it("the Tokyo Express arrives where Japan's starting convoy is, at sea, a day's sailing from Guadalcanal's beaches", () => {
+      const onIsland = reachable(map, ["foot"], henderson);
+      const beaches = [...onIsland].map((k) => k.split(",").map(Number)).filter(([x, y]) => at(x ?? 0, y ?? 0) === "beach");
+      for (const convoy of guadalcanal.setup.arrivals ?? []) {
+        for (const p of convoy.zone) {
+          expect(at(p.x, p.y), `${p.x},${p.y}`).toBe("sea");
+          const nearest = Math.min(...beaches.map(([x, y]) => Math.abs((x ?? 0) - p.x) + Math.abs((y ?? 0) - p.y)));
+          expect(nearest, `${p.x},${p.y}`).toBeLessThanOrEqual(UNITS.landingCraft.movePoints);
+        }
+      }
+      const start = ofSide(JAPAN, "landingCraft").map((u) => `${u.pos.x},${u.pos.y}`);
+      expect(start.every((p) => (guadalcanal.setup.arrivals?.[0]?.zone ?? []).some((z) => `${z.x},${z.y}` === p))).toBe(true);
+    });
+
     it("aircraft range is ×2.5 here, so Japan's Fighters and Bombers can strike at Henderson Field from their airfield in two days and get home in two more (05-supply-transport §5a)", () => {
       expect(guadalcanal.setup.airRange).toBe(2.5);
       const game = createGame({ ...guadalcanal.setup, seed: 1 });

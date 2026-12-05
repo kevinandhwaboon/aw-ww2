@@ -631,6 +631,30 @@ describe("Greedy v3: coordination, fuel and difficulty (09-ai §4c)", () => {
     expect(craft.pos).toEqual(P(2, 0));
   });
 
+  it("an empty Landing Craft with nobody to fetch sails back to wait by our factory, not off the enemy beach it landed on (09-ai §4p)", async () => {
+    const state = makeGame(["f._SSSSSS_..Q"], [{ type: "landingCraft", owner: 0, pos: P(9, 0) }], {
+      propertyOwners: [{ pos: P(0, 0), owner: 0 }, { pos: P(12, 0), owner: 1 }],
+    });
+    const { state: after } = await playTurn(state);
+    expect(find(after, "landingCraft", 0).pos.x).toBeLessThan(9);
+    // The enemy's turn, then ours: home by the end of its second day's sailing.
+    const home = (await playTurn((await playTurn(after)).state)).state;
+    expect(find(home, "landingCraft", 0).pos).toEqual(P(2, 0));
+  });
+
+  it("the home garrison is the cheapest units, oldest first, so an Artillery next to the HQ still sails while two Infantry stay (09-ai §4p)", async () => {
+    const state = makeGame(["Q..._SSSSS_..Q", "...._SSSSS_...", "...._SSSSS_..."], [
+      { type: "artillery", owner: 0, pos: P(1, 0) },
+      { type: "infantry", owner: 0, pos: P(2, 2) },
+      { type: "infantry", owner: 0, pos: P(3, 2) },
+      { type: "landingCraft", owner: 0, pos: P(4, 0) },
+      { type: "landingCraft", owner: 1, pos: P(9, 2) },
+    ], { propertyOwners: [{ pos: P(0, 0), owner: 0 }, { pos: P(13, 0), owner: 1 }] });
+    const { commands } = await playTurn(state);
+    const loaded = commands.flatMap((c) => (c.type === "move" && c.action.type === "load" ? [state.units.find((u) => u.id === c.unitId)?.type] : []));
+    expect(loaded).toEqual(["artillery"]);
+  });
+
   it("a loaded Landing Craft nearer its landing than its port lands its troops rather than turning back for fuel", () => {
     // 3 tiles from the beach and 20 from port, with 15 fuel: not enough to land and get home, enough to land.
     const state = makeGame(["P" + "S".repeat(22) + "_.Q"], [
@@ -1096,6 +1120,22 @@ describe("AI vs AI on the built-in maps (09-ai §7)", () => {
     }
     return count;
   };
+
+  it("guadalcanal: Japan keeps landing troops on the island after its first convoy, from the Tokyo Express (14-scenarios-pacific §4)", async () => {
+    const state = start("guadalcanal");
+    const result = await playMatch(state, everyone(state), 12);
+    expect(result.bugs).toEqual([]);
+    let current = state;
+    let later = 0;
+    for (const command of result.commands) {
+      const mover = command.type === "move" ? current.units.find((u) => u.id === command.unitId) : undefined;
+      if (mover?.owner === 1 && mover.type === "landingCraft" && command.type === "move" && command.action.type === "unload" && current.day >= 5) later++;
+      const next = apply(current, command);
+      if (!next.ok) throw new Error(next.message);
+      current = next.state;
+    }
+    expect(later).toBeGreaterThanOrEqual(3);
+  }, 60_000);
 
   it("iwo-jima: the US launches its Dive Bombers and lands reinforcements from Landing Craft (09-ai §4b)", async () => {
     const state = start("iwo-jima");
