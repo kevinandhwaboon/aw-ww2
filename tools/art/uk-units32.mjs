@@ -8,6 +8,7 @@ import {
   arches, brodie, finish, grille, hands, leeEnfield, overlay, paraHelmet, redBeret, roundel, roundelMark, sprite, sten, track, wheel,
   wheelsInWells,
 } from "./kit32.mjs";
+import { towedGun } from "./guns32.mjs";
 import { stuart } from "./us-units32.mjs";
 
 const frames = (draw) => [draw(0), draw(1)];
@@ -198,23 +199,6 @@ function achilles(frame) {
   return finish(s);
 }
 
-function twentyFivePounder(frame) {
-  // The 25-pounder: the round firing platform under its wheels, a single box trail, a small shield
-  // with a curved top, and the short barrel with its muzzle brake.
-  const s = sprite();
-  s.oval(17, 29.5, 9, 1.8, "metal", 2);
-  s.poly([[14, 21], [17, 22], [3, 30], [0, 29]], "team", 2);
-  s.oval(1.5, 29, 1.5, 1.2, "metal", 3);
-  s.poly([[15, 12], [17, 11], [19, 12], [19, 23], [15, 23]], "team", 2);
-  const recoil = frame ? -1 : 0;
-  s.rect(9 + recoil, 15, 18 + recoil, 18, "team", 3);
-  s.bar(14 + recoil, 15, 27 + recoil, 9, 3, "team", 1);
-  s.shadow();
-  s.rect(26 + recoil, 7, 29 + recoil, 12, "team", 2);
-  wheel(s, 17, 24, 5, 0);
-  return finish(s);
-}
-
 function landMattress(frame) {
   // The Land Mattress: thirty-two tubes in a box frame on a light two-wheeled carriage, raised
   // toward the front. The frame lifts a pixel between frames.
@@ -253,25 +237,6 @@ function crusaderAA(frame) {
   return finish(s);
 }
 
-function bofors(frame) {
-  // The Bofors 40mm: a four-wheeled carriage with its outriggers down, the mount and the gun raised,
-  // the cone flash hider at the muzzle and a clip of rounds standing up out of the breech.
-  const s = sprite();
-  s.rect(1, 26, 30, 28, "metal", 2);
-  s.line(8, 27, 2, 31, "metal", 3).line(23, 27, 29, 31, "metal", 3);
-  wheel(s, 6, 25, 3, 0);
-  wheel(s, 25, 25, 3, 0);
-  s.rect(10, 19, 21, 26, "team", 2, true);
-  const lift = frame ? -1 : 0;
-  s.bar(11, 18 + lift, 26, 5 + lift, 2, "team", 1);
-  s.shadow();
-  s.poly([[25, 4 + lift], [29, 1 + lift], [31, 4 + lift], [27, 7 + lift]], "metal", 2);
-  s.rect(11, 13 + lift, 14, 17 + lift, "metal", 1);
-  s.fill(11, 13 + lift, 14, 13 + lift, "wood", 1);
-  s.rect(7, 18, 10, 21, "team", 3);
-  return finish(s);
-}
-
 export const units = [
   { code: "IN", name: "Infantry", real: "Tommy with a Lee-Enfield No. 4", frames: frames(rifleman) },
   { code: "AI", name: "Assault Infantry", real: "PIAT team", frames: frames(piat) },
@@ -282,10 +247,10 @@ export const units = [
   { code: "MT", name: "Medium Tank", real: "Sherman Firefly", frames: frames(firefly) },
   { code: "HV", name: "Heavy Tank", real: "Churchill", frames: frames(churchill) },
   { code: "TD", name: "Tank Destroyer", real: "Achilles (17-pounder M10)", frames: frames(achilles) },
-  { code: "AR", name: "Artillery", real: "25-pounder", frames: frames(twentyFivePounder) },
+  { code: "AR", name: "Artillery", real: "25-pounder", frames: towedGun("uk", "AR").frames },
   { code: "RK", name: "Rocket Artillery", real: "Land Mattress", frames: frames(landMattress) },
   { code: "AA", name: "Mobile AA", real: "Crusader AA Mk II", frames: frames(crusaderAA) },
-  { code: "FK", name: "Flak Gun", real: "Bofors 40mm", frames: frames(bofors) },
+  { code: "FK", name: "Flak Gun", real: "Bofors 40mm", frames: towedGun("uk", "FK").frames },
 ];
 
 /** The 1st Airborne, one row per headgear. A dropped UK Infantry unit picks one by its id. */

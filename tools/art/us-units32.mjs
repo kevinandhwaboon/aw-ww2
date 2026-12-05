@@ -1,8 +1,9 @@
 // US land units at 32x32 in a top-down 3/4 view, two idle frames each, facing right.
 // Plus the 101st Airborne rifleman: an M1 carbine and a card suit on his helmet (08-art-pipeline §17).
 import {
-  arches, carbine, finish, wheelsInWells, garand, grille, hands, m1Helmet, overlay, shift, soldier, sprite, star, SUITS, track, wheel,
+  arches, carbine, finish, wheelsInWells, garand, grille, hands, m1Helmet, overlay, shift, soldier, sprite, star, SUITS, track,
 } from "./kit32.mjs";
+import { towedGun } from "./guns32.mjs";
 
 const frames = (draw) => [draw(0), draw(1)];
 
@@ -159,22 +160,6 @@ export function wolverine(frame, mark = star) {
   return finish(s);
 }
 
-function howitzer(frame) {
-  const s = sprite();
-  // Split trail running back to its spades on the ground.
-  s.poly([[13, 21], [16, 21], [4, 30], [0, 30]], "team", 2);
-  s.poly([[14, 22], [17, 22], [10, 31], [6, 31]], "team", 3);
-  // Gun shield, then the barrel on its cradle, which recoils a pixel in the second frame.
-  s.rect(15, 12, 19, 24, "team", 2, true);
-  const recoil = frame ? -1 : 0;
-  s.rect(9 + recoil, 13, 18 + recoil, 17, "team", 3);
-  s.bar(14 + recoil, 13, 30 + recoil, 6, 3, "team", 1);
-  s.shadow();
-  s.rect(28 + recoil, 4, 31 + recoil, 8, "team", 2);
-  wheel(s, 17, 25, 5, 0);
-  return finish(s);
-}
-
 function calliope(frame) {
   const s = sprite();
   const dip = frame;
@@ -214,19 +199,6 @@ function quadFifty(frame) {
   return finish(s);
 }
 
-function ninetyMil(frame) {
-  const s = sprite();
-  // Cruciform platform on outriggers, the mount, and a long barrel pointing steeply up.
-  s.rect(2, 26, 29, 28, "metal", 2);
-  s.rect(13, 22, 18, 31, "metal", 3);
-  s.rect(9, 18, 22, 26, "team", 2, true);
-  const lift = frame ? -1 : 0;
-  s.bar(12, 18 + lift, 28, 1 + lift, 3, "team", 1);
-  s.shadow();
-  s.rect(9, 15, 15, 20, "team", 3);
-  return finish(s);
-}
-
 export const units = [
   { code: "IN", name: "Infantry", real: "GI with M1 Garand", frames: frames(rifleman) },
   { code: "AI", name: "Assault Infantry", real: "Bazooka team", frames: frames(bazooka) },
@@ -236,10 +208,10 @@ export const units = [
   { code: "LT", name: "Light Tank", real: "M5 Stuart", frames: frames(stuart) },
   { code: "MT", name: "Medium Tank", real: "M4 Sherman", frames: frames(sherman) },
   { code: "TD", name: "Tank Destroyer", real: "M10 Wolverine", frames: frames(wolverine) },
-  { code: "AR", name: "Artillery", real: "M2 howitzer", frames: frames(howitzer) },
+  { code: "AR", name: "Artillery", real: "M2 howitzer", frames: towedGun("us", "AR").frames },
   { code: "RK", name: "Rocket Artillery", real: "T34 Calliope", frames: frames(calliope) },
   { code: "AA", name: "Mobile AA", real: "M16 quad .50", frames: frames(quadFifty) },
-  { code: "FK", name: "Flak Gun", real: "90mm M1", frames: frames(ninetyMil) },
+  { code: "FK", name: "Flak Gun", real: "90mm M1", frames: towedGun("us", "FK").frames },
 ];
 
 /** The 101st Airborne rifleman, one per card suit. A dropped US Infantry unit picks one by its id. */

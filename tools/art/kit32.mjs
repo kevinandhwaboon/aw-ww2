@@ -32,6 +32,9 @@ export const fixedColors = {
   S: "#f2efe0", o: "#ecc090", q: "#c08a5c", b: "#7a4e28", B: "#b07a42", x: "#4a3a24",
   i: "#e6dab4", a: "#c8b88c", A: "#9c8c64", k: "#1e1e1e", c: "#a8d8e8", e: "#c03028",
   u: "#2c3c8c", v: "#a83442", m: "#80202e", y: "#4e1420", Y: "#e8c030",
+  // Gun steel, dark to light, and brass for the Bofors' clips of rounds (guns32.mjs).
+  1: "#1b1d1f", 2: "#363b3f", 3: "#555d63", 4: "#7d878d", 5: "#b9c3c6",
+  6: "#4a3410", 7: "#7a5718", 8: "#a87d28", 9: "#d2a843", 0: "#f1d58a",
 };
 
 /** Five-tone team ramps. */

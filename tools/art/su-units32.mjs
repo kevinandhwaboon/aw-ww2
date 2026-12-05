@@ -2,7 +2,8 @@
 // (08-art-pipeline §17). Vehicles carry a small red star on the turret or cab, as many did; no hammer
 // and sickle anywhere (§12). The SSh-40 helmet, the greatcoat roll worn across the chest, the Mosin
 // with its spike bayonet, the T-34's big Christie road wheels and the Katyusha's rails tell them apart.
-import { arches, finish, grille, hands, overlay, redStar, sprite, track, wheel, wheelsInWells } from "./kit32.mjs";
+import { arches, finish, grille, hands, overlay, redStar, sprite, track, wheelsInWells } from "./kit32.mjs";
+import { towedGun } from "./guns32.mjs";
 
 const frames = (draw) => [draw(0), draw(1)];
 
@@ -237,23 +238,6 @@ function su152(frame) {
   return finish(s);
 }
 
-function m30(frame) {
-  // 122mm M-30 howitzer: a split trail, a wide shield with a wavy top edge, a fairly long barrel
-  // over its recoil cylinders, and spoked wheels.
-  const s = sprite();
-  s.poly([[13, 21], [16, 21], [3, 30], [0, 30]], "team", 2);
-  s.poly([[14, 22], [17, 22], [10, 31], [6, 31]], "team", 3);
-  s.poly([[14, 12], [19, 10], [20, 24], [14, 24]], "team", 2);
-  const recoil = frame ? -1 : 0;
-  s.rect(7 + recoil, 15, 18 + recoil, 18, "team", 3);
-  s.bar(14 + recoil, 15, 29 + recoil, 7, 3, "team", 1);
-  s.shadow();
-  s.oval(17, 25, 5, 5, "rubber", 3);
-  for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) s.line(17, 25, 17 + dx, 25 + dy, "metal", 2);
-  s.oval(17, 25, 1.4, 1.4, "metal", 1);
-  return finish(s);
-}
-
 function katyusha(frame) {
   // BM-13 Katyusha on a ZiS-6 truck: a long frame of launch rails over the bed, raised toward the
   // front over the cab, rockets slung under them.
@@ -301,23 +285,6 @@ function gazQuad(frame) {
   return finish(s);
 }
 
-function k52(frame) {
-  // 52-K 85mm AA gun: a cross-shaped platform on four outriggers, the mount and a long barrel with
-  // a muzzle brake, steeply raised.
-  const s = sprite();
-  s.rect(1, 27, 30, 29, "metal", 2);
-  s.line(15, 26, 5, 31, "metal", 3).line(16, 26, 26, 31, "metal", 3);
-  s.rect(12, 19, 19, 27, "metal", 2, true);
-  s.rect(8, 15, 22, 21, "team", 2, true);
-  const lift = frame ? -1 : 0;
-  s.bar(10, 18 + lift, 29, 3 + lift, 3, "team", 1);
-  s.shadow();
-  s.rect(27, 2 + lift, 31, 5 + lift, "metal", 2);
-  s.rect(5, 16 + lift, 10, 20 + lift, "team", 3);
-  wheel(s, 23, 25, 2.5, 0);
-  return finish(s);
-}
-
 export const units = [
   { code: "IN", name: "Infantry", real: "Rifleman with Mosin-Nagant 91/30 and bayonet", frames: frames(rifleman) },
   { code: "AI", name: "Assault Infantry", real: "PTRD-41 anti-tank rifle team", frames: frames(ptrd) },
@@ -328,10 +295,10 @@ export const units = [
   { code: "MT", name: "Medium Tank", real: "T-34/76 (1943)", frames: frames(t34) },
   { code: "HV", name: "Heavy Tank", real: "KV-1", frames: frames(kv1) },
   { code: "TD", name: "Tank Destroyer", real: "SU-152", frames: frames(su152) },
-  { code: "AR", name: "Artillery", real: "122mm M-30 howitzer", frames: frames(m30) },
+  { code: "AR", name: "Artillery", real: "122mm M-30 howitzer", frames: towedGun("su", "AR").frames },
   { code: "RK", name: "Rocket Artillery", real: "BM-13 Katyusha on a ZiS-6", frames: frames(katyusha) },
   { code: "AA", name: "Mobile AA", real: "Quad Maxim on a GAZ-AA", frames: frames(gazQuad) },
-  { code: "FK", name: "Flak Gun", real: "52-K 85mm AA gun", frames: frames(k52) },
+  { code: "FK", name: "Flak Gun", real: "52-K 85mm AA gun", frames: towedGun("su", "FK").frames },
 ];
 
 for (const u of units) for (const f of u.frames) {

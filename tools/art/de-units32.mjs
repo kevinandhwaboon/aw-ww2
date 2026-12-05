@@ -2,6 +2,7 @@
 // carry the Balkenkreuz on the hull side, where US vehicles carry the star (08-art-pipeline §12),
 // over camouflage patches; towed guns carry none.
 import { arches, balkenkreuz, finish, grille, wheelsInWells, hands, interleavedTrack, kar98k, overlay, soldier, sprite, stahlhelm, track, wheel } from "./kit32.mjs";
+import { towedGun } from "./guns32.mjs";
 
 const frames = (draw) => [draw(0), draw(1)];
 const boots = "leather";
@@ -172,20 +173,6 @@ function stug(frame) {
   return finish(s);
 }
 
-function leFH18(frame) {
-  const s = sprite();
-  s.poly([[13, 21], [16, 21], [4, 30], [0, 30]], "team", 2);
-  s.poly([[14, 22], [17, 22], [10, 31], [6, 31]], "team", 3);
-  // A tall, flat shield, and a short, thick barrel at a steeper angle than the American gun.
-  s.rect(14, 9, 19, 24, "team", 2, true);
-  const recoil = frame ? -1 : 0;
-  s.rect(9 + recoil, 13, 18 + recoil, 17, "team", 3);
-  s.bar(14 + recoil, 14, 26 + recoil, 3, 4, "team", 1);
-  s.shadow();
-  wheel(s, 17, 25, 5, 0);
-  return finish(s);
-}
-
 function nebelwerfer(frame) {
   const s = sprite();
   s.poly([[14, 22], [17, 22], [4, 30], [0, 30]], "team", 2);
@@ -223,20 +210,6 @@ function flakvierling(frame) {
   return finish(s);
 }
 
-function eightyEight(frame) {
-  const s = sprite();
-  // Cross-shaped platform, the mount, a shield, and the long 88 at a lower angle than the US 90mm.
-  s.rect(1, 26, 30, 28, "metal", 2);
-  s.rect(13, 22, 18, 31, "metal", 3);
-  s.rect(8, 18, 22, 26, "team", 2, true);
-  const lift = frame ? -1 : 0;
-  s.bar(10, 19 + lift, 31, 8 + lift, 3, "team", 1);
-  s.shadow();
-  s.rect(28, 7 + lift, 31, 11 + lift, "team", 2);
-  s.rect(14, 12, 18, 21, "team", 1, true);
-  return finish(s);
-}
-
 export const units = [
   { code: "IN", name: "Infantry", real: "Rifleman with Kar98k", frames: frames(rifleman) },
   { code: "AI", name: "Assault Infantry", real: "Panzerschreck team", frames: frames(panzerschreck) },
@@ -247,10 +220,10 @@ export const units = [
   { code: "MT", name: "Medium Tank", real: "Panzer IV", frames: frames(panzerIV) },
   { code: "HV", name: "Heavy Tank", real: "Tiger", frames: frames(tiger) },
   { code: "TD", name: "Tank Destroyer", real: "StuG III", frames: frames(stug) },
-  { code: "AR", name: "Artillery", real: "leFH 18", frames: frames(leFH18) },
+  { code: "AR", name: "Artillery", real: "leFH 18", frames: towedGun("de", "AR").frames },
   { code: "RK", name: "Rocket Artillery", real: "Nebelwerfer 41", frames: frames(nebelwerfer) },
   { code: "AA", name: "Mobile AA", real: "Flakvierling 38 on Sd.Kfz. 7/1", frames: frames(flakvierling) },
-  { code: "FK", name: "Flak Gun", real: "88mm Flak", frames: frames(eightyEight) },
+  { code: "FK", name: "Flak Gun", real: "88mm Flak", frames: towedGun("de", "FK").frames },
 ];
 
 for (const u of units) for (const f of u.frames) {
