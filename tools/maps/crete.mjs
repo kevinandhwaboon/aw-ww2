@@ -87,14 +87,18 @@ function inside(poly, [px, py]) {
 // ---------------------------------------------------------------- the island
 
 // Clockwise from Gramvousa, the north-west tip: the north coast east past the Rodopou peninsula,
-// Maleme, Chania, the Akrotiri, Georgioupolis, Rethymno and Heraklion to past Malia (off the east
-// edge); then back along the south coast past the Messara, Sphakia and Paleochora to Elafonisi.
+// Maleme, Chania, the Akrotiri, Georgioupolis, Rethymno and Heraklion; then back along the south coast
+// past the Messara, Sphakia and Paleochora to Elafonisi.
+//
+// Not history: the real island runs on about 80 km east of Heraklion, past Malia to Sitia. Here it ends
+// a few squares east of Heraklion, with sea on every side, so the map reads as an island
+// (24-survival-crete §2). The Messara coast is drawn just north of the bottom edge for the same reason.
 const CRETE = [
   [23.57, 35.6], [23.6, 35.64], [23.63, 35.58], [23.66, 35.5], [23.7, 35.52], [23.73, 35.65], [23.77, 35.66],
   [23.78, 35.54], [23.83, 35.535], [23.93, 35.535], [24.02, 35.53], [24.07, 35.56], [24.1, 35.6], [24.17, 35.59],
   [24.21, 35.53], [24.28, 35.47], [24.27, 35.4], [24.27, 35.37], [24.4, 35.37], [24.5, 35.37], [24.62, 35.39],
-  [24.78, 35.42], [24.95, 35.42], [25.05, 35.36], [25.13, 35.345], [25.3, 35.33], [25.45, 35.3], [25.6, 35.3],
-  [25.6, 34.9], [24.9, 34.9], [24.75, 34.93], [24.73, 35.0], [24.75, 35.06], [24.7, 35.09], [24.55, 35.13],
+  [24.78, 35.42], [24.95, 35.42], [25.05, 35.36], [25.13, 35.345], [25.3, 35.33], [25.36, 35.3],
+  [25.37, 35.15], [25.32, 35.05], [25.2, 34.99], [24.9, 34.99], [24.76, 34.99], [24.73, 35.0], [24.75, 35.06], [24.7, 35.09], [24.55, 35.13],
   [24.4, 35.18], [24.23, 35.18], [24.14, 35.2], [24.0, 35.22], [23.81, 35.25], [23.68, 35.23], [23.54, 35.27],
   [23.53, 35.4], [23.57, 35.5],
 ];
@@ -166,7 +170,7 @@ set(...PRISON, "X");
 
 const ROADS = [
   // The north coast road, Kastelli to Heraklion, the only way along the island for vehicles.
-  [[4, 10], [5, 10], [5, 9], [12, 9], [12, 10], [15, 10], [15, 13], [22, 13], [22, 12], [30, 12], [30, 13], [35, 13], [35, 14], [38, 14]],
+  [[4, 10], [5, 10], [5, 9], [12, 9], [12, 10], [15, 10], [15, 13], [22, 13], [22, 12], [30, 12], [30, 13], [35, 13], [35, 14], [37, 14]],
   // Chania to Alikianos through Prison Valley.
   [[10, 9], [10, 12]],
   // The mountain track from Vrysses over the White Mountains to Sphakia.
@@ -191,7 +195,7 @@ for (const road of ROADS) {
 
 // Where Landing Craft can land: Kastelli bay, the coast from Maleme to Platanias (where the caiques
 // were meant to come ashore), Georgioupolis, east of Heraklion (the way the Italians came from
-// Sitia), and Sphakia on the south coast.
+// Sitia, off the map to the east), and Sphakia on the south coast.
 const BEACHES = [[3, 9], [8, 9], [9, 9], [17, 13], [18, 13], [36, 14], [37, 14], [15, 16]];
 for (const [x, y] of BEACHES) {
   if (!touchesSea(x, y) || isSea(x, y)) throw new Error(`The beach at (${x}, ${y}) isn't on the shore`);
@@ -377,6 +381,7 @@ const scenario = {
   id: "crete",
   name: "Crete",
   description: "May 1941. New Zealand, Australian, Greek and British troops, short of guns and with no aircraft at all, hold Crete against Germany's paratroops. They come by air, a lift at a time, onto the airfields at Maleme, Rethymno and Heraklion, then by sea. Hold Creforce headquarters at Chania as long as you can: the waves never stop, and Chania fell on 27 May, day 9.",
+  landscape: "crete", // olive groves and the White Mountains (08-art-pipeline §23)
   map: rows,
   players: [
     { name: "UK", nation: "uk", funds: 0, buildable, facing: "right" },

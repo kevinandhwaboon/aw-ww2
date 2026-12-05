@@ -1,7 +1,7 @@
 # Topic Doc 24: Crete (Survival)
 
 **Status:** decided and **built (v0)**, 2026-11-24, at the developer's request: the second Survival map (23-survival), after Wake Island. First drafted the same day as a battle map for the empty 1941 slot; the developer moved it to Survival because the real battle was a German win, a siege the defender lost. The developer answered the five open choices (§8). **No new rule**: the waves are arrivals as on Wake, and the paratroops come in Transport Aircraft that arrive loaded and fly home once empty (23-survival §5a, §5c). Built with a new wave pattern set (§4) and two fixes to how the computer lands troops (§6). Tuned by self-play (§7); balance for a person still to check by play.
-**Last updated:** 2026-11-24
+**Last updated:** 2026-12-05
 **Depends on:** 23-survival (the mode and its rules), 01-units (Transport Aircraft, availability rule), 02-terrain (§4a Major Bridge), 05-supply-transport §6 (airborne drops), 09-ai (§4b drops, §4k map plans). **Feeds:** 00-master-design §8 and §19, 23-survival §1 and §11.
 
 ---
@@ -36,8 +36,9 @@ Germany lost about 4,000 dead and more than 200 aircraft, about 150 of them Ju 5
 
 ### Area and scale
 
-- **About 40 × 22 squares of about 4 km**, north up: Crete from Kastelli in the west to Heraklion in the east (about 140 km, 35 squares), with about 5 squares of sea to the north and south.
-- **The edges stand for** the Greek mainland and its airfields (north and west), the Dodecanese (east), and Egypt and the fleet's base at Alexandria (south).
+- **About 40 × 22 squares of about 4 km**, north up: Crete from Kastelli in the west to a few squares past Heraklion in the east (about 140 km, 35 squares), with sea on every side.
+- **The map is an island** (the developer, 2026-12-05). The real Crete runs on about 80 km east of Heraklion, past Malia to Sitia; here it ends a few squares east of Heraklion, with sea beyond, so the map reads as an island rather than a stretch of coast running off the edge. The Messara coast in the south is drawn just north of the bottom edge for the same reason. Sitia is off the map to the east.
+- **The edges stand for** the Greek mainland and its airfields (north and west), the Dodecanese and eastern Crete (east), and Egypt and the fleet's base at Alexandria (south).
 - A Transport Aircraft or a Bomber arriving on the north edge reaches the coast on its next turn, so a wave gives one turn's warning, as on Wake (23-survival §3). A Landing Craft takes a day longer.
 
 ### Places
@@ -154,6 +155,7 @@ As on Wake (23-survival §4), from the same generator: a new wave every 2 days (
   - With the two landing fixes, bigger mountain lifts, no UK funds and budget 150,000–220,000 (seeds 1–8): Chania fell in 1 to 4 games. Landing Craft queued for the few beaches and filled the unit cap.
   - With more beaches, cap 90 and budget 260,000 (seeds 1–12): 8 of 12 fell, days 19–29.
   - **Chosen**, adding the UK's half income (seeds 1–12): **all 12 fell, on days 17–27; 6 by day 20** (days 25, 20, 23, 25, 24, 27, 20, 21, 18, 20, 17, 19), at waves 13–15. Close to Wake's 11 of 18 by day 20.
+- **After the island was closed in the east** (2026-12-05, §2; seeds 1–12, same settings): all 12 fell, on **days 9–16** at waves 10–13, against days 14–30 at waves 12–16 on the same build before the change. Likely cause: the east edge is now all sea, two squares from Heraklion, so convoys arriving there land at once. Not yet retuned.
 - **The computer is a weak guide for the UK here too**, as on Wake: it parks its own units on the Souda depot, so it can't build, and its funds pile up. A person who keeps the depot clear and buys anti-aircraft guns should hold well past history.
 
 ## 8. Decisions (the developer, 2026-11-24)
@@ -202,6 +204,7 @@ AI tests (`tests/survivalAi.test.ts`, 09-ai §4b):
 ## 11. Known gaps
 
 - **The mountain troops are dropped**, not air-landed on Maleme as they were, so taking an airfield doesn't bring Germany more troops (§8, Q2).
+- **Eastern Crete is left off.** The island ends a few squares past Heraklion (§2), about 80 km short of its real east end.
 - **No night.** The navy owned the sea by night and ran south before dawn; here every day is the same.
 - **Cruisers are Destroyers.** No gliders (01-units §7): the glider landings are drops like the rest.
 - **No Greek, New Zealand or Australian nation.** Their troops are drawn British.
