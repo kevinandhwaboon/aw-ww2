@@ -836,134 +836,6 @@ export function planeView(view, frame, o) {
   return finish(s);
 }
 
-// ---- Ships ----
-
-/**
- * A ship from above heading down the screen (bow toward you, its foam bow wave at the bottom) or up
- * it (stern toward you, the wake trailing below). Superstructure, funnels, turrets and masts come
- * from the side-view spec (air-naval32.mjs), laid out along the hull.
- */
-export function shipView(view, frame, o) {
-  const s = sprite();
-  const down = view === "down";
-  const rock = frame;
-  const length = (o.bow - o.stern) * 0.85;
-  const top = Math.round((31 - length) / 2) - 1, bottom = top + length;
-  const T = (x) => (x - o.stern) / (o.bow - o.stern);
-  // Screen row for a point along the hull: the bow at the bottom coming toward you, at the top going away.
-  const Yt = (t) => (down ? top + t * (bottom - top) : bottom - t * (bottom - top)) + rock;
-  const Yx = (x) => Yt(T(x));
-  const hb = Math.min(7.5, Math.max(2.8, o.beam * 0.9));
-  const square = Boolean(o.wellDeck);
-  const outline = (shiftY) => {
-    const pts = [[CX - hb, Yt(0)], [CX + hb, Yt(0)], [CX + hb, Yt(0.7)]];
-    if (square) pts.push([CX + hb, Yt(1)], [CX - hb, Yt(1)]);
-    else pts.push([CX + hb * 0.4, Yt(0.93)], [CX, Yt(1)], [CX - hb * 0.4, Yt(0.93)]);
-    pts.push([CX - hb, Yt(0.7)]);
-    return pts.map(([x, y]) => [x, y + shiftY]);
-  };
-  const side = Math.max(2, Math.round(o.side * 0.7));
-  // Water first: the wake behind the stern, foam at the bow.
-  s.shape();
-  const sternY = Yt(0), bowY = Yt(1);
-  const wakeDir = down ? -1 : 1;
-  for (let i = 1; i <= 6; i++) {
-    const y = Math.round(sternY + wakeDir * (i + (down ? 0 : side)));
-    if (y < 0 || y > 31) continue;
-    const spread = hb * 0.6 + i * 0.7;
-    if ((i + frame) % 2 === 0) s.dot(CX - spread, y, "card", 0).dot(CX + spread, y, "card", 0);
-    if ((i + frame) % 3 === 0) s.dot(CX, y, "card", 0);
-  }
-  // Hull side as a band below the deck, then the deck.
-  s.poly(outline(side), "team", 3);
-  s.poly(outline(0), "team", 1);
-  if (o.wellDeck) {
-    const [a, b] = [Yx(o.wellDeck[0]), Yx(o.wellDeck[1])];
-    s.fill(Math.round(CX - hb + 2), Math.round(Math.min(a, b)), Math.round(CX + hb - 2), Math.round(Math.max(a, b)), "team", 4);
-    // The bow ramp.
-    s.fill(Math.round(CX - hb + 1), Math.round(bowY) + (down ? -1 : 0), Math.round(CX + hb - 1), Math.round(bowY) + (down ? 0 : 1), "team", 2);
-  }
-  if (o.camo) for (const [a, , c] of o.camo) s.fill(Math.round(CX - hb + 1), Math.round(Math.min(Yx(a), Yx(c))), Math.round(CX - 1), Math.round(Math.max(Yx(a), Yx(c))), "team", 3);
-  if (o.star) star(s, CX - 3.5, Math.round((Yt(0.35) + Yt(0.65)) / 2) - 2);
-  const raise = (y) => Math.round((o.deck - y) * 0.45);
-  for (const [x0, y0, x1] of o.blocks ?? []) {
-    const ya = Yx(x0), yb = Yx(x1);
-    const y1 = Math.max(ya, yb), y0s = Math.min(ya, yb), h = raise(y0);
-    const half = Math.max(1.5, hb * 0.6);
-    s.rect(CX - half, y0s, CX + half, y1, "team", 2);
-    s.rect(CX - half, y0s - h, CX + half, y1 - h, "team", 0, true).shadow();
-    s.fill(Math.round(CX - half + 1), Math.round(y1 - h - 1), Math.round(CX + half - 1), Math.round(y1 - h - 1), "glass", 0);
-  }
-  for (const [fx, fy] of o.funnels ?? []) s.oval(CX, Yx(fx) - raise(fy) - 1, 1.8, 1.6, "team", 3).shadow();
-  const dir = down ? 1 : -1;
-  for (const [tx, , len, r = 2.2] of o.turrets ?? []) {
-    const ty = Yx(tx) - 1;
-    const barrel = Math.max(2, Math.round(len * 0.8));
-    const [b0, b1] = dir > 0 ? [ty, ty + r + barrel] : [ty - r - barrel, ty];
-    s.rect(CX - (r > 2 ? 1 : 0), b0, CX + (r > 2 ? 1 : 0), b1, "metal", 2);
-    s.oval(CX, ty, r * 1.1, r * 0.9, "team", 1, true).shadow();
-  }
-  for (const [mx, my, h] of o.masts ?? []) s.shape().line(Math.round(CX) + 1, Yx(mx) - raise(my), Math.round(CX) + 1, Yx(mx) - raise(my) - Math.round(h * 0.7), "metal", 2);
-  // Bow wave: foam curling off both sides of the bow.
-  s.shape();
-  for (let i = 0; i <= 4; i++) {
-    const y = Math.round(bowY + (down ? side + 1 - i : -1 + i * 0) - (down ? 0 : i * 0.5));
-    const x = hb * (square ? 1 : 0.3) + i * 0.9 + 0.5;
-    if ((i + frame) % 2 === 0) s.dot(CX - x, y, "card", 0).dot(CX + x, y, "card", 0);
-  }
-  return finish(s);
-}
-
-/**
- * A carrier from above: the flight deck along the screen with its dashed centerline, elevators, and
- * aircraft parked aft, the island on the starboard edge (your left with the bow toward you, your
- * right going away), and the bow wave or the wake.
- */
-export function carrierView(view, frame, o) {
-  const s = sprite();
-  const down = view === "down";
-  const d = frame;
-  const Y = (t) => (down ? 2 + t * 26 : 28 - t * 26) + d;
-  const hb = 7;
-  const star = down ? -1 : 1;
-  // Wake behind the stern.
-  s.shape();
-  for (let i = 1; i <= 4; i++) {
-    const y = Math.round(Y(0) + (down ? -i : i + 3));
-    if (y < 0 || y > 31 || (i + frame) % 2) continue;
-    s.dot(CX - 4 - i, y, "card", 0).dot(CX + 4 + i, y, "card", 0);
-  }
-  const deck = (shiftY, mat, tone) => s.poly([[CX - hb, Y(0) + shiftY], [CX + hb, Y(0) + shiftY], [CX + hb, Y(0.85) + shiftY], [CX + 3, Y(1) + shiftY], [CX - 3, Y(1) + shiftY], [CX - hb, Y(0.85) + shiftY]], mat, tone);
-  deck(3, "team", 3);
-  if (o.sideFunnels) for (const fx of o.sideFunnels) s.oval(CX + star * (hb + 0.5), Y(fx / 31), 1.4, 1.6, "team", 2).shadow();
-  deck(0, o.deck, 1);
-  for (let t = 0.05; t < 0.95; t += 0.14) s.fill(Math.round(CX), Math.round(Y(t)), Math.round(CX), Math.round(Y(t)) + 1, "card", 0);
-  for (const ex of o.elevators) s.fill(Math.round(CX + 2), Math.round(Y(ex / 31)), Math.round(CX + 4), Math.round(Y(ex / 31)) + 1, o.deck, 3);
-  // Aircraft parked aft: fuselage along the deck, wings across.
-  for (const [px, t] of [[CX - 3, 0.1], [CX + 3, 0.1], [CX - 3, 0.25], [CX + 3, 0.25]]) {
-    const py = Math.round(Y(t));
-    s.rect(px - 2, py, px + 2, py, "team", 0);
-    s.fill(Math.round(px), py - 1, Math.round(px), py + 1, "team", 0);
-  }
-  // The island, standing up from the starboard edge.
-  const [i0, i1] = o.island.map((x) => Y(x / 31));
-  const iy0 = Math.min(i0, i1), iy1 = Math.max(i0, i1);
-  const ix = CX + star * (hb - 1);
-  s.rect(ix - 1.5, iy0 - 3, ix + 1.5, iy1 - 3, "team", 1, true).shadow();
-  s.fill(Math.round(ix - 1), Math.round(iy1 - 4), Math.round(ix + 1), Math.round(iy1 - 4), "glass", 0);
-  if (o.funnel !== undefined) s.oval(ix, Y(o.funnel / 31) - 5, 1.6, 1.4, "team", 3).shadow();
-  s.shape().line(Math.round(ix), iy0 - 4, Math.round(ix), iy0 - 4 - o.mast - 2, "metal", 2);
-  // Bow wave.
-  s.shape();
-  const bow = Y(1);
-  for (let i = 0; i <= 4; i++) {
-    if ((i + frame) % 2) continue;
-    const y = Math.round(down ? bow + 4 - i * 0.5 : bow - 1 + i * 0.3);
-    s.dot(CX - 3.5 - i, y, "card", 0).dot(CX + 3.5 + i, y, "card", 0);
-  }
-  return finish(s);
-}
-
 // ---- Land unit specs, by nation and sheet row ----
 
 const tank = (o) => tracked(o);
@@ -1065,7 +937,7 @@ export const ukParatrooperViews = (head) =>
 
 /** Front and rear views for an aircraft or ship, from its side-view spec. */
 export function specViews(kind, spec) {
-  const fn = kind === "plane" ? planeView : kind === "ship" ? shipView : carrierView;
+  const fn = planeView;
   return draw((view, frame) => fn(view, frame, spec));
 }
 
