@@ -300,7 +300,7 @@ The terrain tiles are pixel grids in `tools/art/terrain.mjs`. `npm run art` rend
 
 | Terrain | What's drawn |
 |---|---|
-| Plains, Forest, Hills, Bocage | One of several variants, picked by map position. A cell always gets the same one |
+| Plains, Forest, Hills, Bocage | One of several variants, picked by map position. A cell always gets the same one. Since 2026-12-05, forests and hills come from the map's landscape sheet when it has one (section 23) |
 | Beach | Since 2026-11-14, at the developer's request: **half sea, half sand**. Each side that faces open sea (Sea or Reef) is drawn as water, with surf along the waterline, so the beach runs down into the sea beside it. Pieces by the mask of those sides: one side gives half sand, two sides that meet a sand corner with a rounded tip, two opposite sides a sand spit, three a point, four a sandbar. The waterline always crosses a tile edge exactly halfway, so neighboring beaches meet. Where sea touches only a corner and a beach is beside it, an inner-corner piece rounds a quarter of sea into the sand, carrying the waterline on. A beach with no sea beside it is all sand, in its variants. Rivers, ports and land beside a beach stay sand. Since 2026-11-16, at the developer's request: **the sand flares out to the corner of full land beside it**. Where one side of a beach is sea and the side next to it is full land (anything but another beach or open sea, so plains, forest, a river or a port all count), a flare piece drawn over the beach sweeps the sand out to that land tile's corner, so the waterline carries on from the land's own edge instead of running into the middle of its side and leaving a quarter of sand beside a full tile. No flare toward another beach, the sea or the map's edge, where the waterline carries on halfway |
 | Road | The piece matching which sides join a road or bridge. Roads are 10 pixels wide, most of the tile |
 | River | The piece matching which sides join a river, bridge, sea or reef, so rivers flow into the sea |
@@ -628,3 +628,31 @@ Capture flags fly from a tall flagpole on the square in front of the building, d
 - **Sheet layout:** each 32-pixel sheet row runs six frames: side (2), front (2), back (2). A pack lists the views its sheets hold as `"facings": ["side", "down", "up"]`; left out, a sheet holds only side views, and a unit moving up or down keeps its side view, facing its side's way. Every shipped sheet has all three.
 - **Previews:** `docs/art/{nation}-land-facings-32.png` and `{nation}-air-naval-facings-32.png` show each unit's side view, then its front and back views, both frames.
 - **Placeholder markers** don't turn or animate: their letters would read wrong.
+
+## 23. Landscapes: each map's own forests and hills
+
+**Since 2026-12-05,** at the developer's request, forests and hills are drawn for the place each map shows, in more detail than the shared tiles: Guadalcanal's hills are jungle-clad volcanic peaks, Crete's are the snow-capped White Mountains, and Kursk's woods are white-barked birch. Only drawing changes: a forest is still a Forest and a hill still Hills, with the same rules everywhere (02-terrain).
+
+- **A scenario names its landscape** (`"landscape": "crete"` in the scenario file). It's art only, like the season (§21): no rule reads it, and it isn't part of the game state or the autosave; the game takes it from the scenario when the map opens. A map that names none (the tutorial's) draws the terrain sheet's forests and hills as before.
+- **The art pack draws each landscape** on its own small sheet, listed under the terrain sheet's `landscapes`: `{ "crete": { "path": "../../terrain/landscape-crete.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } } }`. Tiles are the terrain sheet's size (32×64 in the default pack) and don't animate; variants are picked by map position, as for other terrain. A landscape can redraw any terrain drawn as variants, but not terrain that joins its neighbors (roads, rivers, railways, bridges, sea, reef, beaches). Terrain a landscape doesn't list comes from the terrain sheet, summer, winter or desert. A map whose landscape the pack doesn't have draws the terrain sheet's tiles. Only the open map's landscape sheet is downloaded.
+- **Each landscape is drawn for its map's season**, on the same ground as that season's plains (grass, snow or sand), so a forest cell meets the open ground beside it.
+- **Source:** `tools/art/landscape-kit32.mjs` (the shapes: leaf crowns built of clumps each lit as a small ball, conifers in drooping tiers, palms, pines with their needles in flat pads, birches, bare winter trees, and hills and mountains drawn from a height map, lit from the top left, with spurs and gullies, cliffs that face you, and outlines along ridges in front of higher ground) and `tools/art/landscapes32.mjs` (each landscape). `npm run art` renders `public/assets/terrain/landscape-{id}.png`, one row each: three forests, then two hills. Preview of them all: `docs/art/landscapes-32.png`.
+
+| Landscape | Maps | Forest | Hills |
+|---|---|---|---|
+| `normandy` | Normandy | Oak and beech woods; a cider apple orchard with red apples | Rolling green hills like Hill 112, crossed by hedgerows with oaks along them |
+| `flanders` | Dunkirk | Rows of tall Lombardy poplars and pollard willows along the canals | Green knolls standing out of the plain, one with a windmill, as on Mont Cassel |
+| `veluwe` | Market Garden | Scots pines with their orange upper trunks, birch and beech, as round Oosterbeek | Heath, purple with heather, with a white sand track and a pine or two |
+| `england` | Battle of Britain | The Weald's big spreading oaks, ash, and hawthorn in flower | White chalk cliffs under green turf, as at Dover and Beachy Head |
+| `ardennes` | Bastogne (winter) | Norway spruce heavy with snow, and the odd bare beech | Rounded snowy hills wooded with spruce, rock showing on the shaded side |
+| `stalingrad` | Stalingrad (winter) | Bare poplars, willows and birch in the snow, dead grass poking through | Mamayev Kurgan: a snow-covered mound pitted with shell craters and cut by a trench |
+| `crimea` | Sevastopol | Crimean pines with broad flat crowns, dark juniper, scrub oak | Flat-topped limestone heights with layered cliffs and pale scree, as on the Mekenzie heights and Sapun ridge |
+| `steppe` | Kursk | Birch groves and oak woods | Broad grassy rises with feather grass, cut by a balka with birches in it |
+| `libya` | El Alamein, Gazala (desert) | Date palms and flat-topped camel thorn | Sandstone escarpments: a flat top, banded cliffs, fallen blocks at the foot |
+| `solomons` | Guadalcanal, The Slot | Rainforest hung with vines; the coconut plantations at Lunga | Steep volcanic peaks under jungle, kunai grass on the sunny ridges, a bare rocky summit |
+| `atoll` | Midway, Wake Island | Coconut palms leaning in the trade wind, beach naupaka in flower | Low dunes of coral sand with scrub |
+| `iwoJima` | Iwo Jima | Stunted scrub on patches of bare ash | Black volcanic ground streaked with sulphur and rust: Suribachi's crater with steam rising, and the northern ridges |
+| `ryukyu` | Ten-Go | Ryukyu pines, crooked, with needles in flat clouds, over dark evergreen woods | Steep green hills, grassy crests over wooded gullies, red earth where they're cut |
+| `crete` | Crete (Survival) | Silver-grey olive groves and dark cypresses | The bare limestone White Mountains, snow-capped in May, with maquis on the lower slopes |
+
+**Not yet:** battle scenes still show the same trees and hills on every map (only the season changes them, §21).

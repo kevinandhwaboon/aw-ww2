@@ -2,6 +2,7 @@
   "id": "sevastopol",
   "name": "Sevastopol",
   "description": "June 1942. After five days of bombardment, the German 11th Army storms the fortress of Sevastopol. Its 80 cm railway gun, Schwerer Gustav, can break a fort with one shell, but it only moves on the railway, a square a turn, and needs a Halftrack beside it to stay fed. Germany wins by taking Sevastopol; the Soviet Union wins by holding out to day 20 or taking Bakhchisaray.",
+  "landscape": "crimea",
   "map": [
     "SSSSSSSSSS...............RRRRR",
     "SSSSSSSSSS~~~~~~~........R....",

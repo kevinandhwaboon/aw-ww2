@@ -1515,6 +1515,21 @@ describe("the scenario file format", () => {
     expect(setup.modifiers).toHaveLength(1);
   });
 
+  it("a map can name its landscape, for its own forest and hill art; maps that don't have none (08-art-pipeline §23)", () => {
+    expect(parseScenario({ ...valid(), landscape: "crete" }).landscape).toBe("crete");
+    expect(parseScenario(valid()).landscape).toBeUndefined();
+  });
+
+  it("a landscape must be a name", () => {
+    expect(() => parseScenario({ ...valid(), landscape: 3 })).toThrow(/landscape/);
+    expect(() => parseScenario({ ...valid(), landscape: "" })).toThrow(/landscape/);
+  });
+
+  it("the landscape is art only: the same map plays the same with or without it (08-art-pipeline §23)", () => {
+    const plain = parseScenario(valid()), named = parseScenario({ ...valid(), landscape: "steppe" });
+    expect(createGame({ ...named.setup, seed: 7 })).toEqual(createGame({ ...plain.setup, seed: 7 }));
+  });
+
   it("a map can set an air range multiplier, read from the file (05-supply-transport §5a)", () => {
     const { setup } = parseScenario({ ...valid(), airRange: 1.5 });
     expect(setup.airRange).toBe(1.5);

@@ -2,6 +2,7 @@
   "id": "gazala",
   "name": "Gazala",
   "description": "May 1942. The Eighth Army holds a line of minefields and fortified boxes from the sea at Gazala to the Free French at Bir Hakeim, with Tobruk behind it. Somewhere in the desert to the south-west, out of sight, Rommel's armour is gathering to go round the end of the line. The fog of war is always on. The UK and Free France are both Allied players. The Axis wins by capturing Tobruk; the Allies win by holding out to the start of day 16.",
+  "landscape": "libya",
   "map": [
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
     "f..SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",

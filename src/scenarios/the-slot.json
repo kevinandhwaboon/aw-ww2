@@ -2,6 +2,7 @@
   "id": "the-slot",
   "name": "The Slot",
   "description": "An island campaign in the style of the Solomons, not a real battle. The US holds the south, Japan the north, with the same forces. A fast channel, the Slot, runs between the two capitals past a neutral island whose airfield covers both halves; open ocean on the flanks gives carriers room to strike from the side. Take the enemy's HQ.",
+  "landscape": "solomons",
   "map": [
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
     "SSSSSSSSSSS_______SSSSSSSSSSS",

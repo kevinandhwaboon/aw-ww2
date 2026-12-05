@@ -2,6 +2,7 @@
   "id": "kursk",
   "name": "Kursk",
   "description": "July 1943. Germany's last great offensive in the east: two pincers, from Orel in the north and Belgorod in the south, try to cut off the Kursk salient. The Soviets knew it was coming and dug in deeper than anywhere else in the war, with a tank army waiting behind. Capture the enemy HQ to win: Kursk for Germany, Orel for the Soviet Union.",
+  "landscape": "steppe",
   "airRange": 2,
   "map": [
     "F...F.HFF.F...F................~.........F.F........................",
