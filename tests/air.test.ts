@@ -213,12 +213,16 @@ describe("daily fuel (05-supply-transport §5, 04-economy §2)", () => {
 describe("range: two days out from an airfield and back (01-units §8a)", () => {
   // Out at full move for two days, back for two, landing on the airfield: four days flown and
   // three nights' burn away from it. Starts on day 2, so day 1's free night doesn't help.
-  it.each(["fighter", "bomber"] as const)("a %s can fly two full days out and still get home", (type) => {
-    const move = UNITS[type].movePoints;
+  // Also on maps with an air range multiplier (05-supply-transport §5a), where a day's move is longer.
+  const cases = [1, 2, 2.5].flatMap((airRange) => (["fighter", "bomber"] as const).map((type) => [type, airRange] as const));
+  it.each(cases)("a %s can fly two full days out and still get home, on a map with air range ×%s", (type, airRange) => {
+    const probe = makeGame(["."], [u(type, 0, 0)], { airRange });
+    const move = stats.movePoints(probe, probe.units[0] as Unit);
     const map = ["A" + ".".repeat(2 * move)];
     let state = nextRound(makeGame(map, [u(type, 0, 0)], {
       players: [{ name: "A", nation: "us" }, { name: "B", nation: "germany" }],
       propertyOwners: [{ pos: P(0, 0), owner: 0 }],
+      airRange,
     })).state;
     const fly = (from: number, to: number) => {
       const step = Math.sign(to - from);
@@ -233,7 +237,58 @@ describe("range: two days out from an airfield and back (01-units §8a)", () => 
     expect(byId(state, 0)?.pos).toEqual(P(0, 0));
     // It made it with fuel to spare, and is refuelled at home.
     expect(before?.fuel).toBeGreaterThanOrEqual(2 * move);
-    expect(byId(state, 0)?.fuel).toBe(UNITS[type].maxFuel);
+    expect(byId(state, 0)?.fuel).toBe(stats.maxFuel(state, byId(state, 0) as Unit));
+  });
+});
+
+describe("a map's air range multiplier (05-supply-transport §5a)", () => {
+  const stat = (state: GameState, id: number) => {
+    const unit = byId(state, id) as Unit;
+    return { move: stats.movePoints(state, unit), tank: stats.maxFuel(state, unit), perDay: stats.fuelPerDay(state, unit), perSquare: stats.fuelPerMove(state, unit) };
+  };
+
+  it("multiplies an aircraft's move, fuel tank and daily burn, but not the fuel it burns per square", () => {
+    const state = makeGame([".."], [u("fighter", 0, 0), u("bomber", 0, 1)], { airRange: 2 });
+    expect(stat(state, 0)).toEqual({ move: 18, tank: 180, perDay: 10, perSquare: 2 });
+    expect(stat(state, 1)).toEqual({ move: 14, tank: 140, perDay: 8, perSquare: 2 });
+  });
+
+  it("rounds down a part multiplier, as every modifier does (00-master-design §7)", () => {
+    const state = makeGame(["."], [u("fighter", 0, 0)], { airRange: 2.5 });
+    expect(stat(state, 0)).toEqual({ move: 22, tank: 225, perDay: 12, perSquare: 2 });
+  });
+
+  it("leaves land units and ships alone", () => {
+    const plain = makeGame([".~"], [u("infantry", 0, 0), u("destroyer", 0, 1)]);
+    const scaled = makeGame([".~"], [u("infantry", 0, 0), u("destroyer", 0, 1)], { airRange: 2 });
+    expect([stat(scaled, 0), stat(scaled, 1)]).toEqual([stat(plain, 0), stat(plain, 1)]);
+  });
+
+  it("aircraft start full with the bigger tank, and are built and refuelled to it", () => {
+    const state = makeGame(["A"], [u("fighter", 0, 0, { fuel: 50 })], {
+      players: [{ name: "A", nation: "us", funds: 50_000 }, { name: "B", nation: "germany" }],
+      propertyOwners: [{ pos: P(0, 0), owner: 0 }],
+      airRange: 2,
+    });
+    expect(makeGame(["."], [u("fighter", 0, 0)], { airRange: 2 }).units[0]?.fuel).toBe(180);
+    expect(byId(nextRound(state).state, 0)?.fuel).toBe(180);
+    const built = run({ ...state, units: [] }, { type: "build", unitType: "bomber", pos: P(0, 0) });
+    expect(built.units[0]?.fuel).toBe(140);
+  });
+
+  it("an aircraft away from home burns the bigger daily amount", () => {
+    const state = makeGame(["."], [u("fighter", 0, 0, { fuel: 100 })], { airRange: 2 });
+    expect(byId(nextRound(state).state, 0)?.fuel).toBe(90);
+  });
+
+  it("a map without one leaves aircraft as they are", () => {
+    expect(stat(makeGame(["."], [u("fighter", 0, 0)]), 0)).toEqual({ move: 9, tank: 90, perDay: 5, perSquare: 2 });
+    expect(makeGame(["."], [u("fighter", 0, 0)], { airRange: 1 }).modifiers).toEqual([]);
+  });
+
+  it("must be a number above 0", () => {
+    expect(() => makeGame(["."], [], { airRange: 0 })).toThrow(/airRange/);
+    expect(() => makeGame(["."], [], { airRange: -1 })).toThrow(/airRange/);
   });
 });
 

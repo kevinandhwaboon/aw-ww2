@@ -9,7 +9,7 @@ import { figureCount, fireKind, planCombat, planFortAttack, squadWeapon, type Ba
 import { buildTimeline, deathTimes, FIRE_TIMING, figureTiming, hpAt, TORPEDO_RUN, torpedoRun } from "../src/game/battle/timeline";
 import { BATTLE_VIEW, project, rampShade, RAMP_STEPS, type Face } from "../src/game/battle/angled/mesh";
 import { TANK_MODELS } from "../src/game/battle/angled/models";
-import { bunker, calliope, flakGun, howitzer, m3, nebelwerfer, quadAA, r75, sdkfz251, willys } from "../src/game/battle/angled/vehicleModels";
+import { bunker, calliope, daimler, flakGun, howitzer, m3, nebelwerfer, quadAA, r75, sdkfz251, willys } from "../src/game/battle/angled/vehicleModels";
 import { FALL_MS, fallAt } from "../src/game/battle/fall";
 import { C, rimLight } from "../src/game/battle/colors";
 import { makeGame } from "./helpers";
@@ -418,6 +418,49 @@ describe("national markings on battle machines (08-art-pipeline §12)", () => {
       expect(crossed(TANK_MODELS[kind].jp(team).faces)).toBe(false);
       expect(crossed(TANK_MODELS[kind].it(team).faces)).toBe(false);
     }
+  });
+
+  /** Italy's company rectangle: a yellow patch with a white platoon bar, both painted on. */
+  const companyMarked = (faces: readonly Face[]) =>
+    faces.some((f) => f.decal && f.color === C("battleCompany")) && faces.some((f) => f.decal && f.color === C("battleStar"));
+
+  it("Italy's tanks, Semovente and AB 41 carry the company rectangle, a yellow patch with a white platoon bar, as their only marking", () => {
+    for (const kind of ["light", "medium", "td"] as const) expect(companyMarked(TANK_MODELS[kind].it(team).faces)).toBe(true);
+    expect(companyMarked(faces(daimler(team, "company")))).toBe(true);
+    // Never the roundel the UK's Daimler carries.
+    expect(faces(daimler(team, "company")).some((f) => f.color === C("battleRoundel"))).toBe(false);
+  });
+
+  it("only Italy's machines carry the company rectangle", () => {
+    for (const kind of ["light", "medium", "heavy", "td"] as const) {
+      for (const nation of ["us", "de", "jp", "su", "uk"] as const) {
+        expect(TANK_MODELS[kind][nation](team).faces.some((f) => f.color === C("battleCompany"))).toBe(false);
+      }
+    }
+    expect(faces(daimler(team)).some((f) => f.color === C("battleCompany"))).toBe(false);
+  });
+
+  it("Free France's armoured car carries the French tricolour roundel, blue in the middle and red outside, never the RAF's", () => {
+    const rings = (m: ReturnType<typeof daimler>) => faces(m).filter((f) => f.decal && f.points.length >= 10).map((f) => f.color);
+    expect(rings(daimler(team, "cockade"))).toEqual([C("battleSun"), C("battleStar"), C("battleRoundel")]);
+    expect(rings(daimler(team, "roundel"))).toEqual([C("battleRoundel"), C("battleStar"), C("battleSun")]);
+  });
+
+  it("Free France fights in the UK's equipment but keeps its own nation for its marking", () => {
+    const state = makeGame(
+      [".."],
+      [
+        { owner: 0, pos: P(0, 0), type: "recon" },
+        { owner: 1, pos: P(1, 0), type: "infantry" },
+      ],
+      { settings: { luck: false }, players: [{ name: "Free France", nation: "freeFrance" }, { name: "Axis", nation: "italy" }] },
+    );
+    const plan = planCombat(state, combat(state));
+    expect(plan.left.nation).toBe("uk");
+    expect(plan.left.ownNation).toBe("freeFrance");
+    // Italy has art of its own, so it has nothing to keep apart.
+    expect(plan.right.nation).toBe("italy");
+    expect(plan.right.ownNation).toBeUndefined();
   });
 });
 

@@ -1,7 +1,7 @@
 # Topic Doc 05: Supply and Transport
 
 **Status:** Land rules (phase 1) decided as v0 and implemented, following the original game. Air and naval rules (phase 2) are decided as v0 and implemented, sections 5 to 9 (milestones 9 to 11). Carriers (section 10) are decided and implemented (2026-11-09). The Supply Ship (section 3a) is decided and implemented (2026-11-16). Ships no longer sink when out of fuel, and Supply Ships carry a limited number of supplies (section 3b), decided and implemented 2026-11-16. The Supply Truck takes over resupply from the Halftrack, which only carries troops (sections 3, 3b, 4), decided and implemented 2026-11-27.
-**Last updated:** 2026-11-27
+**Last updated:** 2026-12-05 (§5a Guadalcanal ×2.5)
 **Depends on:** 00-master-design.md, 01-units.md, 02-terrain.md, 04-economy-production.md.
 
 ---
@@ -84,6 +84,18 @@ Added at the developer's request, so that two Supply Ships can't keep each other
 - **Daily fuel:** `fuelPerDay` at the start of the owner's turn (Fighter, Dive and Torpedo Bomber 5, Bomber 8, Transport Aircraft 3; 01-units §8a), on top of 2 fuel per tile flown (§1). At 0 fuel the aircraft crashes, even with no enemy near. A crash isn't a kill. No burn on day 1 **(D1)**, and none for a unit on a property that services it (its own or, since 2026-11-15, an ally's: 04-economy §5), since that refuels it anyway.
 - **Service:** owned airfields repair and resupply air units (04-economy §5), and Carriers their aircraft (§10). Nothing else does: a Supply Truck can't resupply an aircraft (§3), so it has to return to an airfield.
 - **Defense:** air units always get 0 terrain stars (02-terrain §1).
+
+## 5a. Air range by map (decided and built 2026-12-04)
+
+At the developer's request: aircraft stats are set so carrier strikes work at Midway's scale (about 30 nautical miles a square), where a Fighter flies 9 squares a day and two days out and back on a full tank (01-units §8a). On a big map of small squares that leaves airfields too far from anything to matter. So **each map can set an air range multiplier**, `airRange` in the scenario file (1 when left out).
+
+- It multiplies every aircraft's **move**, **fuel tank** and **daily fuel burn**, for every player, as scenario modifiers (`scenario:air-range`). Fuel per square flown stays 2.
+- So on a ×2 map an aircraft flies twice as many squares a day and twice as many on a full tank, but stays up **the same number of days** as anywhere else, and the range rule (two days out, two back) still holds. The map acts as if its squares were that much smaller, for aircraft only. Land units and ships are untouched.
+- Part multipliers round down, as every modifier does (00-master-design §7): at ×2.5 a Fighter moves 22, carries 225 and burns 12 a day.
+- Fuel a scenario sets for a unit that doesn't start full is taken as is, in the map's own (scaled) amounts.
+- Weather, commanders and other modifiers combine with it in the usual order: adds first, then multipliers.
+- **Values, chosen by map size**: the map's diagonal in squares over Midway's (40 × 28), to the nearest half, never below 1. That gives **Normandy ×2.5** (92 × 78), **Kursk ×2** (68 × 80) and **Stalingrad ×2** (70 × 68); every other built-in map comes out at 1 and is unchanged. The Battle of Britain keeps 1 (its scale was already set by Fighter fuel). It is a data edit per map, so any value can be tuned after playing.
+- **Set by distance instead, 2026-12-05, at the developer's request: Guadalcanal ×2.5** (14-scenarios-pacific §4). By size it comes out at 1, but Japan's airfield is 33 squares from Henderson Field, so its aircraft never reached the island. ×2.5 is the smallest step that lets its Fighters and Bombers fly there in two days and back in two (the range rule above). The US's aircraft get it too, as on every map.
 
 ## 6. Transport Aircraft (phase 2)
 

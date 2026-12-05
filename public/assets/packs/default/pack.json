@@ -1858,12 +1858,73 @@
       "rows": [
         "supplyTruck"
       ]
+    },
+    {
+      "nation": "freeFrance",
+      "team": "olive",
+      "path": "../../units/ff-recon-32-olive.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "recon"
+      ]
+    },
+    {
+      "nation": "freeFrance",
+      "team": "red",
+      "path": "../../units/ff-recon-32-red.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "recon"
+      ]
+    },
+    {
+      "nation": "freeFrance",
+      "team": "blue",
+      "path": "../../units/ff-recon-32-blue.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "recon"
+      ]
     }
   ],
   "terrain": {
     "path": "../../terrain/terrain-32.png",
     "winterPath": "../../terrain/terrain-32-winter.png",
     "desertPath": "../../terrain/terrain-32-desert.png",
+    "landscapes": {
+      "normandy": { "path": "../../terrain/landscape-normandy.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "flanders": { "path": "../../terrain/landscape-flanders.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "veluwe": { "path": "../../terrain/landscape-veluwe.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "england": { "path": "../../terrain/landscape-england.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "ardennes": { "path": "../../terrain/landscape-ardennes.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "stalingrad": { "path": "../../terrain/landscape-stalingrad.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "crimea": { "path": "../../terrain/landscape-crimea.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "steppe": { "path": "../../terrain/landscape-steppe.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "libya": { "path": "../../terrain/landscape-libya.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "solomons": { "path": "../../terrain/landscape-solomons.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "atoll": { "path": "../../terrain/landscape-atoll.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "iwoJima": { "path": "../../terrain/landscape-iwoJima.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "ryukyu": { "path": "../../terrain/landscape-ryukyu.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "crete": { "path": "../../terrain/landscape-crete.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } }
+    },
     "frames": 2,
     "tileWidth": 32,
     "tileHeight": 64,

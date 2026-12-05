@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TERRAIN } from "../src/engine/data/terrain";
 import { UNITS } from "../src/engine/data/units";
-import { SCENARIOS } from "../src/scenarios";
+import { SCENARIOS, SURVIVAL_SCENARIOS } from "../src/scenarios";
 import {
   activePack,
   assignPlayerArt,
@@ -470,6 +470,51 @@ describe("art packs: desert sheets (08-art-pipeline §21)", () => {
   });
 });
 
+describe("art packs: landscapes (08-art-pipeline §23)", () => {
+  const terrain = (landscapes: unknown) => ({ name: "x", terrain: { path: "t.png", tiles: { plains: 0 }, landscapes } });
+
+  it("a terrain sheet can name a sheet for each landscape, with its own tiles for forests and hills", () => {
+    const pack = parseArtPack(terrain({ steppe: { path: "steppe.png", tiles: { forest: [0, 1], hills: 2 } } }));
+    expect(pack.terrain?.landscapes?.steppe).toEqual({ path: "steppe.png", tiles: { forest: [0, 1], hills: [2] } });
+  });
+
+  it("a pack without landscapes has none, so every map draws the terrain sheet's forests and hills", () => {
+    expect(parseArtPack({ name: "x", terrain: { path: "t.png", tiles: {} } }).terrain?.landscapes).toBeUndefined();
+  });
+
+  it("rejects a landscape sheet outside the pack", () => {
+    expect(() => parseArtPack(terrain({ steppe: { path: "https://example.com/s.png", tiles: {} } }))).toThrow(/steppe.*path/);
+  });
+
+  it("rejects a landscape that redraws terrain which joins its neighbors: roads, rivers, railways, bridges, the sea and beaches", () => {
+    for (const joined of ["road", "river", "railway", "bridge", "sea", "reef", "beach"]) {
+      expect(() => parseArtPack(terrain({ steppe: { path: "s.png", tiles: { [joined]: 0 } } })), joined).toThrow(/joins its neighbors/);
+    }
+  });
+
+  it("rejects unknown terrain in a landscape", () => {
+    expect(() => parseArtPack(terrain({ steppe: { path: "s.png", tiles: { jungle: 0 } } }))).toThrow(/unknown terrain/);
+  });
+
+  it("every built-in map names a landscape, and the default pack draws forests and hills for each", () => {
+    const landscapes = parseArtPack(defaultPack).terrain?.landscapes ?? {};
+    for (const scenario of [...SCENARIOS, ...SURVIVAL_SCENARIOS]) {
+      const own = scenario.landscape === undefined ? undefined : landscapes[scenario.landscape];
+      expect(own?.tiles.forest?.length, scenario.id).toBeGreaterThan(0);
+      expect(own?.tiles.hills?.length, scenario.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("each map's landscape is the place it shows: maps of one place share it, and different places don't (08-art-pipeline §23)", () => {
+    const of = (id: string) => [...SCENARIOS, ...SURVIVAL_SCENARIOS].find((s) => s.id === id)?.landscape;
+    expect(of("el-alamein")).toBe(of("gazala")); // both in the Libyan desert
+    expect(of("guadalcanal")).toBe(of("the-slot")); // both in the Solomons
+    expect(of("midway")).toBe(of("wake-island")); // both coral atolls
+    const places = ["normandy", "dunkirk", "market-garden", "battle-of-britain", "bastogne", "stalingrad", "sevastopol", "kursk", "el-alamein", "guadalcanal", "midway", "iwo-jima", "ten-go", "crete"];
+    expect(new Set(places.map(of)).size).toBe(places.length);
+  });
+});
+
 describe("each nation's colors (08-art-pipeline §12)", () => {
   const teams = (nations: Parameters<typeof assignPlayerArt>[1], pack = BUILT_IN_PACK) => assignPlayerArt(pack, nations).map((p) => p.team);
 
@@ -546,6 +591,22 @@ describe("each nation's colors (08-art-pipeline §12)", () => {
       const soldier = findUnitArt(pack, "freeFrance", 1, "infantry");
       expect(soldier && pack.unitSheets[soldier.sheet]?.nation).toBe("uk");
       expect(soldier && pack.unitSheets[soldier.sheet]?.team).toBe("olive");
+    } finally {
+      setGameNations([]);
+    }
+  });
+
+  it("Free France's Recon is its own sprite, the UK's Daimler with the tricolour roundel, in every player color; the rest is borrowed (08-art-pipeline §12)", () => {
+    const pack = parseArtPack(defaultPack);
+    const own = pack.unitSheets.filter((sheet) => sheet.nation === "freeFrance");
+    expect(new Set(own.flatMap((sheet) => sheet.rows))).toEqual(new Set(["recon"]));
+    expect(own.map((sheet) => sheet.team).sort()).toEqual(["blue", "olive", "red"]);
+    try {
+      setGameNations(["uk", "freeFrance", "germany", "italy"]);
+      const recon = findUnitArt(pack, "freeFrance", 1, "recon");
+      expect(recon && pack.unitSheets[recon.sheet]?.nation).toBe("freeFrance");
+      const ukRecon = findUnitArt(pack, "uk", 0, "recon");
+      expect(ukRecon && pack.unitSheets[ukRecon.sheet]?.nation).toBe("uk");
     } finally {
       setGameNations([]);
     }

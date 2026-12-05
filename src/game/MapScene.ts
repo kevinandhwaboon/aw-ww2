@@ -9,7 +9,7 @@ import type { BattlePlayer } from "./battle/BattleScene";
 import type { UnitTypeId } from "../engine/data/units";
 import {
   activePack, findPropertyArt, findUnitArt, packColor, packColorNumber, unitFrame, unitName,
-  type ColorKey, type UnitArt, type UnitView,
+  type ColorKey, type LandscapeSheet, type UnitArt, type UnitView,
 } from "./artPack";
 import { movingPose, type StepDirection } from "./facing";
 import type { MapView, MenuItem, RangeKind, RangeLayer } from "./controller";
@@ -19,6 +19,7 @@ import { evacuationTiles, objectiveTiles } from "./objectives";
 import { packFileUrl } from "./loadArtPack";
 import { drawPixelText, GLYPH_HEIGHT, textWidth } from "./pixelFont";
 import { drawPlaceholderTileset, tileIndex, TILE_SIZE } from "./placeholderTiles";
+import { rainDrops, RAIN_STREAK } from "./mapRain";
 import { portOpening, terrainLayers } from "./terrainTiles";
 import { clampScroll, FOLLOW_MARGIN_SQUARES, inLeftHalf, revealScroll, type Scroll, type Size } from "./viewport";
 import { drawAmmoCanBadge, drawFuelCanBadge, drawHpBadge, drawSubmergedBadge, drawUnitMarker, drawVeterancyBadge, playerColors } from "./placeholderUnits";
@@ -45,6 +46,8 @@ export interface MapInputHandlers {
 
 export interface MapSceneOptions {
   readonly state: GameState;
+  /** The place the map shows, for its own forest and hill tiles (08-art-pipeline §23). Art only. */
+  readonly landscape?: string | undefined;
   /** Called when the cursor moves to a new tile (for the info panels). */
   readonly onCursorMove: (tile: Point) => void;
 }
@@ -77,6 +80,7 @@ interface UnitLook {
 }
 const TERRAIN_SHEET_KEY = "pack-terrain";
 const PROPERTY_SHEET_KEY = "pack-properties";
+const LANDSCAPE_SHEET_KEY = "pack-landscape";
 /** Winter and desert versions of the two sheets, same layouts (08-art-pipeline §21). */
 const seasonKey = (key: string, season: Season) => `${key}-${season}`;
 /** How long each frame of moving water shows. */
@@ -181,6 +185,15 @@ export class MapScene extends Phaser.Scene implements MapView {
     return { width: this.scale.width / this.pixelScale, height: this.scale.height / this.pixelScale };
   }
 
+  /**
+   * The part of the map on screen, in map pixels. Not the camera's worldView: that assumes the camera
+   * zooms about its middle, but this one zooms from its top-left corner.
+   */
+  private visibleArea(): Size & Scroll {
+    const camera = this.cameras.main;
+    return { x: camera.scrollX, y: camera.scrollY, ...this.viewSize() };
+  }
+
   private mapSize(): Size {
     return { width: this.state.map.width * TILE_SIZE, height: this.state.map.height * TILE_SIZE };
   }
@@ -276,6 +289,9 @@ export class MapScene extends Phaser.Scene implements MapView {
       this.load.image(TERRAIN_SHEET_KEY, packFileUrl(pack.terrain.path));
       if (pack.terrain.winterPath) this.load.image(seasonKey(TERRAIN_SHEET_KEY, "winter"), packFileUrl(pack.terrain.winterPath));
       if (pack.terrain.desertPath) this.load.image(seasonKey(TERRAIN_SHEET_KEY, "desert"), packFileUrl(pack.terrain.desertPath));
+      // Only this map's landscape: the others aren't needed.
+      const landscape = this.landscape();
+      if (landscape) this.load.image(LANDSCAPE_SHEET_KEY, packFileUrl(landscape.path));
     }
     if (pack.properties) {
       this.load.image(PROPERTY_SHEET_KEY, packFileUrl(pack.properties.path));
@@ -296,6 +312,13 @@ export class MapScene extends Phaser.Scene implements MapView {
     }
     sounds.attach(this.sound, loaded);
     this.events.once(Phaser.Scenes.Events.DESTROY, () => sounds.detach());
+  }
+
+  /** This map's landscape sheet in the pack (08-art-pipeline §23), if the map names one and the pack has it. */
+  private landscape(): LandscapeSheet | null {
+    const { landscape } = this.options;
+    const all = activePack().terrain?.landscapes;
+    return landscape !== undefined && all !== undefined && Object.hasOwn(all, landscape) ? (all[landscape] ?? null) : null;
   }
 
   /** The sheet to draw from: its winter or desert version on such a map, if the pack has one (08-art-pipeline §21). */
@@ -326,6 +349,9 @@ export class MapScene extends Phaser.Scene implements MapView {
     const tall = sheet?.tileHeight ?? TILE_SIZE;
     const across = source ? Math.floor(source.width / wide) : 1;
     const tilesPerFrame = source ? across * Math.floor(source.height / tall / frames) : 0;
+    const landscapeImage = sheet ? this.sheetImage(LANDSCAPE_SHEET_KEY) : null;
+    const landscape = landscapeImage ? this.landscape() : null;
+    const landscapeAcross = landscapeImage ? Math.floor(landscapeImage.width / wide) : 1;
     const buildings = pack.properties ? this.sheetImage(this.seasonal(PROPERTY_SHEET_KEY)) : null;
     const buildingWidth = pack.properties?.tileWidth ?? TILE_SIZE;
     const buildingHeight = pack.properties?.tileHeight ?? TILE_SIZE;
@@ -346,9 +372,14 @@ export class MapScene extends Phaser.Scene implements MapView {
       ctx.clearRect(0, 0, map.width * cell, map.height * cell);
       for (let y = 0; y < map.height; y++) {
         for (let x = 0; x < map.width; x++) {
-          for (const layer of terrainLayers(map, x, y, sheet)) {
+          for (const layer of terrainLayers(map, x, y, sheet, landscape)) {
             if (layer.kind === "placeholder") {
               ctx.drawImage(placeholders, tileIndex(layer.terrain) * TILE_SIZE, 0, TILE_SIZE, TILE_SIZE, x * cell, y * cell, cell, cell);
+            } else if (layer.kind === "landscape" && landscapeImage) {
+              // The same in every frame: trees and hills don't move.
+              const sx = (layer.tile % landscapeAcross) * wide, sy = Math.floor(layer.tile / landscapeAcross) * tall;
+              const h = (tall * cell) / wide;
+              ctx.drawImage(landscapeImage, sx, sy, wide, tall, x * cell, (y + 1) * cell - h, cell, h);
             } else if (source) {
               const n = layer.tile + frame * tilesPerFrame;
               const sx = (n % across) * wide, sy = Math.floor(n / across) * tall;
@@ -400,6 +431,7 @@ export class MapScene extends Phaser.Scene implements MapView {
     this.stateLayer = this.add.container(0, 0);
     this.pathLayer = this.add.graphics();
     this.snowLayer = this.add.graphics();
+    this.rainLayer = this.makeRainLayer();
     this.cursor = this.add.graphics();
     this.renderState();
     this.drawCursor();
@@ -427,6 +459,7 @@ export class MapScene extends Phaser.Scene implements MapView {
   }
 
   private snowLayer?: Phaser.GameObjects.Graphics;
+  private rainLayer?: Phaser.GameObjects.Blitter;
   /** The panel listing a transport's passengers while the cursor is on it. */
   private cargoPeek: Phaser.GameObjects.Container | undefined;
   /** The cans in that panel, which blink with the map's. */
@@ -447,9 +480,9 @@ export class MapScene extends Phaser.Scene implements MapView {
     if (!layer) return;
     layer.clear();
     const today = weatherOn(this.state);
-    if (today === "rain") this.drawRain(layer, time);
+    this.showRain(today === "rain", time);
     if (today !== "snow") return;
-    const view = this.cameras.main.worldView;
+    const view = this.visibleArea();
     const color = packColorNumber("snowfall");
     const shadow = packColorNumber("snowfallShadow");
     const flakes = Math.round((view.width * view.height) / 700);
@@ -469,22 +502,40 @@ export class MapScene extends Phaser.Scene implements MapView {
     }
   }
 
+  /** The rain's streak pictures (12-weather §5), drawn together; hidden until it rains. */
+  private makeRainLayer(): Phaser.GameObjects.Blitter {
+    const key = "rain-streak";
+    if (!this.textures.exists(key)) {
+      const texture = this.textures.createCanvas(key, RAIN_STREAK.width, RAIN_STREAK.height);
+      if (!texture) throw new Error("Failed to create the rain canvas");
+      // Five map pixels long, the lower two a pixel to the right: a quarter pixel sideways per pixel down.
+      const ctx = texture.getContext();
+      ctx.fillStyle = packColor("rainfall");
+      ctx.fillRect(0, 0, 1, 3);
+      ctx.fillRect(1, 3, 1, 2);
+      texture.refresh();
+    }
+    return this.add.blitter(0, 0, key).setAlpha(0.8).setVisible(false);
+  }
+
   /**
    * Rain over the visible part of the map while it rains (12-weather §5): short slanted streaks,
-   * falling fast. Like the snow, each drop's place is a function of the time.
+   * falling fast, one small picture each.
    */
-  private drawRain(layer: Phaser.GameObjects.Graphics, time: number): void {
-    const view = this.cameras.main.worldView;
-    const drops = Math.round((view.width * view.height) / 700);
-    layer.fillStyle(packColorNumber("rainfall"), 0.8);
-    for (let i = 0; i < drops; i++) {
-      const seedX = ((i * 7919) % 1009) / 1009;
-      const seedY = ((i * 104729) % 997) / 997;
-      const fall = 0.12 + ((i * 31) % 7) * 0.01; // map pixels per millisecond
-      const y = (seedY * view.height + time * fall) % view.height;
-      const x = (((seedX * view.width - y * 0.25) % view.width) + view.width) % view.width;
-      for (let k = 0; k < 5; k++) layer.fillRect(view.x + x - k * 0.25, view.y + y - k, 1, 1);
-    }
+  private showRain(raining: boolean, time: number): void {
+    const layer = this.rainLayer;
+    if (!layer) return;
+    layer.setVisible(raining);
+    if (!raining) return;
+    const drops = rainDrops(this.visibleArea(), time);
+    const bobs = layer.children.list;
+    // The view can grow when the window does: more drops then.
+    for (let i = bobs.length; i < drops.length; i++) layer.create(0, 0);
+    bobs.forEach((bob, i) => {
+      const drop = drops[i];
+      bob.visible = drop !== undefined;
+      if (drop) bob.setPosition(drop.x, drop.y);
+    });
   }
 
   /** Shows a new game state. Safe to call before the scene has been created. */

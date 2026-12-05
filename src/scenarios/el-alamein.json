@@ -2,6 +2,7 @@
   "id": "el-alamein",
   "name": "El Alamein",
   "description": "October 1942. Between the sea and the impassable Qattara Depression, the Axis army waits behind two belts of mines, the Devil's Gardens, short of fuel. The Eighth Army must clear corridors through the mines with its sappers and break out west along the coast road. Germany and Italy are both Axis players. The Allies win by capturing El Daba; the Axis wins by holding out to the start of day 15.",
+  "landscape": "libya",
   "map": [
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
     "....SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",

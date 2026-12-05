@@ -18,6 +18,7 @@ import { TILE_SIZE } from "./game/placeholderTiles";
 import { turnServiceSteps, type TurnService } from "./game/turnService";
 import { handheldViewSize, viewSize } from "./game/viewport";
 import { mountPad, type PadInput } from "./ui/pad";
+import { objectiveLines, waveLines } from "./game/objectives";
 import { playerColors } from "./game/placeholderUnits";
 import { createBuildMenu } from "./ui/buildMenu";
 import { createDebugPanel } from "./ui/debugPanel";
@@ -37,6 +38,8 @@ export interface SessionOptions {
   readonly game: GameState;
   /** True when the game was carried on from the autosave rather than just started. */
   readonly resumed: boolean;
+  /** The place the map shows, for its own forest and hill art (08-art-pipeline §23). */
+  readonly landscape?: string | undefined;
   /** Called with the game as it now stands: at the start, after each order, and after an Undo. */
   readonly onChange: (state: GameState) => void;
   /** Hot-seat: stop between turns until the next player says they're ready. */
@@ -98,7 +101,7 @@ const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 /** Pause before each AI unit acts, so its moves can be followed (09-ai §5). */
 const AI_PAUSE_MS = 250;
 
-export function startSession({ gameRoot, uiRoot, game: initial, resumed, onChange, passDevice, battleScenes, debug, ais, pad, onNewGame, onOrderPlayed, onCursorHalf, afterGame }: SessionOptions): Session {
+export function startSession({ gameRoot, uiRoot, game: initial, resumed, landscape, onChange, passDevice, battleScenes, debug, ais, pad, onNewGame, onOrderPlayed, onCursorHalf, afterGame }: SessionOptions): Session {
   /** Aborted by end(): removes every listener the session added to the page. */
   const listening = new AbortController();
   let ended = false;
@@ -165,6 +168,7 @@ export function startSession({ gameRoot, uiRoot, game: initial, resumed, onChang
 
   const scene = new MapScene({
     state: seen(state),
+    landscape,
     onCursorMove: (tile) => {
       cursor = tile;
       showCursorInfo();
@@ -413,7 +417,9 @@ export function startSession({ gameRoot, uiRoot, game: initial, resumed, onChang
    * small that squares are hard to read: past that the view scrolls (00-master-design §12).
    */
   // With the game pad the screen is a box above the pad, drawn in the phone's own pixels.
-  const unmountPad = pad ? mountPad(uiRoot, padInput(scene, battle)) : null;
+  // The status bar grows a line for each scenario objective, so they show on a phone too.
+  const statusLines = objectiveLines(state).length + waveLines(state).length;
+  const unmountPad = pad ? mountPad(uiRoot, padInput(scene, battle), statusLines) : null;
   const fitWindow = () =>
     pad
       ? handheldViewSize(gameRoot.getBoundingClientRect(), { width, height }, window.devicePixelRatio)

@@ -2,6 +2,7 @@
   "id": "bastogne",
   "name": "Bastogne",
   "description": "December 1944. Germany's last great offensive bursts out of the snowy Eifel. Its tanks are strong but short of fuel, and the snow keeps them on the roads, which meet at the crossroads town of Bastogne. Capture the enemy HQ or destroy every enemy unit to win. Snow falls until day 6; then the skies clear and US aircraft can fly at full range.",
+  "landscape": "ardennes",
   "map": [
     "F...F.~FFHF...F.HHFH...F.......~..F.FFHF",
     "F.F...~~HFHFFH....HF.HHF..C...~~..H.FHFF",

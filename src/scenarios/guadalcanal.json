@@ -2,6 +2,8 @@
   "id": "guadalcanal",
   "name": "Guadalcanal",
   "description": "October 1942. The Marines hold Henderson Field, but there's no port on Guadalcanal: every shell and every drop of fuel comes by sea. Japan runs troops down the Slot by night and sends its battleships to shell the airfield. Japan wins by taking Henderson Field; the US wins by holding it to the start of day 15. Supply Ships keep a fleet at sea.",
+  "landscape": "solomons",
+  "airRange": 2.5,
   "map": [
     "FFHF__S_FFFHHHFFFFFHHFFF_SSSSSSSSSS_FFFHFF",
     "F__SSSS__FFHHFFFF.FFFF__SSSSSSSSSSS_FHHFF_",
@@ -243,5 +245,132 @@
   ],
   "settings": {
     "incomePerProperty": 500
-  }
+  },
+  "arrivals": [
+    {
+      "day": 3,
+      "player": 1,
+      "name": "Tokyo Express",
+      "zone": [
+        { "x": 11, "y": 11 },
+        { "x": 12, "y": 12 },
+        { "x": 10, "y": 12 },
+        { "x": 11, "y": 12 },
+        { "x": 10, "y": 13 },
+        { "x": 11, "y": 13 },
+        { "x": 9, "y": 12 },
+        { "x": 9, "y": 13 }
+      ],
+      "units": [
+        {
+          "type": "landingCraft",
+          "cargo": [
+            { "type": "infantry" },
+            { "type": "infantry" }
+          ],
+          "leavesWhenEmpty": true
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "player": 1,
+      "name": "Tokyo Express",
+      "zone": [
+        { "x": 11, "y": 11 },
+        { "x": 12, "y": 12 },
+        { "x": 10, "y": 12 },
+        { "x": 11, "y": 12 },
+        { "x": 10, "y": 13 },
+        { "x": 11, "y": 13 },
+        { "x": 9, "y": 12 },
+        { "x": 9, "y": 13 }
+      ],
+      "units": [
+        {
+          "type": "landingCraft",
+          "cargo": [
+            { "type": "infantry" },
+            { "type": "mortar" }
+          ],
+          "leavesWhenEmpty": true
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "player": 1,
+      "name": "Tokyo Express",
+      "zone": [
+        { "x": 11, "y": 11 },
+        { "x": 12, "y": 12 },
+        { "x": 10, "y": 12 },
+        { "x": 11, "y": 12 },
+        { "x": 10, "y": 13 },
+        { "x": 11, "y": 13 },
+        { "x": 9, "y": 12 },
+        { "x": 9, "y": 13 }
+      ],
+      "units": [
+        {
+          "type": "landingCraft",
+          "cargo": [
+            { "type": "infantry" },
+            { "type": "infantry" }
+          ],
+          "leavesWhenEmpty": true
+        }
+      ]
+    },
+    {
+      "day": 9,
+      "player": 1,
+      "name": "Tokyo Express",
+      "zone": [
+        { "x": 11, "y": 11 },
+        { "x": 12, "y": 12 },
+        { "x": 10, "y": 12 },
+        { "x": 11, "y": 12 },
+        { "x": 10, "y": 13 },
+        { "x": 11, "y": 13 },
+        { "x": 9, "y": 12 },
+        { "x": 9, "y": 13 }
+      ],
+      "units": [
+        {
+          "type": "landingCraft",
+          "cargo": [
+            { "type": "infantry" },
+            { "type": "artillery" }
+          ],
+          "leavesWhenEmpty": true
+        }
+      ]
+    },
+    {
+      "day": 11,
+      "player": 1,
+      "name": "Tokyo Express",
+      "zone": [
+        { "x": 11, "y": 11 },
+        { "x": 12, "y": 12 },
+        { "x": 10, "y": 12 },
+        { "x": 11, "y": 12 },
+        { "x": 10, "y": 13 },
+        { "x": 11, "y": 13 },
+        { "x": 9, "y": 12 },
+        { "x": 9, "y": 13 }
+      ],
+      "units": [
+        {
+          "type": "landingCraft",
+          "cargo": [
+            { "type": "infantry" },
+            { "type": "infantry" }
+          ],
+          "leavesWhenEmpty": true
+        }
+      ]
+    }
+  ]
 }

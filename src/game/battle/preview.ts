@@ -9,8 +9,9 @@
 // `&drop=on` shows airborne drops. `&weather=winter` draws every scene on snowy ground, and
 // `&weather=snow` adds an overcast sky and falling snow (12-weather §5); `&weather=desert` draws sand,
 // scrub and a pale sky (08-art-pipeline §21). `&axis=japan` (or `&axis=italy`) puts Japan (or Italy, in
-// Germany's equipment) on the Axis side in place of Germany, and `&allies=ussr` the Soviet Union (or `&allies=uk` the United
-// Kingdom) on the Allied side in place of the US.
+// its own equipment) on the Axis side in place of Germany, and `&allies=ussr` the Soviet Union (or
+// `&allies=uk` the United Kingdom, `&allies=freeFrance` Free France in the UK's equipment) on the
+// Allied side in place of the US.
 
 import Phaser from "phaser";
 import type { NationId } from "../../engine/data/nations";
@@ -80,7 +81,7 @@ const MATCHUPS: readonly Matchup[] = [
 
 /** The Axis nation in every preview scene: Germany, or Japan or Italy with `&axis=`. */
 let axis: NationId = "germany";
-/** The Allied nation in every preview scene: the US, or the Soviet Union with `&allies=ussr`. */
+/** The Allied nation in every preview scene: the US, or another with `&allies=` (ussr, uk, freeFrance). */
 let allies: NationId = "us";
 
 function planFor(m: Matchup, flip: boolean): BattlePlan {
@@ -88,11 +89,14 @@ function planFor(m: Matchup, flip: boolean): BattlePlan {
   const attackerNation = drawnAs(flip ? axis : allies);
   const defenderNation = drawnAs(flip ? allies : axis);
   const naval = (k: FigureKind) => ["battleship", "destroyer", "submarine", "landingCraft", "torpedoBoat", "carrier", "supplyShip"].includes(k);
+  // A nation that borrows art still paints its own marking on it (Free France's tricolour roundel).
+  const own = (nation: NationId) => (drawnAs(nation) === nation ? {} : { ownNation: nation });
   const left = {
     half: "left" as const,
     kind: m.a,
     owner: flip ? 1 : 0,
     nation: attackerNation,
+    ...own(flip ? axis : allies),
     terrain: m.at ?? (naval(m.a) ? "sea" : "plains"),
     hp: 10,
     submerged: false,
@@ -104,6 +108,7 @@ function planFor(m: Matchup, flip: boolean): BattlePlan {
     kind: m.d,
     owner: isFort(m.d) ? null : flip ? 0 : 1,
     nation: isFort(m.d) ? null : defenderNation,
+    ...(isFort(m.d) ? {} : own(flip ? allies : axis)),
     terrain: m.dt ?? (naval(m.d) ? "sea" : "plains"),
     hp: 10,
     submerged: m.submerged === true,
@@ -229,9 +234,9 @@ function startStormPreview(root: HTMLElement, params: URLSearchParams): void {
 function startDropPreview(root: HTMLElement, params: URLSearchParams): void {
   const suit = Number(params.get("para") ?? 1) % 4 || 0;
   const plans: DropPlan[] = [
-    { unit: "infantry", owner: 0, nation: allies, hp: 10, paratrooper: allies !== "ussr", suit, terrain: "plains" },
+    { unit: "infantry", owner: 0, nation: drawnAs(allies) ?? allies, hp: 10, paratrooper: allies !== "ussr", suit, terrain: "plains" },
     { unit: "infantry", owner: 1, nation: drawnAs(axis), hp: 10, paratrooper: false, suit: 0, terrain: "bocage" },
-    { unit: "mortar", owner: 0, nation: allies, hp: 6, paratrooper: false, suit: 0, terrain: "road" },
+    { unit: "mortar", owner: 0, nation: drawnAs(allies) ?? allies, hp: 6, paratrooper: false, suit: 0, terrain: "road" },
   ];
   const frozen = params.get("t");
   if (frozen !== null) {
@@ -266,7 +271,7 @@ export function startBattlePreview(root: HTMLElement, params: URLSearchParams): 
   const axisNation = params.get("axis");
   if (axisNation === "japan" || axisNation === "italy") axis = axisNation;
   const alliedNation = params.get("allies");
-  if (alliedNation === "ussr" || alliedNation === "uk") allies = alliedNation;
+  if (alliedNation === "ussr" || alliedNation === "uk" || alliedNation === "freeFrance") allies = alliedNation;
   const weather = params.get("weather");
   if (weather === "winter" || weather === "snow") setBattleWeather({ season: "winter", snowing: weather === "snow", raining: false });
   if (weather === "desert") setBattleWeather({ season: "desert", snowing: false, raining: false });

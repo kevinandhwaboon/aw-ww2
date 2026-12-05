@@ -22,6 +22,7 @@ import {
   type Point,
   type TerrainDef,
   type MovementType,
+  type PropertyState,
   type Unit,
   type UnitTypeId,
 } from "../engine";
@@ -66,8 +67,12 @@ export abstract class LandingBrain extends BrainBase {
     const first = unit.cargo[0];
     if (!first) {
       const pickup = this.pickup(unit);
-      if (!pickup) return IDLE;
-      return samePoint(pickup, unit.pos) ? HOLD : this.advance(unit, [pickup], `pickup${unit.id}`);
+      if (pickup) return samePoint(pickup, unit.pos) ? HOLD : this.advance(unit, [pickup], `pickup${unit.id}`);
+      // Nobody to fetch: a Landing Craft goes back to wait where our next troops will come from,
+      // rather than sit off the beach it landed on (09-ai §4q).
+      const standby = isLandingCraft(unit.type) && this.w.craftStandby ? this.standby(unit) : null;
+      if (!standby) return IDLE;
+      return samePoint(standby, unit.pos) ? HOLD : this.advance(unit, [standby], `standby${unit.id}`);
     }
     if (unit.cargo.length < capacity && this.canBoardAt(unit.type, unit.pos) && this.moreComing(unit)) return HOLD;
 
@@ -248,7 +253,9 @@ export abstract class LandingBrain extends BrainBase {
     if (hq && this.w.garrisonSize > 0 && this.enemyCanInvade()) {
       const local = this.state.units
         .filter((u) => u.owner === this.me && defOf(u.type).category === "land" && !defOf(u.type).transport && this.connected(u.type, u.pos, hq.pos))
-        .sort((a, b) => distance(a.pos, hq.pos) - distance(b.pos, hq.pos) || a.id - b.id);
+        // The cheapest stay, oldest first (09-ai §4q). Not the nearest the HQ: the way to the boats
+        // often passes it, so a unit walking to a Landing Craft would be called back to guard it.
+        .sort((a, b) => this.cost(a) - this.cost(b) || a.id - b.id);
       for (const u of local.slice(0, this.w.garrisonSize)) ids.add(u.id);
     }
     // Every land unit on the landmass of an objective we have to keep stays there too (09-ai §4d).
@@ -371,6 +378,19 @@ export abstract class LandingBrain extends BrainBase {
     return [...points.keys()].sort((a, b) => a - b).map((i) => points.get(i) ?? { x: 0, y: 0 });
   }
 
+  /**
+   * The squares a unit that can't capture shouldn't end its move on (09-ai §4p): the enemy's HQs and
+   * the objectives our side has yet to take. Only a capturer can take them, and one standing there
+   * would only be in its way. None for a unit that can capture.
+   */
+  protected leaveForCapturers(unit: Unit): Point[] {
+    if (defOf(unit.type).canCapture) return [];
+    const hqs = this.state.properties
+      .filter((p) => p.owner !== null && this.isEnemy(p.owner) && terrainAt(this.state.map, p.pos) === "hq")
+      .map((p) => p.pos);
+    return [...hqs, ...this.objectivesToTake()];
+  }
+
   /** The landmasses, for this unit type's movement, that a Landing Craft could put it ashore on. */
   protected shoreLabels(type: UnitTypeId): ReadonlySet<number> {
     const key = defOf(type).movementType;
@@ -472,6 +492,28 @@ export abstract class LandingBrain extends BrainBase {
     return fuel >= stats.moveFuel(this.state, transport, trip) + days * stats.fuelPerDay(this.state, transport);
   }
 
+  /**
+   * Where an empty Landing Craft with nobody to fetch waits for the next troops (09-ai §4q): the free
+   * beach or port, not one of our production sites, nearest a factory of ours its troops could walk
+   * from, and of those the quickest to sail to. Null when it's spent or we have no such factory.
+   */
+  protected standby(craft: Unit): Point | null {
+    if (this.spent(craft)) return null;
+    const factories = this.state.properties.filter((p) => p.owner === this.me && propertyDefAt(this.state, p.pos)?.builds === "land").map((p) => p.pos);
+    if (factories.length === 0) return null;
+    const fromCraft = this.distances(craft, [craft.pos], `from${craft.id}|${this.index(craft.pos)}`);
+    let best: { tile: Point; walk: number; travel: number } | null = null;
+    for (const tile of this.loadableTiles()) {
+      const occupant = unitAt(this.state, tile);
+      const travel = fromCraft[this.index(tile)] ?? Infinity;
+      if ((occupant && occupant.id !== craft.id) || !Number.isFinite(travel) || this.isOwnProductionSite(tile)) continue;
+      const walk = Math.min(...factories.filter((f) => this.connected("infantry", f, tile)).map((f) => distance(f, tile)));
+      if (!Number.isFinite(walk)) continue;
+      if (!best || walk < best.walk || (walk === best.walk && travel < best.travel)) best = { tile, walk, travel };
+    }
+    return best?.tile ?? null;
+  }
+
   /** Whether a stranded unit that fits is close enough to this transport that it's worth waiting for. */
   protected moreComing(transport: Unit): boolean {
     const carries = defOf(transport.type).transport?.carries ?? [];
@@ -555,10 +597,12 @@ export abstract class LandingBrain extends BrainBase {
     const pull = staying && plan.kind === "advance" && !plan.embark ? this.objectivePull(unit, dest) : 0;
     // A map plan's squares to keep off (22-campaign §6): treated like blocking one of our own sites.
     const keptOff = staying && (this.mapPlan?.keepOff?.(this.state, unit) ?? []).some((p) => samePoint(p, dest));
+    // A unit that can't capture keeps off the enemy HQ and our objectives, so capturers can get on (09-ai §4p).
+    const blocksCapture = staying && this.leaveForCapturers(unit).some((p) => samePoint(p, dest));
     return (
       this.actionScore(unit, plan, command, dest) +
       pull -
-      (blocks || inTheWay || keptOff ? this.w.blockSitePenalty : 0) -
+      (blocks || inTheWay || keptOff || blocksCapture ? this.w.blockSitePenalty : 0) -
       (exposed ? this.w.carrierDangerPenalty : 0) -
       danger -
       (staying && this.pastReturn(unit, plan, command, dest) ? Math.max(this.w.noReturnPenalty, this.w.noReturnOwnValue * this.worth(unit)) : 0)
@@ -643,7 +687,7 @@ export abstract class LandingBrain extends BrainBase {
       case "supply":
         return position + this.w.supplyPerUnit * supplyTargets(afterMove, moved).length;
       case "join":
-        return this.w.join;
+        return this.joinScore(unit, dest);
       case "dive":
         return -Infinity;
       case "surface":
@@ -821,10 +865,49 @@ export abstract class LandingBrain extends BrainBase {
   protected captureScore(moved: Unit): number {
     const property = propertyAt(this.state, moved.pos);
     if (!property) return -Infinity;
-    const terrain = terrainAt(this.state.map, moved.pos);
-    const base = terrain in this.w.capture ? this.w.capture[terrain as keyof GreedyWeights["capture"]] : 0;
     const finishes = property.capturePoints - displayHp(moved.hp) <= 0;
-    return base + (finishes ? this.w.finishCaptureBonus : 0) + (this.isObjective(moved.pos) ? this.w.objectiveBonus : 0);
+    return this.captureValue(moved.pos) + (finishes ? this.w.finishCaptureBonus : 0);
+  }
+
+  /** What one capture action on this property is worth: its kind's value, more if it's an objective. */
+  protected captureValue(pos: Point): number {
+    const terrain = terrainAt(this.state.map, pos);
+    const base = terrain in this.w.capture ? this.w.capture[terrain as keyof GreedyWeights["capture"]] : 0;
+    return base + (this.isObjective(pos) ? this.w.objectiveBonus : 0);
+  }
+
+  /** The property this unit stands on and is part way through capturing, if any. */
+  protected captureUnderway(unit: Unit): PropertyState | undefined {
+    const property = propertyAt(this.state, unit.pos);
+    return property?.capturingUnit === unit.id ? property : undefined;
+  }
+
+  /**
+   * How many turns sooner a capture finishes if the joiner merges into the capturer this turn
+   * (09-ai §4o). Counted from the capture points left once the capturer has made this turn's
+   * capture, since the joiner merges in after it: the merged unit captures from next turn, with
+   * the two units' HP added up to 10.
+   */
+  protected turnsSavedByJoin(capturer: Unit, joiner: Unit): number {
+    const property = this.captureUnderway(capturer);
+    if (!property || capturer.type !== joiner.type || capturer.owner !== joiner.owner) return 0;
+    const hp = displayHp(capturer.hp);
+    const left = property.capturePoints - (capturer.hasActed ? 0 : hp);
+    if (left <= 0) return 0;
+    return Math.ceil(left / hp) - Math.ceil(left / Math.min(10, hp + displayHp(joiner.hp)));
+  }
+
+  /**
+   * Joining another unit of ours (04-economy §6). Rarely worth an action, except to speed up a
+   * capture (09-ai §4o): merging into a hurt capturer that has already captured this turn is worth
+   * the capture's value for each turn it saves. A unit part way through a capture of its own
+   * doesn't leave it to join.
+   */
+  protected joinScore(unit: Unit, dest: Point): number {
+    const host = unitAt(this.state, dest);
+    if (!this.w.joinCapturers || !host || !host.hasActed || this.captureUnderway(unit)) return this.w.join;
+    const saved = this.turnsSavedByJoin(host, unit);
+    return saved > 0 ? saved * this.captureValue(dest) : this.w.join;
   }
 
 }

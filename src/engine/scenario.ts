@@ -17,6 +17,11 @@ export interface Scenario {
   readonly description: string;
   /** Everything needed to start a game, apart from the luck seed. */
   readonly setup: Omit<GameSetup, "seed">;
+  /**
+   * Art only: the place the map shows, which the art pack can draw its own forests and hills for
+   * (08-art-pipeline §23). No rule reads it.
+   */
+  readonly landscape?: string;
 }
 
 type Json = Record<string, unknown>;
@@ -258,6 +263,7 @@ function parseSetup(raw: Json): Omit<GameSetup, "seed"> {
     units: list(raw, "units", "scenario").map(parseUnit),
     ...(raw.victory === undefined ? {} : { victory: list(raw, "victory", "scenario").map(parseVictory) }),
     ...(raw.modifiers === undefined ? {} : { modifiers: list(raw, "modifiers", "scenario").map(parseModifier) }),
+    ...(raw.airRange === undefined ? {} : { airRange: number(raw, "airRange", "scenario") }),
     ...(raw.settings === undefined ? {} : { settings: parseSettings(raw.settings) }),
     ...(raw.weather === undefined ? {} : { weather: parseWeather(raw.weather) }),
     ...(raw.arrivals === undefined ? {} : { arrivals: list(raw, "arrivals", "scenario").map(parseArrival) }),
@@ -289,6 +295,7 @@ export function parseScenario(raw: unknown): Scenario {
       name: text(raw, "name", "scenario"),
       description: text(raw, "description", "scenario"),
       setup,
+      ...(raw.landscape === undefined ? {} : { landscape: text(raw, "landscape", "scenario") }),
     };
   } catch (error) {
     throw new Error(`Invalid scenario ${label}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });

@@ -22,6 +22,7 @@ In the north, Model got about 12 km in and stalled at Ponyri station and the Olk
 
 - **68 × 80 squares**, a theater map like Normandy (10-scenarios-normandy): the whole salient, from Orel and Karachev in the north to Belgorod and Sumy in the south, and from Sevsk and Lebedin in the west to the Oskol river in the east.
 - Generated from real longitude and latitude, with near-even scale: each square is about 3.5 km across and 3.9 km tall. Kharkov, the southern pincer's real base, is just off the south edge.
+- **Aircraft range ×2** (since 2026-12-04, 05-supply-transport §5a), for the map's size: a Fighter moves 18 a day and can strike about 36 squares out.
 - The north German line is about 16 squares south of Orel; Kursk is about 19 squares behind the north front and 25 behind the south front, so a tank (6 moves) needs a few days of fighting through the belts to reach it.
 
 ### The front, 4 July 1943
@@ -103,6 +104,7 @@ It plays like the reverse of Kursk: the Soviets attack and Germany is stuck in p
 
 - **70 × 68 squares**, a theater map like Kursk: from Serafimovich and Oblivskaya in the west to Leninsk east of the Volga, and from the Don bend north of Kletskaya in the north to Abganerovo and the Sarpa lakes in the south. Roughly 42.45–45.25° E and 47.95–49.70° N.
 - Near-even scale, as at Kursk: each square is about **2.9 km**. That's smaller than Kursk's 3.5–3.9 km so the city fits: Stalingrad comes out about **10 squares long and 1–2 wide**, a thin strip along the river.
+- **Aircraft range ×2** (since 2026-12-04, 05-supply-transport §5a), for the map's size: a Fighter moves 18 a day and can strike about 36 squares out.
 - Kalach is about 25 squares west of the city. The northern pincer has about 40 squares to drive to Kalach, the southern about 26 to Sovetsky. In snow, armor keeps to the roads (12-weather §3), so the pincers take most of a week to close, and Germany gets a few turns to react.
 
 ### The front, 19 November 1942
@@ -335,7 +337,7 @@ Summer, clear every day: June 1942 was hot and dry, and the bombing went on from
 After reading the design, the developer decided not to build it: **it isn't unique enough in how it plays.**
 
 - **What would have been new:** the battle turning round halfway (Germany attacks, then the Soviet reserves arrive and the Soviet Union attacks); Germany deciding when to stop attacking; the first battle map with scheduled reinforcements; and the defender holding the road hub.
-- **What the built maps already do:** Bastogne has winter snow keeping tanks on the roads, German tanks short of fuel and a road hub to fight over. Stalingrad has a Soviet win by taking a set of towns, winter and Major Bridges. Sevastopol and Dunkirk have a side winning by holding out to a set day.
+- **What the built maps already do:** Bastogne has winter snow keeping tanks on the roads, German tanks short of fuel and a road hub to fight over. Stalingrad has a German win by taking a set of towns (the last Soviet footholds in the city), winter and Major Bridges. Sevastopol and Dunkirk have a side winning by holding out to a set day.
 - **Risks:** Bastogne had uneven goals like these (take the town against hold to a day) and dropped them on 2026-11-14 as too lopsided; and the computer wouldn't feel the turn, since the standard AI doesn't decide when to stop attacking.
 - **What could make it distinct, if it's ever picked up:** fog of war on by default, so the reserves arrive unseen; a deep-cold rule that weakens the German side from about day 11 (question 1 below); or a German win only for holding forward ground (Klin or Solnechnogorsk) at the deadline.
 

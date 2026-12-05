@@ -631,6 +631,30 @@ describe("Greedy v3: coordination, fuel and difficulty (09-ai §4c)", () => {
     expect(craft.pos).toEqual(P(2, 0));
   });
 
+  it("an empty Landing Craft with nobody to fetch sails back to wait by our factory, not off the enemy beach it landed on (09-ai §4q)", async () => {
+    const state = makeGame(["f._SSSSSS_..Q"], [{ type: "landingCraft", owner: 0, pos: P(9, 0) }], {
+      propertyOwners: [{ pos: P(0, 0), owner: 0 }, { pos: P(12, 0), owner: 1 }],
+    });
+    const { state: after } = await playTurn(state);
+    expect(find(after, "landingCraft", 0).pos.x).toBeLessThan(9);
+    // The enemy's turn, then ours: home by the end of its second day's sailing.
+    const home = (await playTurn((await playTurn(after)).state)).state;
+    expect(find(home, "landingCraft", 0).pos).toEqual(P(2, 0));
+  });
+
+  it("the home garrison is the cheapest units, oldest first, so an Artillery next to the HQ still sails while two Infantry stay (09-ai §4q)", async () => {
+    const state = makeGame(["Q..._SSSSS_..Q", "...._SSSSS_...", "...._SSSSS_..."], [
+      { type: "artillery", owner: 0, pos: P(1, 0) },
+      { type: "infantry", owner: 0, pos: P(2, 2) },
+      { type: "infantry", owner: 0, pos: P(3, 2) },
+      { type: "landingCraft", owner: 0, pos: P(4, 0) },
+      { type: "landingCraft", owner: 1, pos: P(9, 2) },
+    ], { propertyOwners: [{ pos: P(0, 0), owner: 0 }, { pos: P(13, 0), owner: 1 }] });
+    const { commands } = await playTurn(state);
+    const loaded = commands.flatMap((c) => (c.type === "move" && c.action.type === "load" ? [state.units.find((u) => u.id === c.unitId)?.type] : []));
+    expect(loaded).toEqual(["artillery"]);
+  });
+
   it("a loaded Landing Craft nearer its landing than its port lands its troops rather than turning back for fuel", () => {
     // 3 tiles from the beach and 20 from port, with 15 fuel: not enough to land and get home, enough to land.
     const state = makeGame(["P" + "S".repeat(22) + "_.Q"], [
@@ -1097,6 +1121,22 @@ describe("AI vs AI on the built-in maps (09-ai §7)", () => {
     return count;
   };
 
+  it("guadalcanal: Japan keeps landing troops on the island after its first convoy, from the Tokyo Express (14-scenarios-pacific §4)", async () => {
+    const state = start("guadalcanal");
+    const result = await playMatch(state, everyone(state), 12);
+    expect(result.bugs).toEqual([]);
+    let current = state;
+    let later = 0;
+    for (const command of result.commands) {
+      const mover = command.type === "move" ? current.units.find((u) => u.id === command.unitId) : undefined;
+      if (mover?.owner === 1 && mover.type === "landingCraft" && command.type === "move" && command.action.type === "unload" && current.day >= 5) later++;
+      const next = apply(current, command);
+      if (!next.ok) throw new Error(next.message);
+      current = next.state;
+    }
+    expect(later).toBeGreaterThanOrEqual(3);
+  }, 60_000);
+
   it("iwo-jima: the US launches its Dive Bombers and lands reinforcements from Landing Craft (09-ai §4b)", async () => {
     const state = start("iwo-jima");
     const result = await playMatch(state, everyone(state), 15);
@@ -1259,5 +1299,163 @@ describe("Supply Trucks in the field (09-ai §4j)", () => {
     const state = field({});
     const to = best(state, find(state, "supplyTruck", 0));
     expect(to && to.x).toBeLessThan(9);
+  });
+});
+
+describe("Greedy: joining a hurt capturer to finish the capture sooner (09-ai §4o, 04-economy §3, §6)", () => {
+  // A neutral city at x = 3, an enemy HQ far off to the east so the game goes on, and our HQ in the west.
+  const map = ["Q..C.........Q"];
+  const homes = { propertyOwners: [{ pos: P(0, 0), owner: 0 }, { pos: P(13, 0), owner: 1 }] };
+
+  /** Our infantry `capturerId` is part way through capturing the city, with these capture points left. */
+  function midCapture(state: GameState, capturerId: number, capturePoints: number): GameState {
+    return {
+      ...state,
+      properties: state.properties.map((p) => (p.pos.x === 3 && p.pos.y === 0 ? { ...p, capturePoints, capturingUnit: capturerId } : p)),
+    };
+  }
+
+  const joins = (commands: Command[]) => commands.filter((c) => c.type === "move" && c.action.type === "join");
+
+  it("a nearby infantry joins a badly hurt capturer, and the merged unit keeps the capture going at 10 HP", async () => {
+    // The fresh infantry is listed first, so it would normally act first; unit 1 is the capturer.
+    const state = midCapture(
+      makeGame(map, [
+        { type: "infantry", owner: 0, pos: P(5, 0) },
+        { type: "infantry", owner: 0, pos: P(3, 0), hp: 40 },
+      ], homes),
+      1,
+      16,
+    );
+    const { state: after, commands } = await playTurn(state);
+    expect(joins(commands)).toEqual([expect.objectContaining({ unitId: 0 })]);
+    // The capturer captured first (16 − 4 = 12 left), then the join made it a 10 HP unit still capturing.
+    const city = propertyAt(after, P(3, 0));
+    expect(city).toMatchObject({ owner: null, capturePoints: 12, capturingUnit: 1 });
+    expect(after.units.filter((u) => u.owner === 0)).toEqual([expect.objectContaining({ id: 1, pos: P(3, 0), hp: 100 })]);
+  });
+
+  it("the capturer captures before the join, so the join never costs it a turn of capturing", async () => {
+    const state = midCapture(
+      makeGame(map, [
+        { type: "infantry", owner: 0, pos: P(5, 0) },
+        { type: "infantry", owner: 0, pos: P(3, 0), hp: 40 },
+      ], homes),
+      1,
+      16,
+    );
+    const { commands } = await playTurn(state);
+    const captureAt = commands.findIndex((c) => c.type === "move" && c.unitId === 1 && c.action.type === "capture");
+    const joinAt = commands.findIndex((c) => c.type === "move" && c.action.type === "join");
+    expect(captureAt).toBeGreaterThanOrEqual(0);
+    expect(joinAt).toBeGreaterThan(captureAt);
+  });
+
+  it("doesn't join a capturer that would take just as many turns without the help", async () => {
+    // 8 HP with 20 points left: 12 after this turn, two more turns at 8 HP or at 10 HP alike.
+    const state = midCapture(
+      makeGame(map, [
+        { type: "infantry", owner: 0, pos: P(5, 0) },
+        { type: "infantry", owner: 0, pos: P(3, 0), hp: 80 },
+      ], homes),
+      1,
+      20,
+    );
+    expect(joins((await playTurn(state)).commands)).toEqual([]);
+  });
+
+  it("doesn't join a capturer that finishes next turn anyway", async () => {
+    // 4 HP with 8 points left: 4 after this turn, which it captures next turn on its own.
+    const state = midCapture(
+      makeGame(map, [
+        { type: "infantry", owner: 0, pos: P(5, 0) },
+        { type: "infantry", owner: 0, pos: P(3, 0), hp: 40 },
+      ], homes),
+      1,
+      8,
+    );
+    expect(joins((await playTurn(state)).commands)).toEqual([]);
+  });
+
+  it("an infantry part way through a capture of its own doesn't leave it to join another", async () => {
+    // Two cities side by side, each with one of our infantry capturing it; the one on the right is hurt.
+    const state = makeGame(["Q..CC........Q"], [
+      { type: "infantry", owner: 0, pos: P(4, 0) },
+      { type: "infantry", owner: 0, pos: P(3, 0), hp: 40 },
+    ], homes);
+    const capturing: GameState = {
+      ...state,
+      properties: state.properties.map((p) =>
+        p.pos.y === 0 && (p.pos.x === 3 || p.pos.x === 4) ? { ...p, capturePoints: 10, capturingUnit: p.pos.x === 3 ? 1 : 0 } : p,
+      ),
+    };
+    const { commands } = await playTurn(capturing);
+    expect(joins(commands)).toEqual([]);
+    expect(commands.filter((c) => c.type === "move" && c.action.type === "capture")).toHaveLength(2);
+  });
+
+  it("the Easy computer doesn't coordinate this: where Normal joins the hurt capturer, Easy doesn't", () => {
+    expect(EASY_WEIGHTS.joinCapturers).toBe(false);
+    const start = midCapture(
+      makeGame(map, [
+        { type: "infantry", owner: 0, pos: P(5, 0) },
+        { type: "infantry", owner: 0, pos: P(3, 0), hp: 40 },
+      ], homes),
+      1,
+      16,
+    );
+    const captured = apply(start, { type: "move", unitId: 1, path: [], action: { type: "capture" } });
+    if (!captured.ok) throw new Error("capture rejected");
+    const joiner = find(captured.state, "infantry", 0);
+    expect(scoreUnitCommands(captured.state, joiner, GREEDY_WEIGHTS)[0]?.command.action.type).toBe("join");
+    expect(scoreUnitCommands(captured.state, joiner, EASY_WEIGHTS)[0]?.command.action.type).not.toBe("join");
+  });
+});
+
+describe("Greedy: units that can't capture leave the enemy HQ and objectives free (09-ai §4p)", () => {
+  // Our HQ in the west, the enemy's in the east. The enemy has no units left.
+  const map = ["..........", "Q........Q", ".........."];
+  const homes = { propertyOwners: [{ pos: P(0, 1), owner: 0 }, { pos: P(9, 1), owner: 1 }] };
+
+  it("a Mobile AA standing on the enemy HQ moves off it first, before anything else acts", () => {
+    const state = makeGame(map, [
+      { type: "infantry", owner: 0, pos: P(5, 1) },
+      { type: "mobileAA", owner: 0, pos: P(9, 1) },
+    ], homes);
+    const command = chooseCommand(state);
+    expect(command).toMatchObject({ type: "move", unitId: 1 });
+    expect(destination(state, command)).not.toEqual(P(9, 1));
+  });
+
+  it("with the enemy wiped out, a Mobile AA parked on their HQ makes way and our infantry captures it to win", async () => {
+    const state = makeGame(map, [
+      { type: "infantry", owner: 0, pos: P(5, 1) },
+      { type: "mobileAA", owner: 0, pos: P(9, 1) },
+    ], homes);
+    const result = await playMatch(state, [greedy, greedy], 6);
+    expect(result.bugs).toEqual([]);
+    expect(result.state.result).toMatchObject({ winners: [0], reason: "hqCapture" });
+  });
+
+  it("a tank with nothing to shoot stops next to the enemy HQ, not on it", () => {
+    const state = makeGame(map, [{ type: "mediumTank", owner: 0, pos: P(7, 1) }], homes);
+    const command = chooseCommand(state);
+    expect(destination(state, command)).not.toEqual(P(9, 1));
+  });
+
+  it("a unit that can't capture keeps off an objective our side has yet to capture", () => {
+    const state = makeGame(["..C.......", "Q........Q", ".........."], [{ type: "mediumTank", owner: 0, pos: P(4, 1) }], {
+      propertyOwners: [...homes.propertyOwners, { pos: P(2, 0), owner: 1 }],
+      victory: [{ type: "hqCapture" }, { type: "captureProperties", side: "allies", properties: [P(2, 0)] }],
+    });
+    const scored = scoreUnitCommands(state, find(state, "mediumTank", 0));
+    const onIt = scored.find((s) => destination(state, s.command)?.x === 2 && destination(state, s.command)?.y === 0);
+    const beside = scored.find((s) => destination(state, s.command)?.x === 3 && destination(state, s.command)?.y === 0);
+    expect(onIt && beside && onIt.score < beside.score).toBe(true);
+  });
+
+  it("infantry, which can capture, still heads onto the enemy HQ", () => {
+    const state = makeGame(map, [{ type: "infantry", owner: 0, pos: P(7, 1) }], homes);
+    expect(destination(state, chooseCommand(state))).toEqual(P(9, 1));
   });
 });

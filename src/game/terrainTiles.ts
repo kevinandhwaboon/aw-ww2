@@ -1,15 +1,17 @@
 // Chooses which tiles from the pack's terrain sheet draw each map cell (08-art-pipeline §14):
 // variants for open ground, joined pieces for roads and rivers, bridges over rivers, shore foam on
 // sea next to land, beaches that are half sea on the sides facing it, and which way a port's harbor
-// opens (§15). Presentation only: none of this affects the rules.
+// opens (§15), and the map's own landscape tiles for its forests and hills (§23). Presentation only:
+// none of this affects the rules.
 
 import type { TerrainId } from "../engine/data/terrain";
 import type { GameMap } from "../engine/map";
-import type { TerrainSheet } from "./artPack";
+import type { LandscapeSheet, TerrainSheet } from "./artPack";
 
-/** One image drawn for a cell: a tile from the pack's sheet, or the built-in placeholder. */
+/** One image drawn for a cell: a tile from the pack's sheet or the map's landscape sheet, or the built-in placeholder. */
 export type TerrainLayer =
   | { readonly kind: "sheet"; readonly tile: number }
+  | { readonly kind: "landscape"; readonly tile: number }
   | { readonly kind: "placeholder"; readonly terrain: TerrainId };
 
 const N = 1, E = 2, S = 4, W = 8;
@@ -192,12 +194,18 @@ export function portOpening(map: GameMap, x: number, y: number): Side {
   return best;
 }
 
-/** Every layer for one cell, bottom to top. Terrain the sheet doesn't cover keeps its placeholder. */
-export function terrainLayers(map: GameMap, x: number, y: number, sheet: TerrainSheet | null): TerrainLayer[] {
+/**
+ * Every layer for one cell, bottom to top. Terrain the sheet doesn't cover keeps its placeholder.
+ * Terrain the map's landscape draws (its forests and hills, 08-art-pipeline §23) comes from the
+ * landscape's sheet instead.
+ */
+export function terrainLayers(map: GameMap, x: number, y: number, sheet: TerrainSheet | null, landscape: LandscapeSheet | null = null): TerrainLayer[] {
   const id = at(map, x, y);
   if (id === undefined) return [];
   const placeholder: TerrainLayer[] = [{ kind: "placeholder", terrain: id }];
   if (!sheet) return placeholder;
+  const own = landscape?.tiles[id];
+  if (own && own.length > 0) return [{ kind: "landscape", tile: own[variantFor(x, y, own.length)] ?? 0 }];
   const tile = (n: number): TerrainLayer => ({ kind: "sheet", tile: n });
   const { connected, bridges, shore, beach } = sheet;
 

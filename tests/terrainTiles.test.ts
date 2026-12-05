@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseAsciiMap } from "../src/engine/map";
-import type { TerrainSheet } from "../src/game/artPack";
+import type { LandscapeSheet, TerrainSheet } from "../src/game/artPack";
 import { beachCorners, beachFlares, beachWaterMask, bridgeRunsAcross, joinMask, portOpening, shorePieces, terrainLayers, variantFor } from "../src/game/terrainTiles";
 
 const N = 1, E = 2, S = 4, W = 8;
@@ -462,5 +462,43 @@ describe("terrain tiles: railways (02-terrain §4c, 08-art-pipeline §14)", () =
 
   it("a pack without railway art draws the placeholder", () => {
     expect(terrainLayers(parseAsciiMap(["R"]), 0, 0, sheet)).toEqual([{ kind: "placeholder", terrain: "railway" }]);
+  });
+});
+
+describe("terrain tiles: each map's own landscape (08-art-pipeline §23)", () => {
+  const steppe: LandscapeSheet = { path: "landscape-steppe.png", tiles: { forest: [0, 1, 2], hills: [3, 4] } };
+  const map = parseAsciiMap([
+    "FH.",
+    "HF.",
+  ]);
+
+  it("forests and hills on a map with a landscape are drawn from that landscape's sheet", () => {
+    for (const [x, y] of [[0, 0], [1, 1]] as const) {
+      const [layer] = terrainLayers(map, x, y, sheet, steppe);
+      expect(layer?.kind).toBe("landscape");
+      expect([0, 1, 2]).toContain(layer?.kind === "landscape" ? layer.tile : -1);
+    }
+    for (const [x, y] of [[1, 0], [0, 1]] as const) {
+      const [layer] = terrainLayers(map, x, y, sheet, steppe);
+      expect([3, 4]).toContain(layer?.kind === "landscape" ? layer.tile : -1);
+    }
+  });
+
+  it("each cell keeps the same variant every time it's drawn", () => {
+    expect(terrainLayers(map, 0, 0, sheet, steppe)).toEqual([{ kind: "landscape", tile: [0, 1, 2][variantFor(0, 0, 3)] }]);
+    expect(terrainLayers(map, 0, 0, sheet, steppe)).toEqual(terrainLayers(map, 0, 0, sheet, steppe));
+  });
+
+  it("terrain the landscape doesn't draw keeps the terrain sheet's tiles", () => {
+    expect(terrainLayers(map, 2, 0, sheet, steppe)).toEqual(terrainLayers(map, 2, 0, sheet));
+    expect(terrainLayers(map, 2, 0, sheet, steppe)[0]?.kind).toBe("sheet");
+  });
+
+  it("a map without a landscape draws its forests from the terrain sheet, as before", () => {
+    expect(terrainLayers(map, 0, 0, sheet, null)).toEqual([{ kind: "sheet", tile: [3, 4][variantFor(0, 0, 2)] }]);
+  });
+
+  it("with no terrain sheet at all, every cell keeps its placeholder, landscape or not", () => {
+    expect(terrainLayers(map, 0, 0, null, steppe)).toEqual([{ kind: "placeholder", terrain: "forest" }]);
   });
 });

@@ -3,7 +3,8 @@
 // views in the nation files face right and are mirrored for left. Same 3/4 view from above, same
 // light from the top left, same two frames, which step, roll or spin, since these views are shown
 // while a unit moves.
-import { balkenkreuz, finish, hinomaru, overlay, redStar, roundel, sprite, star, SUITS } from "./kit32.mjs";
+import { balkenkreuz, cockade, companyMark, finish, hinomaru, overlay, redStar, roundel, sprite, star, SUITS } from "./kit32.mjs";
+import { towedGun } from "./guns32.mjs";
 
 const CX = 15.5;
 const VIEWS = ["down", "up"];
@@ -311,7 +312,8 @@ function armsAcross(s, [[lx, ly], [rx, ry]]) {
  * o.turret   { shape: "round" | "box" | "hex" | "open" | "casemate", w, h, y, dx, bustle }
  * o.gun      { w: barrel thickness, len, brake: muzzle brake, mantlet }
  * o.marking  "star" (US, on the engine deck), "roundel" (UK, on the deck), "cross" (German, on the
- *            deck), "redStar" (Soviet, on the turret), or none
+ *            deck), "redStar" (Soviet, on the turret), "company" (Italy's company rectangle, on the
+ *            turret or casemate rear), or none
  * extras: camo, rivets, skirts, spareTanks, handrail, rack (the Calliope's rockets), muffler, bowMg
  */
 function tracked(o) {
@@ -388,6 +390,7 @@ function turretAndGun(s, down, dip, o) {
   else s.oval(tx, ty, t.w, t.h, "team", 1, true).shadow();
   // Markings are painted into the turret before anything else covers it.
   if (!down && o.marking === "redStar") redStar(s, tx - 3, bottom - (t.bustle ? 6 : 5));
+  if (!down && o.marking === "company") companyMark(s, Math.round(tx) - 1, Math.floor(bottom) - 3);
   if (o.turretCamo) camo(s, o.turretCamo.map(([a, b, c, d]) => [tx + a, ty + b, tx + c, ty + d]));
   if (t.shape === "open") s.fill(Math.round(tx - t.w + 2), top + 2, Math.round(tx + t.w - 2), bottom - (down ? 2 : 1), "team", 4);
   else if (t.shape !== "casemate" || o.hatch !== false) s.oval(tx + (down ? 2 : -2), ty - 1, 1.6, 1.2, "metal", 1);
@@ -658,83 +661,6 @@ function halftrackGun(s, gun, down, d) {
 
 // ---- Towed and static guns ----
 
-/**
- * A field gun or howitzer on two wheels: coming toward you, the shield with the barrel poking at you
- * and the split trail beyond it; going away, the trail legs spread toward you and the barrel rises
- * over the shield. o.spoked: wooden spoked wheels (Type 91); o.shield; o.barrel: thickness.
- */
-function fieldGun(o) {
-  return (view, frame) => {
-    const s = sprite();
-    const down = view === "down";
-    const bw = o.barrel ?? 3;
-    const bx0 = Math.round(CX - bw / 2), bx1 = bx0 + bw - 1;
-    const wheel = (cx) => {
-      if (o.spoked) {
-        s.oval(cx, 23, 2, 6, "wood", 1);
-        for (let y = 19 + frame; y <= 27; y += 2) s.dot(cx, y, "wood", 3);
-      } else tyre(s, cx, 23, 5.5, frame, 2.2);
-    };
-    if (o.platform) s.oval(CX, 27, 13, 3, "metal", 2);
-    if (down) {
-      // Trail legs beyond the shield, then wheels, shield and the barrel toward you.
-      // The trail legs closed together for towing, running away from you.
-      s.poly([[13, 16], [18, 16], [17, 3], [14, 3]], "team", 3);
-      s.oval(CX, 3, 1.6, 1.4, "metal", 2);
-      s.rect(11, 14, 20, 20, "team", 3);
-      wheel(6); wheel(25);
-      if (o.shield !== false) s.rect(7, 10, 24, 20, "team", 1, true).shadow();
-      s.rect(bx0 - 1, 18, bx1 + 1, 21, "team", 2);
-      s.rect(bx0, 20, bx1, 26 + (o.long ? 2 : 0), "team", 1).shadow();
-      if (o.brake) s.rect(bx0 - 1, 24, bx1 + 1, 26, "team", 2);
-      s.dot(Math.round(CX), 26 + (o.long ? 2 : 0), "metal", 4);
-    } else {
-      s.rect(bx0, 0, bx1, 14, "team", 1).shadow();
-      if (o.brake) s.rect(bx0 - 1, 0, bx1 + 1, 2, "team", 2);
-      wheel(6); wheel(25);
-      if (o.shield !== false) s.rect(7, 10, 24, 19, "team", 2, true).shadow();
-      s.rect(12, 12, 19, 20, "team", 3).dot(CX, 16, "metal", 4);
-      // The closed trail toward you, with the towing eye at its end.
-      s.poly([[13, 18], [18, 18], [19, 29], [12, 29]], "team", 2);
-      s.fill(13, 22, 18, 22, "team", 3);
-      s.oval(CX, 29.5, 2, 1.5, "metal", 2);
-      s.dot(CX, 29.5, "metal", 4);
-    }
-    return finish(s);
-  };
-}
-
-/**
- * A heavy AA gun on its cruciform platform with the barrel raised steeply: coming toward you the
- * barrel is short, foreshortened, with its muzzle facing you; going away it rises long up the
- * screen. o.shield: a gun shield (88, 52-K).
- */
-function flakGun(o) {
-  return (view, frame) => {
-    const s = sprite();
-    const down = view === "down";
-    const lift = frame ? -1 : 0;
-    // Platform and outriggers, wheels lifted off and the bogies at front and back.
-    s.rect(2, 22, 29, 25, "metal", 2);
-    s.rect(13, 14, 18, 31, "metal", 3);
-    tyre(s, 5, 27, 3, frame); tyre(s, 26, 27, 3, frame);
-    if (down) {
-      s.rect(15, 2 + lift, 16, 17, "team", 1).shadow();
-      if (o.brake) s.rect(14, 2 + lift, 17, 3 + lift, "team", 2);
-      s.rect(9, 14, 22, 23, "team", 2, true).shadow();
-      if (o.shield) s.rect(8, 16, 23, 22, "team", 1, true);
-      s.rect(14, 17, 17, 20, "team", 3).dot(CX, 18, "metal", 4);
-    } else {
-      s.rect(9, 14, 22, 23, "team", 2, true).shadow();
-      s.rect(15, 0, 16, 16 + lift, "team", 1).shadow();
-      if (o.brake) s.rect(14, 0, 17, 1, "team", 2);
-      s.rect(12, 15 + lift, 19, 21 + lift, "team", 1, true);
-      if (o.shield) s.rect(8, 12, 23, 14, "team", 1);
-    }
-    return finish(s);
-  };
-}
-
 /** The Nebelwerfer 41: six tubes in a ring on a two-wheeled carriage, mouths toward you or away. */
 function nebelwerfer(view, frame) {
   const s = sprite();
@@ -771,7 +697,10 @@ function type4Launcher(view, frame) {
 }
 
 /** The Daimler armoured car: four big wheels, a low hull sloping at both ends, a small turret and its 2-pounder. */
-function daimler(view, frame) {
+/** The Daimler armoured car, the RAF roundel (or `mark`) on the rear deck going away. */
+const daimler = (view, frame) => armouredCar(view, frame, roundel);
+
+function armouredCar(view, frame, mark) {
   const s = sprite();
   const down = view === "down", d = frame;
   for (const y of [10, 25]) for (const x of [6, 25]) tyre(s, x, y, 3.8, frame, 2.4);
@@ -780,7 +709,7 @@ function daimler(view, frame) {
   if (down) s.fill(11, 25 + d, 20, 25 + d, "ink", 0);
   else {
     s.fill(11, 25 + d, 20, 26 + d, "team", 3);
-    roundel(s, CX - 0.5, 18 + d);
+    mark(s, CX - 0.5, 18 + d);
   }
   s.oval(CX, 14 + d, 5, 4, "team", 1, true).shadow();
   s.oval(CX + (down ? 2 : -2), 13 + d, 1.4, 1, "metal", 1);
@@ -788,7 +717,7 @@ function daimler(view, frame) {
   return finish(s);
 }
 
-/** The AB 41: four big wheels, an angular hull sloped at both ends, a small turret with the 20mm. No marking. */
+/** The AB 41: four big wheels, an angular hull sloped at both ends, a small turret with the 20mm. The company rectangle on the turret rear. */
 function ab41(view, frame) {
   const s = sprite();
   const down = view === "down", d = frame;
@@ -797,6 +726,7 @@ function ab41(view, frame) {
   s.rect(9, 23 + d, 22, 29 + d, "team", 2);
   s.fill(12, 25 + d, 19, 25 + d, "ink", 0);
   s.poly([[11, 17 + d], [12, 11 + d], [19, 11 + d], [20, 17 + d]], "team", 1).shadow();
+  if (!down) companyMark(s, 14, 14 + d);
   s.oval(CX + (down ? 2 : -2), 13 + d, 1.3, 1, "metal", 1);
   s.rect(15, (down ? 17 : 3) + d, 16, (down ? 24 : 11) + d, "metal", 2);
   return finish(s);
@@ -1048,10 +978,8 @@ const LAND = {
     LT: tank({ w: 10, turret: { shape: "box", w: 5, h: 4, y: 13 }, gun: { w: 2, len: 9 }, marking: "star" }),
     MT: tank({ w: 12, turret: { shape: "round", w: 6.5, h: 5, y: 13 }, gun: { w: 2, len: 11 }, marking: "star", bowMg: true }),
     TD: tank({ w: 12, turret: { shape: "open", w: 7, h: 5, y: 13 }, gun: { w: 2, len: 13, mantlet: false }, marking: "star", counterweight: true }),
-    AR: fieldGun({}),
     RK: tank({ w: 12, turret: { shape: "round", w: 6, h: 4.5, y: 15 }, gun: { w: 2, len: 6 }, marking: "star", rack: true }),
     AA: halftrack({ gun: "quad50", marking: "star" }),
-    FK: flakGun({}),
   },
   de: {
     IN: soldierUnit({ helmet: "stahlhelm", kit: "pack", weapon: "rifle", stock: "darkwood" }),
@@ -1063,10 +991,8 @@ const LAND = {
     MT: tank({ w: 12, skirts: true, turret: { shape: "box", w: 6, h: 4.5, y: 13, bustle: true }, gun: { w: 2, len: 13, brake: true }, marking: "cross", camo: [[9, 9, 12, 11], [19, 20, 22, 22]], turretCamo: [[-4, -2, -1, 0]] }),
     HV: tank({ w: 13, turret: { shape: "box", w: 7.5, h: 5, y: 13 }, gun: { w: 3, len: 14, brake: true }, marking: "cross", camo: [[8, 20, 11, 22], [20, 9, 23, 11]], turretCamo: [[2, -3, 5, -1]] }),
     TD: tank({ w: 12, turret: { shape: "casemate", w: 7, h: 4, y: 15 }, gun: { w: 2, len: 11, brake: true }, marking: "cross", camo: [[8, 9, 11, 11], [20, 20, 23, 22]] }),
-    AR: fieldGun({}),
     RK: nebelwerfer,
     AA: halftrack({ gun: "flak4", crew: "stahlhelm", marking: "cross" }),
-    FK: flakGun({ shield: true, brake: true }),
   },
   jp: {
     IN: soldierUnit({ helmet: "type90", kit: "pack", bedroll: true, legs: "puttees", weapon: "rifle", bayonet: true }),
@@ -1077,10 +1003,8 @@ const LAND = {
     LT: tank({ w: 10, rivets: true, muffler: true, turret: { shape: "round", w: 4.5, h: 4, y: 12, dx: 2 }, gun: { w: 1, len: 8 } }),
     MT: tank({ w: 11, rivets: true, handrail: true, turret: { shape: "round", w: 5.5, h: 4.5, y: 13, dx: 1.5 }, gun: { w: 2, len: 11 } }),
     TD: tank({ w: 11, rivets: true, turret: { shape: "open", w: 6.5, h: 4, y: 15 }, gun: { w: 2, len: 10 } }),
-    AR: fieldGun({ spoked: true }),
     RK: type4Launcher,
     AA: truck({ load: "cannon" }),
-    FK: flakGun({}),
   },
   uk: {
     IN: soldierUnit({ helmet: "brodie", kit: "smallPack", pouches: true, legs: "anklets", weapon: "rifle", bayonet: true }),
@@ -1092,10 +1016,8 @@ const LAND = {
     MT: tank({ w: 12, turret: { shape: "round", w: 6.5, h: 5, y: 13, bustle: true }, gun: { w: 2, len: 14, brake: true }, marking: "roundel" }),
     HV: tank({ w: 13, trackW: 5, trackTop: 6, turret: { shape: "box", w: 6, h: 4.5, y: 14 }, gun: { w: 2, len: 9 }, marking: "roundel" }),
     TD: tank({ w: 12, turret: { shape: "open", w: 7, h: 5, y: 13 }, gun: { w: 2, len: 15, brake: true, mantlet: false }, marking: "roundel", counterweight: true }),
-    AR: fieldGun({ brake: true, platform: true }),
     RK: landMattress,
     AA: tank({ w: 12, turret: { shape: "open", w: 6, h: 4.5, y: 13 }, gun: { w: 1, len: 9, twin: true }, marking: "roundel" }),
-    FK: flakGun({ brake: true }),
   },
   it: {
     IN: soldierUnit({ helmet: "m33", kit: "pack", legs: "puttees", weapon: "rifle" }),
@@ -1103,12 +1025,10 @@ const LAND = {
     MO: soldierUnit({ helmet: "m33", kit: "pack", legs: "puttees", weapon: "mortar" }),
     RC: ab41,
     HT: truck({ load: "tilt" }),
-    LT: tank({ w: 9, rivets: true, turret: { shape: "hex", w: 4.5, h: 3.5, y: 13, dx: -1.5 }, gun: { w: 1, len: 10 } }),
-    MT: tank({ w: 12, rivets: true, turret: { shape: "box", w: 5.5, h: 4.5, y: 12 }, gun: { w: 2, len: 8 }, bowMg: true }),
-    TD: tank({ w: 12, rivets: true, turret: { shape: "casemate", w: 8.5, h: 4, y: 15 }, gun: { w: 3, len: 6 }, hatch: false }),
-    AR: fieldGun({ spoked: true }),
+    LT: tank({ w: 9, rivets: true, turret: { shape: "hex", w: 4.5, h: 3.5, y: 13, dx: -1.5 }, gun: { w: 1, len: 10 }, marking: "company" }),
+    MT: tank({ w: 12, rivets: true, turret: { shape: "box", w: 5.5, h: 4.5, y: 12 }, gun: { w: 2, len: 8 }, bowMg: true, marking: "company" }),
+    TD: tank({ w: 12, rivets: true, turret: { shape: "casemate", w: 8.5, h: 4, y: 15 }, gun: { w: 3, len: 6 }, hatch: false, marking: "company" }),
     AA: truck({ load: "cannon" }),
-    FK: flakGun({ brake: true }),
   },
   su: {
     IN: soldierUnit({ helmet: "ssh40", kit: "sack", roll: true, legs: "boots", weapon: "rifle", bayonet: true }),
@@ -1120,10 +1040,8 @@ const LAND = {
     MT: tank({ w: 12, spareTanks: true, turret: { shape: "hex", w: 6.5, h: 4.5, y: 12 }, gun: { w: 2, len: 12 }, marking: "redStar" }),
     HV: tank({ w: 13, turret: { shape: "box", w: 7, h: 5, y: 13, bustle: true }, gun: { w: 2, len: 11 }, marking: "redStar" }),
     TD: tank({ w: 13, turret: { shape: "casemate", w: 8, h: 6, y: 15 }, gun: { w: 3, len: 9, brake: true }, marking: "redStar", hatch: false }),
-    AR: fieldGun({ long: true }),
     RK: truck({ load: "rails", marking: "redStar" }),
     AA: truck({ load: "quadMg", marking: "redStar" }),
-    FK: flakGun({ shield: true, brake: true }),
   },
 };
 
@@ -1131,6 +1049,8 @@ const draw = (fn) => Object.fromEntries(VIEWS.map((view) => [view, [fn(view, 0),
 
 /** Front and rear views for a land unit, by nation code and sheet row code: { down: [f0, f1], up: [f0, f1] }. */
 export function landViews(nation, code) {
+  // Artillery and Flak Guns are drawn, every view, in guns32.mjs.
+  if (code === "AR" || code === "FK") return towedGun(nation, code).views;
   const fn = LAND[nation]?.[code];
   if (!fn) throw new Error(`no front and rear views for ${nation} ${code}`);
   return draw(fn);
@@ -1148,6 +1068,9 @@ export function specViews(kind, spec) {
   const fn = kind === "plane" ? planeView : kind === "ship" ? shipView : carrierView;
   return draw((view, frame) => fn(view, frame, spec));
 }
+
+/** Free France's Daimler: the UK's, with the tricolour roundel in place of the RAF's. */
+export const freeFrenchReconViews = () => draw((view, frame) => armouredCar(view, frame, cockade));
 
 /** The Supply Truck's front and rear views: an open bed of ammunition boxes and jerrycans. */
 export const supplyTruckViews = (marking) => draw(truck({ load: "supplies", marking }));

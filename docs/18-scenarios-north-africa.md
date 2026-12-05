@@ -245,7 +245,7 @@ Four players, in this turn order:
 
 At El Alamein the Free French were folded into the UK (§1 "Why the Free French are folded in"). Here Bir Hakeim is the centrepiece of the battle, so they get their own player.
 - **New nation `freeFrance`**, on the Allied side, named "Free France". The country is France; "Free" tells it apart from Vichy France, which this game never fields.
-- **It borrows the UK's art** (`ART_LOANS`, as Canada does): the brigade was equipped and supplied by the British. Battle scenes draw it with the UK's equipment.
+- **It borrows the UK's art** (`ART_LOANS`, as Canada does): the brigade was equipped and supplied by the British. Battle scenes draw it with the UK's equipment. **Since 2026-12-03 it paints its own marking on it**: the French tricolour roundel (blue centre, white ring, red ring) where the UK carries the RAF roundel (08-art-pipeline §12). Of the units it fields only the Recon carries a marking, so its one sprite of its own is the Daimler with the tricolour roundel (`ff-recon-32-{team}.png`); everything else is the UK's.
 - **Color: army green** (`olive`). The UK wears brown and Italy blue; Free France borrowing the UK's brown would make both lose their color by the usual rule (08-art-pipeline §12). The UK sheets already come in olive. On a map with the US, Free France would fall back to a slot color.
 - **Flag:** the plain blue, white and red vertical tricolour. No Cross of Lorraine, keeping to the rule on symbols (00-master-design §6).
 
@@ -345,7 +345,7 @@ No new rule, as on El Alamein: the map makes the Cauldron.
 
 ### Art
 
-- **Free France** borrows the UK's art in army green, and needs only its flag (HUD and capture flag). No new map or battle art.
+- **Free France** borrows the UK's art in army green, with its flag (HUD and capture flag) and, since 2026-12-03, the tricolour roundel on its Recon, on the map and in battle scenes, in place of the RAF's.
 - **The map** uses the desert season and existing tiles. No new terrain art.
 
 ### How it's made

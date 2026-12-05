@@ -1,10 +1,12 @@
 // Italian (Regio Esercito) land units at 32x32 in a top-down 3/4 view, two idle frames each, facing
-// right (08-art-pipeline §17). No national insignia on vehicles, as for Germany (§12): Italian armour
-// carried little more than unit numbers. What tells them apart: the deep round M33 helmet, the Carcano
+// right (08-art-pipeline §17). No national emblem (§12): Italian armour carried its unit marking
+// instead, the company's colored rectangle with a white platoon bar (companyMark), on the tanks, the
+// Semovente and the AB 41. What tells them apart: the deep round M33 helmet, the Carcano
 // with its folding bayonet, puttees, the long Solothurn anti-tank rifle, the M13/40's riveted box and
 // leaf-sprung bogies of four little wheels, the L6/40's small turret, the Semovente's squat casemate,
 // the 75/27's wooden spoked wheels and the long 90/53.
-import { arches, carcano, finish, grille, hands, m33Helmet, overlay, sprite, wheel, wheelsInWells } from "./kit32.mjs";
+import { arches, carcano, companyMark, finish, grille, hands, m33Helmet, overlay, sprite, wheelsInWells } from "./kit32.mjs";
+import { towedGun } from "./guns32.mjs";
 
 const frames = (draw) => [draw(0), draw(1)];
 
@@ -95,6 +97,7 @@ function ab41(frame) {
   s.poly([[2, 17 + dip], [5, 12 + dip], [26, 12 + dip], [30, 17 + dip]], "team", 1);
   s.fill(25, 14 + dip, 27, 14 + dip, "ink", 0).fill(4, 14 + dip, 5, 14 + dip, "ink", 0);
   for (let x = 6; x < 26; x += 4) s.dot(x, 13 + dip, "team", 3);
+  companyMark(s, 12, 14 + dip);
   s.poly([[10, 12 + dip], [11, 7 + dip], [20, 7 + dip], [22, 12 + dip]], "team", 2).shadow();
   s.oval(14, 9 + dip, 1.5, 1.1, "metal", 1);
   s.rect(21, 9 + dip, 31, 9 + dip, "metal", 2);
@@ -152,6 +155,7 @@ function l640(frame) {
   rivets(s, 5, 26, 18 + dip);
   s.poly([[3, 12 + dip], [24, 12 + dip], [29, 16 + dip], [29, 17 + dip], [3, 17 + dip]], "team", 1);
   grille(s, 4, 9, 13 + dip, 16 + dip);
+  companyMark(s, 13, 13 + dip);
   s.poly([[9, 12 + dip], [10, 7 + dip], [18, 7 + dip], [20, 12 + dip]], "team", 2).shadow();
   s.oval(13, 9 + dip, 1.5, 1.1, "metal", 1);
   s.rect(19, 9 + dip, 31, 9 + dip, "metal", 2);
@@ -173,6 +177,7 @@ function m1340(frame) {
   s.rect(26, 13 + dip, 31, 13 + dip, "metal", 2).rect(26, 15 + dip, 31, 15 + dip, "metal", 2);
   s.poly([[8, 10 + dip], [9, 4 + dip], [20, 4 + dip], [22, 10 + dip]], "team", 1).shadow();
   rivets(s, 10, 19, 6 + dip, 3);
+  companyMark(s, 14, 7 + dip);
   s.oval(12, 6 + dip, 1.6, 1.2, "metal", 1);
   s.rect(21, 6 + dip, 28, 7 + dip, "metal", 2);
   s.rect(21, 8 + dip, 24, 8 + dip, "metal", 3);
@@ -191,25 +196,10 @@ function semovente(frame) {
   grille(s, 2, 6, 13 + dip, 16 + dip);
   s.poly([[7, 12 + dip], [8, 7 + dip], [22, 7 + dip], [26, 12 + dip]], "team", 1).shadow();
   rivets(s, 9, 21, 8 + dip, 3);
+  companyMark(s, 14, 9 + dip);
   s.oval(11, 9 + dip, 1.5, 1.1, "metal", 1);
   s.rect(23, 9 + dip, 30, 11 + dip, "metal", 2);
   s.rect(28, 8 + dip, 30, 12 + dip, "metal", 1);
-  return finish(s);
-}
-
-function cannone7527(frame) {
-  // The 75/27 Mod. 1911 field gun: big wooden spoked wheels, a tall shield, a single box trail and a
-  // short barrel over its recoil cylinder.
-  const s = sprite();
-  s.poly([[13, 21], [16, 22], [2, 30], [0, 29]], "team", 2);
-  s.poly([[14, 11], [16, 10], [20, 11], [20, 22], [14, 22]], "team", 2);
-  const recoil = frame ? -1 : 0;
-  s.rect(8 + recoil, 15, 17 + recoil, 18, "team", 3);
-  s.bar(13 + recoil, 15, 27 + recoil, 10, 3, "team", 1);
-  s.shadow();
-  s.oval(17, 25, 5.5, 5.5, "darkwood", 0);
-  for (let a = 0; a < Math.PI; a += Math.PI / 5) s.line(17 - Math.cos(a) * 5, 25 - Math.sin(a) * 5, 17 + Math.cos(a) * 5, 25 + Math.sin(a) * 5, "wood", 0);
-  s.oval(17, 25, 1.4, 1.4, "metal", 1);
   return finish(s);
 }
 
@@ -234,24 +224,6 @@ function autocannone(frame) {
   return finish(s);
 }
 
-function cannone9053(frame) {
-  // The 90/53: a heavy anti-aircraft gun on a cross-shaped platform with its outriggers down, the
-  // very long barrel raised steeply, the breech and recuperators behind it.
-  const s = sprite();
-  s.rect(0, 27, 31, 29, "metal", 2);
-  s.line(15, 26, 4, 31, "metal", 3).line(16, 26, 27, 31, "metal", 3);
-  s.rect(12, 19, 19, 27, "metal", 2, true);
-  s.rect(9, 16, 21, 21, "team", 2, true);
-  const lift = frame ? -1 : 0;
-  s.bar(10, 19 + lift, 31, 1 + lift, 3, "team", 1);
-  s.shadow();
-  s.rect(5, 17 + lift, 11, 22 + lift, "team", 3);
-  s.rect(13, 14 + lift, 17, 16 + lift, "team", 3);
-  wheel(s, 6, 25, 2.5, 0);
-  wheel(s, 25, 25, 2.5, 0);
-  return finish(s);
-}
-
 export const units = [
   { code: "IN", name: "Infantry", real: "Fante with an M33 helmet and a Carcano M91/38", frames: frames(rifleman) },
   { code: "AI", name: "Assault Infantry", real: "Guastatori with a Solothurn S-18/1000 anti-tank rifle", frames: frames(solothurn) },
@@ -261,9 +233,9 @@ export const units = [
   { code: "LT", name: "Light Tank", real: "L6/40", frames: frames(l640) },
   { code: "MT", name: "Medium Tank", real: "M13/40", frames: frames(m1340) },
   { code: "TD", name: "Tank Destroyer", real: "Semovente 75/18", frames: frames(semovente) },
-  { code: "AR", name: "Artillery", real: "75/27 Mod. 1911 field gun", frames: frames(cannone7527) },
+  { code: "AR", name: "Artillery", real: "75/27 Mod. 1911 field gun", frames: towedGun("it", "AR").frames },
   { code: "AA", name: "Mobile AA", real: "Breda 20/65 on a SPA lorry (autocannone)", frames: frames(autocannone) },
-  { code: "FK", name: "Flak Gun", real: "90/53 anti-aircraft gun", frames: frames(cannone9053) },
+  { code: "FK", name: "Flak Gun", real: "90/53 anti-aircraft gun", frames: towedGun("it", "FK").frames },
 ];
 
 for (const u of units) for (const f of u.frames) {
