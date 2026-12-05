@@ -72,6 +72,17 @@ describe("tile info box (00-master-design §12)", () => {
     expect(tileInfo(result.state, P(0, 0)).capture).toEqual({ left: 10, total: 20 }); // full-strength Infantry takes 10
   });
 
+  it("an owned property gives its owner's nation, for the flag beside its name", () => {
+    const state = makeGame(["CC"], [], { propertyOwners: [{ pos: P(0, 0), owner: 1 }] });
+    expect(tileInfo(state, P(0, 0)).propertyNation).toBe("germany");
+  });
+
+  it("a neutral property and terrain that isn't a property show no owner's flag", () => {
+    const state = makeGame(["CF"]);
+    expect(tileInfo(state, P(0, 0)).propertyNation).toBeNull();
+    expect(tileInfo(state, P(1, 0)).propertyNation).toBeNull();
+  });
+
   it("terrain that isn't a property has no capture points", () => {
     expect(tileInfo(makeGame(["F"]), P(0, 0)).capture).toBeNull();
   });

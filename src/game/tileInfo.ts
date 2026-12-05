@@ -159,6 +159,11 @@ export interface TileInfo {
     readonly fuel: Supply;
     readonly ammo: Supply | null;
   } | null;
+  /**
+   * The nation of the player who owns the property, for the flag beside the terrain name; null for a
+   * neutral property or terrain that isn't one. Shown in fog too, as ownership always is (19-fog-of-war §4).
+   */
+  readonly propertyNation: NationId | null;
   /** Capture points a property has left, out of the total (04-economy §3); null for other terrain. */
   readonly capture: { readonly left: number; readonly total: number } | null;
   /** A property some scenario objective names (04-economy §8). */
@@ -207,6 +212,7 @@ export function tileInfo(state: GameState, tile: Point): TileInfo {
           ...supplies(state, unit),
         }
       : null,
+    propertyNation: property && property.owner !== null ? (state.players[property.owner]?.nation ?? null) : null,
     capture: property ? { left: property.capturePoints, total: CAPTURE_POINTS } : null,
     objective: objectiveTiles(state).some((p) => p.x === tile.x && p.y === tile.y),
     bridge: bridgeInfo(state, tile),
