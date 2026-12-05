@@ -39,10 +39,13 @@ const ACTIONS: readonly PadKey[] = [
 
 /**
  * Shows the pad and lays the page out as a handheld: status on top, game screen, info, pad.
+ * `objectiveLines` is how many lines of scenario objectives the status bar must make room for under
+ * the day and funds; it's fixed for the game, since the game screen is sized from it once.
  * Returns a function that takes the pad away and puts the normal layout back.
  */
-export function mountPad(root: HTMLElement, input: PadInput): () => void {
+export function mountPad(root: HTMLElement, input: PadInput, objectiveLines = 0): () => void {
   document.body.classList.add("pad-layout");
+  document.body.style.setProperty("--pad-objective-lines", String(objectiveLines));
   const pad = el("div", "pad");
   // If a press ever fails, the reason shows on the pad instead of the button silently doing nothing.
   const problem = el("div", "pad-problem");
@@ -69,6 +72,7 @@ export function mountPad(root: HTMLElement, input: PadInput): () => void {
   return () => {
     pad.remove();
     document.body.classList.remove("pad-layout");
+    document.body.style.removeProperty("--pad-objective-lines");
   };
 }
 

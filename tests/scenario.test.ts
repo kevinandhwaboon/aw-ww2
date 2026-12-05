@@ -15,6 +15,7 @@ import { isHiddenFrom } from "../src/engine/visibility";
 import { SCENARIOS } from "../src/scenarios";
 import { defaultComputerPlayers } from "../src/ui/computerPlayers";
 import { makeGame } from "./helpers";
+import { objectiveLines } from "../src/game/objectives";
 import * as stats from "../src/engine/stats";
 
 const P = (x: number, y: number): Point => ({ x, y });
@@ -606,6 +607,15 @@ describe("built-in scenarios (00-master-design §8)", () => {
       expect(victory).toEqual([
         { type: "hqCapture" },
         { type: "captureProperties", side: "axis", properties: [footholds.rynok, footholds.spartanovka, footholds.redOctober] },
+      ]);
+    });
+
+    it("in the game, both sides see their goals: the Soviets the German HQ, Germany the Soviet HQ or the footholds (04-economy §8)", () => {
+      const state = createGame({ ...stalingrad.setup, seed: 1 });
+      expect(objectiveLines(state).map((l) => l.text)).toEqual([
+        "Allies: capture the enemy HQ",
+        "Axis: capture the enemy HQ",
+        "Axis: capture all 3 marked objectives (0/3)",
       ]);
     });
 

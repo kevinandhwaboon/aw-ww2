@@ -958,7 +958,8 @@ body {
 body.pad-layout {
   --pad-safe-top: env(safe-area-inset-top, 0px);
   --pad-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --pad-status-h: 60px;
+  /* A line under the day and funds for each scenario objective (--pad-objective-lines, set by the pad). */
+  --pad-status-h: calc(60px + var(--pad-objective-lines, 0) * 15px);
   --pad-screen-top: calc(var(--pad-safe-top) + var(--pad-status-h));
   --pad-screen-h: calc(100vw * 2 / 3);
   --pad-info-h: 84px;
@@ -984,8 +985,15 @@ body.pad-layout {
   height: calc(var(--pad-status-h) - 12px);
   font-size: 14px;
   padding: 4px 10px;
-  gap: 8px;
-  flex-wrap: nowrap;
+  gap: 0 8px;
+  /* The objectives wrap onto lines of their own; the day and funds stay on one row. */
+  flex-wrap: wrap;
+  align-content: center;
+}
+
+.pad-layout .hud-rows {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .pad-layout .hud-flag canvas {
@@ -993,7 +1001,11 @@ body.pad-layout {
 }
 
 .pad-layout .hud-objectives {
-  display: none;
+  font-size: 11px;
+  line-height: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pad-layout .tile-info,

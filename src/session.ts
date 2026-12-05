@@ -18,6 +18,7 @@ import { TILE_SIZE } from "./game/placeholderTiles";
 import { turnServiceSteps, type TurnService } from "./game/turnService";
 import { handheldViewSize, viewSize } from "./game/viewport";
 import { mountPad, type PadInput } from "./ui/pad";
+import { objectiveLines, waveLines } from "./game/objectives";
 import { playerColors } from "./game/placeholderUnits";
 import { createBuildMenu } from "./ui/buildMenu";
 import { createDebugPanel } from "./ui/debugPanel";
@@ -416,7 +417,9 @@ export function startSession({ gameRoot, uiRoot, game: initial, resumed, landsca
    * small that squares are hard to read: past that the view scrolls (00-master-design §12).
    */
   // With the game pad the screen is a box above the pad, drawn in the phone's own pixels.
-  const unmountPad = pad ? mountPad(uiRoot, padInput(scene, battle)) : null;
+  // The status bar grows a line for each scenario objective, so they show on a phone too.
+  const statusLines = objectiveLines(state).length + waveLines(state).length;
+  const unmountPad = pad ? mountPad(uiRoot, padInput(scene, battle), statusLines) : null;
   const fitWindow = () =>
     pad
       ? handheldViewSize(gameRoot.getBoundingClientRect(), { width, height }, window.devicePixelRatio)
