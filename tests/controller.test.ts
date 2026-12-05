@@ -672,8 +672,20 @@ describe("turn menu (11-tech-setup §3c)", () => {
     expect(labels()).toEqual(["commanders", "resign", "endTurn"]);
   });
 
+  /** Moves the infantry at (0, 0) and waits, so End Turn has nothing to warn about. */
+  const moveInfantry = async ({ controller, settle }: ReturnType<typeof setup>) => {
+    controller.onConfirm(P(0, 0));
+    controller.onConfirm(P(1, 0));
+    await settle();
+    controller.onMenuChoice("wait");
+    await settle();
+  };
+
   it("End Turn sends one endTurn command and closes the menu", async () => {
-    const { controller, seen, settle, getState } = setup(["======"], units);
+    const game = setup(["======"], units);
+    const { controller, seen, settle, getState } = game;
+    await moveInfantry(game);
+    seen.commands = [];
     controller.onConfirm(P(2, 0));
     controller.onMenuChoice("endTurn");
     await settle();
@@ -683,7 +695,9 @@ describe("turn menu (11-tech-setup §3c)", () => {
   });
 
   it("input is held until End Turn has finished playing", async () => {
-    const { controller, seen, settle } = setup(["======"], units);
+    const game = setup(["======"], units);
+    const { controller, seen, settle } = game;
+    await moveInfantry(game);
     controller.onConfirm(P(2, 0));
     controller.onMenuChoice("endTurn");
     expect(controller.busy).toBe(true);
@@ -757,6 +771,124 @@ describe("turn menu (11-tech-setup §3c)", () => {
     await settle();
     expect(seen.commands).toEqual([{ type: "endTurn" }]);
     expect(seen.ranges).toEqual([]);
+  });
+});
+
+describe("End Turn warning when most units haven't moved (11-tech-setup §3c)", () => {
+  const three: UnitSetup[] = [
+    { type: "infantry", owner: 0, pos: P(0, 0) },
+    { type: "infantry", owner: 0, pos: P(0, 1) },
+    { type: "infantry", owner: 0, pos: P(0, 2) },
+    { type: "infantry", owner: 1, pos: P(5, 2) },
+  ];
+  const map = ["======", "======", "======"];
+
+  const moveAndWait = async ({ controller, settle }: ReturnType<typeof setup>, from: Point, to: Point) => {
+    controller.onConfirm(from);
+    controller.onConfirm(to);
+    await settle();
+    controller.onMenuChoice("wait");
+    await settle();
+  };
+
+  it("End Turn with more than half your units still ready asks first, with Keep Playing highlighted", () => {
+    const { controller, seen, labels } = setup(map, three);
+    controller.onConfirm(P(3, 0));
+    controller.onMenuChoice("endTurn");
+    expect(labels()).toEqual(["keepPlaying", "endTurnNow"]);
+    expect(seen.menuSelected).toBe(0);
+    expect(seen.commands).toEqual([]);
+  });
+
+  it("the warning says how many of your units haven't moved yet", () => {
+    const { controller, seen } = setup(map, three);
+    controller.onConfirm(P(3, 0));
+    controller.onMenuChoice("endTurn");
+    expect(seen.forecast).toEqual(["3 OF 3 UNITS", "NOT MOVED YET"]);
+  });
+
+  it("so a quick double tap of Z on an empty tile can't end the turn at the start of it", () => {
+    const { controller, seen, labels } = setup(map, three);
+    controller.onConfirm(P(3, 0));
+    // The second Z picks the highlighted item.
+    controller.onMenuChoice(labels()?.[seen.menuSelected] ?? "");
+    controller.onMenuChoice(labels()?.[seen.menuSelected] ?? "");
+    expect(seen.commands).toEqual([]);
+    expect(seen.menu).toBeNull();
+  });
+
+  it("End Turn Now ends the turn anyway", async () => {
+    const { controller, seen, settle, getState } = setup(map, three);
+    controller.onConfirm(P(3, 0));
+    controller.onMenuChoice("endTurn");
+    controller.onMenuChoice("endTurnNow");
+    await settle();
+    expect(seen.commands).toEqual([{ type: "endTurn" }]);
+    expect(seen.forecast).toBeNull();
+    expect(getState().currentPlayer).toBe(1);
+  });
+
+  it("Keep Playing closes the menus so you can move your units", () => {
+    const { controller, seen } = setup(map, three);
+    controller.onConfirm(P(3, 0));
+    controller.onMenuChoice("endTurn");
+    controller.onMenuChoice("keepPlaying");
+    expect(seen.menu).toBeNull();
+    expect(seen.forecast).toBeNull();
+    expect(seen.commands).toEqual([]);
+    expect(controller.idle).toBe(true);
+  });
+
+  it("cancel goes back to the turn menu, End Turn highlighted", () => {
+    const { controller, seen, labels } = setup(map, three);
+    controller.onConfirm(P(3, 0));
+    controller.onMenuChoice("endTurn");
+    controller.onCancel();
+    expect(labels()).toEqual(["commanders", "resign", "endTurn"]);
+    expect(seen.menuSelected).toBe(2);
+    expect(seen.forecast).toBeNull();
+  });
+
+  it("with half or fewer of your units still ready, End Turn ends the turn straight away", async () => {
+    const game = setup(map, [...three, { type: "infantry", owner: 0, pos: P(2, 2) }]);
+    // Four units: move two, leaving exactly half ready.
+    await moveAndWait(game, P(0, 0), P(1, 0));
+    await moveAndWait(game, P(0, 1), P(1, 1));
+    game.seen.commands = [];
+    game.controller.onConfirm(P(4, 0));
+    game.controller.onMenuChoice("endTurn");
+    await game.settle();
+    expect(game.seen.commands).toEqual([{ type: "endTurn" }]);
+  });
+
+  it("the warning counts only your own units, not the enemy's", async () => {
+    const game = setup(map, [
+      { type: "infantry", owner: 0, pos: P(0, 0) },
+      { type: "infantry", owner: 1, pos: P(5, 0) },
+      { type: "infantry", owner: 1, pos: P(5, 1) },
+      { type: "infantry", owner: 1, pos: P(5, 2) },
+    ]);
+    await moveAndWait(game, P(0, 0), P(1, 0));
+    game.seen.commands = [];
+    game.controller.onConfirm(P(3, 0));
+    game.controller.onMenuChoice("endTurn");
+    await game.settle();
+    expect(game.seen.commands).toEqual([{ type: "endTurn" }]);
+  });
+
+  it("with no units at all, End Turn never asks", async () => {
+    const { controller, seen, settle } = setup(["f."], [], [{ pos: P(0, 0), owner: 0 }]);
+    controller.onConfirm(P(1, 0));
+    controller.onMenuChoice("endTurn");
+    await settle();
+    expect(seen.commands).toEqual([{ type: "endTurn" }]);
+  });
+
+  it("the E shortcut still ends the turn without asking", async () => {
+    const { controller, seen, settle } = setup(map, three);
+    controller.endTurn();
+    await settle();
+    expect(seen.commands).toEqual([{ type: "endTurn" }]);
   });
 });
 
