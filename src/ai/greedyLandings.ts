@@ -372,6 +372,19 @@ export abstract class LandingBrain extends BrainBase {
     return [...points.keys()].sort((a, b) => a - b).map((i) => points.get(i) ?? { x: 0, y: 0 });
   }
 
+  /**
+   * The squares a unit that can't capture shouldn't end its move on (09-ai §4p): the enemy's HQs and
+   * the objectives our side has yet to take. Only a capturer can take them, and one standing there
+   * would only be in its way. None for a unit that can capture.
+   */
+  protected leaveForCapturers(unit: Unit): Point[] {
+    if (defOf(unit.type).canCapture) return [];
+    const hqs = this.state.properties
+      .filter((p) => p.owner !== null && this.isEnemy(p.owner) && terrainAt(this.state.map, p.pos) === "hq")
+      .map((p) => p.pos);
+    return [...hqs, ...this.objectivesToTake()];
+  }
+
   /** The landmasses, for this unit type's movement, that a Landing Craft could put it ashore on. */
   protected shoreLabels(type: UnitTypeId): ReadonlySet<number> {
     const key = defOf(type).movementType;
@@ -556,10 +569,12 @@ export abstract class LandingBrain extends BrainBase {
     const pull = staying && plan.kind === "advance" && !plan.embark ? this.objectivePull(unit, dest) : 0;
     // A map plan's squares to keep off (22-campaign §6): treated like blocking one of our own sites.
     const keptOff = staying && (this.mapPlan?.keepOff?.(this.state, unit) ?? []).some((p) => samePoint(p, dest));
+    // A unit that can't capture keeps off the enemy HQ and our objectives, so capturers can get on (09-ai §4p).
+    const blocksCapture = staying && this.leaveForCapturers(unit).some((p) => samePoint(p, dest));
     return (
       this.actionScore(unit, plan, command, dest) +
       pull -
-      (blocks || inTheWay || keptOff ? this.w.blockSitePenalty : 0) -
+      (blocks || inTheWay || keptOff || blocksCapture ? this.w.blockSitePenalty : 0) -
       (exposed ? this.w.carrierDangerPenalty : 0) -
       danger -
       (staying && this.pastReturn(unit, plan, command, dest) ? Math.max(this.w.noReturnPenalty, this.w.noReturnOwnValue * this.worth(unit)) : 0)
