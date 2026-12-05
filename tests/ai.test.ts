@@ -1260,3 +1260,113 @@ describe("Supply Trucks in the field (09-ai §4j)", () => {
     expect(to && to.x).toBeLessThan(9);
   });
 });
+
+describe("Greedy: joining a hurt capturer to finish the capture sooner (09-ai §4o, 04-economy §3, §6)", () => {
+  // A neutral city at x = 3, an enemy HQ far off to the east so the game goes on, and our HQ in the west.
+  const map = ["Q..C.........Q"];
+  const homes = { propertyOwners: [{ pos: P(0, 0), owner: 0 }, { pos: P(13, 0), owner: 1 }] };
+
+  /** Our infantry `capturerId` is part way through capturing the city, with these capture points left. */
+  function midCapture(state: GameState, capturerId: number, capturePoints: number): GameState {
+    return {
+      ...state,
+      properties: state.properties.map((p) => (p.pos.x === 3 && p.pos.y === 0 ? { ...p, capturePoints, capturingUnit: capturerId } : p)),
+    };
+  }
+
+  const joins = (commands: Command[]) => commands.filter((c) => c.type === "move" && c.action.type === "join");
+
+  it("a nearby infantry joins a badly hurt capturer, and the merged unit keeps the capture going at 10 HP", async () => {
+    // The fresh infantry is listed first, so it would normally act first; unit 1 is the capturer.
+    const state = midCapture(
+      makeGame(map, [
+        { type: "infantry", owner: 0, pos: P(5, 0) },
+        { type: "infantry", owner: 0, pos: P(3, 0), hp: 40 },
+      ], homes),
+      1,
+      16,
+    );
+    const { state: after, commands } = await playTurn(state);
+    expect(joins(commands)).toEqual([expect.objectContaining({ unitId: 0 })]);
+    // The capturer captured first (16 − 4 = 12 left), then the join made it a 10 HP unit still capturing.
+    const city = propertyAt(after, P(3, 0));
+    expect(city).toMatchObject({ owner: null, capturePoints: 12, capturingUnit: 1 });
+    expect(after.units.filter((u) => u.owner === 0)).toEqual([expect.objectContaining({ id: 1, pos: P(3, 0), hp: 100 })]);
+  });
+
+  it("the capturer captures before the join, so the join never costs it a turn of capturing", async () => {
+    const state = midCapture(
+      makeGame(map, [
+        { type: "infantry", owner: 0, pos: P(5, 0) },
+        { type: "infantry", owner: 0, pos: P(3, 0), hp: 40 },
+      ], homes),
+      1,
+      16,
+    );
+    const { commands } = await playTurn(state);
+    const captureAt = commands.findIndex((c) => c.type === "move" && c.unitId === 1 && c.action.type === "capture");
+    const joinAt = commands.findIndex((c) => c.type === "move" && c.action.type === "join");
+    expect(captureAt).toBeGreaterThanOrEqual(0);
+    expect(joinAt).toBeGreaterThan(captureAt);
+  });
+
+  it("doesn't join a capturer that would take just as many turns without the help", async () => {
+    // 8 HP with 20 points left: 12 after this turn, two more turns at 8 HP or at 10 HP alike.
+    const state = midCapture(
+      makeGame(map, [
+        { type: "infantry", owner: 0, pos: P(5, 0) },
+        { type: "infantry", owner: 0, pos: P(3, 0), hp: 80 },
+      ], homes),
+      1,
+      20,
+    );
+    expect(joins((await playTurn(state)).commands)).toEqual([]);
+  });
+
+  it("doesn't join a capturer that finishes next turn anyway", async () => {
+    // 4 HP with 8 points left: 4 after this turn, which it captures next turn on its own.
+    const state = midCapture(
+      makeGame(map, [
+        { type: "infantry", owner: 0, pos: P(5, 0) },
+        { type: "infantry", owner: 0, pos: P(3, 0), hp: 40 },
+      ], homes),
+      1,
+      8,
+    );
+    expect(joins((await playTurn(state)).commands)).toEqual([]);
+  });
+
+  it("an infantry part way through a capture of its own doesn't leave it to join another", async () => {
+    // Two cities side by side, each with one of our infantry capturing it; the one on the right is hurt.
+    const state = makeGame(["Q..CC........Q"], [
+      { type: "infantry", owner: 0, pos: P(4, 0) },
+      { type: "infantry", owner: 0, pos: P(3, 0), hp: 40 },
+    ], homes);
+    const capturing: GameState = {
+      ...state,
+      properties: state.properties.map((p) =>
+        p.pos.y === 0 && (p.pos.x === 3 || p.pos.x === 4) ? { ...p, capturePoints: 10, capturingUnit: p.pos.x === 3 ? 1 : 0 } : p,
+      ),
+    };
+    const { commands } = await playTurn(capturing);
+    expect(joins(commands)).toEqual([]);
+    expect(commands.filter((c) => c.type === "move" && c.action.type === "capture")).toHaveLength(2);
+  });
+
+  it("the Easy computer doesn't coordinate this: where Normal joins the hurt capturer, Easy doesn't", () => {
+    expect(EASY_WEIGHTS.joinCapturers).toBe(false);
+    const start = midCapture(
+      makeGame(map, [
+        { type: "infantry", owner: 0, pos: P(5, 0) },
+        { type: "infantry", owner: 0, pos: P(3, 0), hp: 40 },
+      ], homes),
+      1,
+      16,
+    );
+    const captured = apply(start, { type: "move", unitId: 1, path: [], action: { type: "capture" } });
+    if (!captured.ok) throw new Error("capture rejected");
+    const joiner = find(captured.state, "infantry", 0);
+    expect(scoreUnitCommands(captured.state, joiner, GREEDY_WEIGHTS)[0]?.command.action.type).toBe("join");
+    expect(scoreUnitCommands(captured.state, joiner, EASY_WEIGHTS)[0]?.command.action.type).not.toBe("join");
+  });
+});

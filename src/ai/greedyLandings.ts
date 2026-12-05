@@ -22,6 +22,7 @@ import {
   type Point,
   type TerrainDef,
   type MovementType,
+  type PropertyState,
   type Unit,
   type UnitTypeId,
 } from "../engine";
@@ -643,7 +644,7 @@ export abstract class LandingBrain extends BrainBase {
       case "supply":
         return position + this.w.supplyPerUnit * supplyTargets(afterMove, moved).length;
       case "join":
-        return this.w.join;
+        return this.joinScore(unit, dest);
       case "dive":
         return -Infinity;
       case "surface":
@@ -821,10 +822,49 @@ export abstract class LandingBrain extends BrainBase {
   protected captureScore(moved: Unit): number {
     const property = propertyAt(this.state, moved.pos);
     if (!property) return -Infinity;
-    const terrain = terrainAt(this.state.map, moved.pos);
-    const base = terrain in this.w.capture ? this.w.capture[terrain as keyof GreedyWeights["capture"]] : 0;
     const finishes = property.capturePoints - displayHp(moved.hp) <= 0;
-    return base + (finishes ? this.w.finishCaptureBonus : 0) + (this.isObjective(moved.pos) ? this.w.objectiveBonus : 0);
+    return this.captureValue(moved.pos) + (finishes ? this.w.finishCaptureBonus : 0);
+  }
+
+  /** What one capture action on this property is worth: its kind's value, more if it's an objective. */
+  protected captureValue(pos: Point): number {
+    const terrain = terrainAt(this.state.map, pos);
+    const base = terrain in this.w.capture ? this.w.capture[terrain as keyof GreedyWeights["capture"]] : 0;
+    return base + (this.isObjective(pos) ? this.w.objectiveBonus : 0);
+  }
+
+  /** The property this unit stands on and is part way through capturing, if any. */
+  protected captureUnderway(unit: Unit): PropertyState | undefined {
+    const property = propertyAt(this.state, unit.pos);
+    return property?.capturingUnit === unit.id ? property : undefined;
+  }
+
+  /**
+   * How many turns sooner a capture finishes if the joiner merges into the capturer this turn
+   * (09-ai §4o). Counted from the capture points left once the capturer has made this turn's
+   * capture, since the joiner merges in after it: the merged unit captures from next turn, with
+   * the two units' HP added up to 10.
+   */
+  protected turnsSavedByJoin(capturer: Unit, joiner: Unit): number {
+    const property = this.captureUnderway(capturer);
+    if (!property || capturer.type !== joiner.type || capturer.owner !== joiner.owner) return 0;
+    const hp = displayHp(capturer.hp);
+    const left = property.capturePoints - (capturer.hasActed ? 0 : hp);
+    if (left <= 0) return 0;
+    return Math.ceil(left / hp) - Math.ceil(left / Math.min(10, hp + displayHp(joiner.hp)));
+  }
+
+  /**
+   * Joining another unit of ours (04-economy §6). Rarely worth an action, except to speed up a
+   * capture (09-ai §4o): merging into a hurt capturer that has already captured this turn is worth
+   * the capture's value for each turn it saves. A unit part way through a capture of its own
+   * doesn't leave it to join.
+   */
+  protected joinScore(unit: Unit, dest: Point): number {
+    const host = unitAt(this.state, dest);
+    if (!this.w.joinCapturers || !host || !host.hasActed || this.captureUnderway(unit)) return this.w.join;
+    const saved = this.turnsSavedByJoin(host, unit);
+    return saved > 0 ? saved * this.captureValue(dest) : this.w.join;
   }
 
 }
