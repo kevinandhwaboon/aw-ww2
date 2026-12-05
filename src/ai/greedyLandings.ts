@@ -67,8 +67,12 @@ export abstract class LandingBrain extends BrainBase {
     const first = unit.cargo[0];
     if (!first) {
       const pickup = this.pickup(unit);
-      if (!pickup) return IDLE;
-      return samePoint(pickup, unit.pos) ? HOLD : this.advance(unit, [pickup], `pickup${unit.id}`);
+      if (pickup) return samePoint(pickup, unit.pos) ? HOLD : this.advance(unit, [pickup], `pickup${unit.id}`);
+      // Nobody to fetch: a Landing Craft goes back to wait where our next troops will come from,
+      // rather than sit off the beach it landed on (09-ai §4q).
+      const standby = isLandingCraft(unit.type) && this.w.craftStandby ? this.standby(unit) : null;
+      if (!standby) return IDLE;
+      return samePoint(standby, unit.pos) ? HOLD : this.advance(unit, [standby], `standby${unit.id}`);
     }
     if (unit.cargo.length < capacity && this.canBoardAt(unit.type, unit.pos) && this.moreComing(unit)) return HOLD;
 
@@ -249,7 +253,9 @@ export abstract class LandingBrain extends BrainBase {
     if (hq && this.w.garrisonSize > 0 && this.enemyCanInvade()) {
       const local = this.state.units
         .filter((u) => u.owner === this.me && defOf(u.type).category === "land" && !defOf(u.type).transport && this.connected(u.type, u.pos, hq.pos))
-        .sort((a, b) => distance(a.pos, hq.pos) - distance(b.pos, hq.pos) || a.id - b.id);
+        // The cheapest stay, oldest first (09-ai §4q). Not the nearest the HQ: the way to the boats
+        // often passes it, so a unit walking to a Landing Craft would be called back to guard it.
+        .sort((a, b) => this.cost(a) - this.cost(b) || a.id - b.id);
       for (const u of local.slice(0, this.w.garrisonSize)) ids.add(u.id);
     }
     // Every land unit on the landmass of an objective we have to keep stays there too (09-ai §4d).
@@ -484,6 +490,28 @@ export abstract class LandingBrain extends BrainBase {
     const fuel = this.canBoardAt(transport.type, from) ? stats.maxFuel(this.state, transport) : transport.fuel;
     const days = Math.ceil(trip / Math.max(1, stats.movePoints(this.state, transport)));
     return fuel >= stats.moveFuel(this.state, transport, trip) + days * stats.fuelPerDay(this.state, transport);
+  }
+
+  /**
+   * Where an empty Landing Craft with nobody to fetch waits for the next troops (09-ai §4q): the free
+   * beach or port, not one of our production sites, nearest a factory of ours its troops could walk
+   * from, and of those the quickest to sail to. Null when it's spent or we have no such factory.
+   */
+  protected standby(craft: Unit): Point | null {
+    if (this.spent(craft)) return null;
+    const factories = this.state.properties.filter((p) => p.owner === this.me && propertyDefAt(this.state, p.pos)?.builds === "land").map((p) => p.pos);
+    if (factories.length === 0) return null;
+    const fromCraft = this.distances(craft, [craft.pos], `from${craft.id}|${this.index(craft.pos)}`);
+    let best: { tile: Point; walk: number; travel: number } | null = null;
+    for (const tile of this.loadableTiles()) {
+      const occupant = unitAt(this.state, tile);
+      const travel = fromCraft[this.index(tile)] ?? Infinity;
+      if ((occupant && occupant.id !== craft.id) || !Number.isFinite(travel) || this.isOwnProductionSite(tile)) continue;
+      const walk = Math.min(...factories.filter((f) => this.connected("infantry", f, tile)).map((f) => distance(f, tile)));
+      if (!Number.isFinite(walk)) continue;
+      if (!best || walk < best.walk || (walk === best.walk && travel < best.travel)) best = { tile, walk, travel };
+    }
+    return best?.tile ?? null;
   }
 
   /** Whether a stranded unit that fits is close enough to this transport that it's worth waiting for. */

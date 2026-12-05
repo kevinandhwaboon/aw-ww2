@@ -1,7 +1,7 @@
 # Topic Doc 14: Pacific Scenarios
 
 **Status:** five Pacific maps built (v0): Iwo Jima, The Slot, Midway, Guadalcanal and Ten-Go. Balance untested. Leyte Gulf (§7) designed but not to be built: too close to Ten-Go.
-**Last updated:** 2026-11-24 (§7 Leyte Gulf, not to be built)
+**Last updated:** 2026-12-05 (§4 Guadalcanal: air range ×2.5, the Tokyo Express)
 **Depends on:** 00-master-design.md §6 and §8, 01-units.md, 04-economy-production.md §8 (victory conditions), 05-supply-transport.md (landings), 08-art-pipeline.md (Japanese art).
 
 ---
@@ -268,6 +268,20 @@ On 7 August 1942 the 1st Marine Division landed on Guadalcanal and took the airf
   - **A Submarine** on the US supply route between the base and Guadalcanal, as I-19 and I-26 were.
   - **The base:** a Fighter and a Bomber (Zeros and Bettys, a long flight from the island) and an Infantry.
 
+### The Tokyo Express
+
+Added 2026-12-05 at the developer's request: Japan stopped sending troops to the land fight after its first convoy. Its two starting craft were sunk off Lunga by day 4, and on 500 a property it couldn't afford another (12,000) until day 8 to 14, four or five days' sailing from the island (09-ai §4q). The real Tokyo Express ran destroyers down the Slot nearly every night, from bases beyond the map.
+
+- **Every other day, days 3, 5, 7, 9 and 11,** a Landing Craft arrives for Japan at the start of its turn, off the Russells where its starting convoy is (an arrival, 23-survival §5a). It carries 2 units: Infantry and Infantry, except a Mortar on day 5 and an Artillery on day 9. That's 10 units over the game, against Japan's 16 on the island at the start.
+- **The US sees it coming:** arriving units can't act that turn, so a convoy lands on Japan's next turn at the earliest. Every arrival square is a day's sailing from a Guadalcanal beach. The game names each one as it appears ("Tokyo Express: Japan Landing Craft arrived"); there's no forecast line, as there is for Survival waves.
+- **It goes home:** once empty, the craft turns for home and leaves from the nearest map edge (23-survival §5c), as the destroyers ran back up the Slot before dawn. Leaving isn't a loss; being sunk on the way is.
+- A Japanese player gets the convoys too, and decides where they land.
+- **Measured** (AI vs AI, seeds 1 to 10, 15 days): Japan's craft unload 5 to 12 times a game (1 to 3 before), and Japan wins 5 of 10, on days 11 to 14 (1 of 10 before). The US Navy sinks many of the craft, on the beach or on the way.
+
+### Aircraft range
+
+- **Air range ×2.5** (`airRange`, 05-supply-transport §5a), set 2026-12-05 at the developer's request. Japan's airfield is 33 squares from Henderson Field; at ×1 no Japanese aircraft could get there and back, and in AI games they never came within 17 squares of it. At ×2.5 a Fighter (22 squares a day) or Bomber (17) flies from Japan's airfield to strike at Henderson Field in two days and gets home in two more, as Zeros and Bettys flew the long run from Rabaul. Dive and Torpedo Bombers (15 a day) can't strike the airfield and get home, as the Vals mostly couldn't. It applies to the US's aircraft too.
+
 ### Build lists
 
 - Both sides: every unit except the Heavy Tank, which neither fielded here (01-units §1). Supply Ships included.
@@ -285,11 +299,11 @@ On 7 August 1942 the 1st Marine Division landed on Guadalcanal and took the airf
 ### How it's made
 
 - `tools/maps/guadalcanal.mjs` builds the scenario file; `tools/maps/overview.mjs guadalcanal` redraws the picture above.
-- Tests (`tests/scenario.test.ts`, "Guadalcanal"): the nations and order; the objective and its owner; the day-15 rule; no port anywhere on Guadalcanal; Tulagi a day's sailing from Lunga Point; both home ports days away; a Supply Ship each, and both can build them; the US Supply Ship refills the Marine battery on day 1; Japan's convoy destroyers short of fuel within a day of their Supply Ship; the Battleships one day from gun range of the airfield; Japan's attacks from the west and the south; Kokumbona Japanese, Rekata Bay and Koli Point neutral; half income; no Heavy Tanks. The AI tests play it AI vs AI to a finish.
+- Tests (`tests/scenario.test.ts`, "Guadalcanal"): the nations and order; the objective and its owner; the day-15 rule; no port anywhere on Guadalcanal; Tulagi a day's sailing from Lunga Point; both home ports days away; a Supply Ship each, and both can build them; the US Supply Ship refills the Marine battery on day 1; Japan's convoy destroyers short of fuel within a day of their Supply Ship; the Battleships one day from gun range of the airfield; Japan's attacks from the west and the south; Japan's Fighters and Bombers can reach Henderson Field and get home (air range ×2.5); the Tokyo Express: five convoys, every other day from day 3, each a Landing Craft with two units that leaves when empty, arriving at sea a day's sailing from the island's beaches; the AI keeps landing troops after day 5; Kokumbona Japanese, Rekata Bay and Koli Point neutral; half income; no Heavy Tanks. The AI tests play it AI vs AI to a finish.
 
 ### Known gaps
 
-- **Balance is a first guess.** AI vs AI (seeds 1 to 10, 2026-11-16) the US holds Henderson Field to day 15 every time. Japan takes Lunga or Rekata Bay in some games and the US retakes Kokumbona in others, but the Greedy AI never presses the final capture of the airfield. Playing Japan against the computer, or hot-seat, is the better test.
+- **Balance is a first guess.** AI vs AI (seeds 1 to 10, 2026-11-16) the US holds Henderson Field to day 15 every time. With air range ×2.5 (seeds 1 to 5, 2026-12-05) Japan's aircraft reach the island and make 3 to 8 attacks a game, with no crashes, and the US still holds every time. Japan takes Lunga or Rekata Bay in some games and the US retakes Kokumbona in others, but the Greedy AI never pressed the final capture of the airfield. Since the Tokyo Express (2026-12-05, seeds 1 to 10) Japan takes it in 5 of 10 games. Playing either side against the computer, or hot-seat, is the better test.
 - **No night.** The real campaign was day for the US and night for Japan; here both sides move in daylight.
 - Cruisers: the game has none, so the cruiser actions in Ironbottom Sound are fought by Destroyers and Battleships (as on The Slot, above).
 
