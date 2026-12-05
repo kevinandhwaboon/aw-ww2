@@ -1,3 +1,4 @@
+import type { NationId } from "../engine/data/nations";
 import type { Point } from "../engine/map";
 import type { GameState } from "../engine/state";
 import { playerColors } from "../game/placeholderUnits";
@@ -10,7 +11,10 @@ import { drawFlag } from "./flag";
 /** `inFog`: the tile is out of the viewer's sight (19-fog-of-war §7). */
 export function createTileInfo(root: HTMLElement): { show: (state: GameState, tile: Point, cursorOnLeft: boolean, inFog: boolean) => void } {
   const panel = el("div", "panel tile-info");
-  const name = el("div", "panel-title");
+  const title = el("div", "panel-title tile-title");
+  const propertyFlag = el("span", "tile-flag");
+  const name = el("span");
+  title.append(propertyFlag, name);
   const defense = el("div", "tile-defense");
   const objectiveLine = el("div", "tile-objective", "★ Objective");
   const fogLine = el("div", "tile-fog", "Fog: out of sight");
@@ -20,14 +24,15 @@ export function createTileInfo(root: HTMLElement): { show: (state: GameState, ti
   const unitFlag = el("span", "tile-flag");
   const unitName = el("span");
   unitLine.append(unitFlag, unitName);
-  // The flag is only redrawn when the nation under the cursor changes.
-  let flagOf: string | null = null;
+  // Each flag is only redrawn when the nation it shows changes.
+  const showFlag = flagSetter(unitFlag);
+  const showPropertyFlag = flagSetter(propertyFlag);
   const supplyLine = el("div", "tile-supply");
   const fuelText = el("span");
   const ammoText = el("span");
   supplyLine.append(fuelText, ammoText);
   const cargoLine = el("div", "tile-cargo");
-  panel.append(name, defense, fogLine, objectiveLine, captureLine, bridgeLine, unitLine, supplyLine, cargoLine);
+  panel.append(title, defense, fogLine, objectiveLine, captureLine, bridgeLine, unitLine, supplyLine, cargoLine);
   root.append(panel);
 
   return {
@@ -35,15 +40,12 @@ export function createTileInfo(root: HTMLElement): { show: (state: GameState, ti
       const info = tileInfo(state, tile);
       fogLine.hidden = !inFog;
       name.textContent = info.terrain;
+      // A property owned by a player shows that nation's flag, as a unit does.
+      showPropertyFlag(info.propertyNation);
       defense.textContent = info.stars > 0 ? `Defense ${stars(info.stars)}` : "No defense";
       unitLine.hidden = !info.unit;
       unitName.textContent = info.unit?.name ?? "";
-      const nation = info.unit?.nation ?? null;
-      unitFlag.hidden = nation === null;
-      if (nation !== flagOf) {
-        unitFlag.replaceChildren(...(nation ? [drawFlag(nation)] : []));
-        flagOf = nation;
-      }
+      showFlag(info.unit?.nation ?? null);
       unitLine.style.color = info.unit ? playerColors(info.unit.owner)[0] : "";
       objectiveLine.hidden = !info.objective;
       const unit = info.unit;
@@ -72,6 +74,18 @@ export function createTileInfo(root: HTMLElement): { show: (state: GameState, ti
       cargoLine.replaceChildren(...(cargo ? cargoRows(cargo) : []));
       panel.classList.toggle("tile-info-right", cursorOnLeft);
     },
+  };
+}
+
+/** Shows a nation's flag in this slot, or hides it for null, redrawing only when the nation changes. */
+function flagSetter(slot: HTMLElement): (nation: NationId | null) => void {
+  let shown: NationId | null = null;
+  slot.hidden = true;
+  return (nation) => {
+    slot.hidden = nation === null;
+    if (nation === shown) return;
+    slot.replaceChildren(...(nation ? [drawFlag(nation)] : []));
+    shown = nation;
   };
 }
 

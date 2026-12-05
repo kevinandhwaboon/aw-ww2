@@ -86,11 +86,15 @@ body {
   color: var(--accent);
 }
 
+.tile-title,
 .tile-unit {
-  font-weight: bold;
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.tile-unit {
+  font-weight: bold;
 }
 
 .tile-unit[hidden] {
