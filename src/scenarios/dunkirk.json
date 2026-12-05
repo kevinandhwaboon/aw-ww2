@@ -2,6 +2,7 @@
   "id": "dunkirk",
   "name": "Dunkirk",
   "description": "28 May 1940. The British Expeditionary Force and the French First Army are trapped against the sea at Dunkirk, and the Royal Navy has begun Operation Dynamo. The United Kingdom has no factory: what is in the pocket is all there is. It wins by carrying 15 foot soldiers home to Kent in its Landing Craft, but every soldier on a boat is one fewer holding the canals. Germany wins by taking Dunkirk, or by holding out until day 9, when the last boats sailed.",
+  "landscape": "flanders",
   "map": [
     "........====.F.....F......._SSSSSSSS",
     "...........=F............._SSSSSSSSS",

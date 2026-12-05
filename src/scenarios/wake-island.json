@@ -2,6 +2,7 @@
   "id": "wake-island",
   "name": "Wake Island",
   "description": "December 1941. Four hundred Marines, a dozen Wildcats and six coastal guns hold a coral atoll in the middle of the Pacific. Bombers come from the Marshalls almost every day, then the invasion fleets, then the carriers. Hold the command post as long as you can: the waves never stop, and the real garrison fell on 23 December, day 16.",
+  "landscape": "atoll",
   "map": [
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",

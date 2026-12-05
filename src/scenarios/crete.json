@@ -2,6 +2,7 @@
   "id": "crete",
   "name": "Crete",
   "description": "May 1941. New Zealand, Australian, Greek and British troops, short of guns and with no aircraft at all, hold Crete against Germany's paratroops. They come by air, a lift at a time, onto the airfields at Maleme, Rethymno and Heraklion, then by sea. Hold Creforce headquarters at Chania as long as you can: the waves never stop, and Chania fell on 27 May, day 9.",
+  "landscape": "crete",
   "map": [
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",

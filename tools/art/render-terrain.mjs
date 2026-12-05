@@ -90,3 +90,24 @@ const d32 = await import("./terrain32-desert.mjs");
   savePng(bSheet, join(dir, "buildings-32-desert.png"));
   console.log(`desert terrain and buildings rendered at 32x64`);
 }
+
+// ---- Landscapes (08-art-pipeline §23): each map's own forest and hill tiles, one sheet per
+// landscape, a single row: its forests first, then its hills. Plus a preview of them all, one row
+// per landscape, in docs/art.
+const land = await import("./landscapes32.mjs");
+{
+  const entries = Object.entries(land.landscapes);
+  const widest = Math.max(...entries.map(([, l]) => l.forest.length + l.hills.length));
+  const preview = canvas(widest * 34 * 2, entries.length * 66 * 2);
+  entries.forEach(([id, l], row) => {
+    const tiles = [...l.forest, ...l.hills];
+    const sheet = canvas(tiles.length * land.TILE_WIDTH, land.TILE_HEIGHT);
+    tiles.forEach((grid, i) => {
+      stamp(sheet, grid, l.palette, i * land.TILE_WIDTH, 0);
+      stamp(preview, grid, l.palette, i * 34 * 2, row * 66 * 2, 2);
+    });
+    savePng(sheet, join(dir, `landscape-${id}.png`));
+  });
+  savePng(preview, join(root, "docs", "art", "landscapes-32.png"));
+  console.log(`landscapes: ${entries.map(([id, l]) => `${id} (${l.forest.length} forest, ${l.hills.length} hills)`).join(", ")}`);
+}

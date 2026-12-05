@@ -9,7 +9,7 @@ import type { BattlePlayer } from "./battle/BattleScene";
 import type { UnitTypeId } from "../engine/data/units";
 import {
   activePack, findPropertyArt, findUnitArt, packColor, packColorNumber, unitFrame, unitName,
-  type ColorKey, type UnitArt, type UnitView,
+  type ColorKey, type LandscapeSheet, type UnitArt, type UnitView,
 } from "./artPack";
 import { movingPose, type StepDirection } from "./facing";
 import type { MapView, MenuItem, RangeKind, RangeLayer } from "./controller";
@@ -45,6 +45,8 @@ export interface MapInputHandlers {
 
 export interface MapSceneOptions {
   readonly state: GameState;
+  /** The place the map shows, for its own forest and hill tiles (08-art-pipeline §23). Art only. */
+  readonly landscape?: string | undefined;
   /** Called when the cursor moves to a new tile (for the info panels). */
   readonly onCursorMove: (tile: Point) => void;
 }
@@ -77,6 +79,7 @@ interface UnitLook {
 }
 const TERRAIN_SHEET_KEY = "pack-terrain";
 const PROPERTY_SHEET_KEY = "pack-properties";
+const LANDSCAPE_SHEET_KEY = "pack-landscape";
 /** Winter and desert versions of the two sheets, same layouts (08-art-pipeline §21). */
 const seasonKey = (key: string, season: Season) => `${key}-${season}`;
 /** How long each frame of moving water shows. */
@@ -276,6 +279,9 @@ export class MapScene extends Phaser.Scene implements MapView {
       this.load.image(TERRAIN_SHEET_KEY, packFileUrl(pack.terrain.path));
       if (pack.terrain.winterPath) this.load.image(seasonKey(TERRAIN_SHEET_KEY, "winter"), packFileUrl(pack.terrain.winterPath));
       if (pack.terrain.desertPath) this.load.image(seasonKey(TERRAIN_SHEET_KEY, "desert"), packFileUrl(pack.terrain.desertPath));
+      // Only this map's landscape: the others aren't needed.
+      const landscape = this.landscape();
+      if (landscape) this.load.image(LANDSCAPE_SHEET_KEY, packFileUrl(landscape.path));
     }
     if (pack.properties) {
       this.load.image(PROPERTY_SHEET_KEY, packFileUrl(pack.properties.path));
@@ -296,6 +302,13 @@ export class MapScene extends Phaser.Scene implements MapView {
     }
     sounds.attach(this.sound, loaded);
     this.events.once(Phaser.Scenes.Events.DESTROY, () => sounds.detach());
+  }
+
+  /** This map's landscape sheet in the pack (08-art-pipeline §23), if the map names one and the pack has it. */
+  private landscape(): LandscapeSheet | null {
+    const { landscape } = this.options;
+    const all = activePack().terrain?.landscapes;
+    return landscape !== undefined && all !== undefined && Object.hasOwn(all, landscape) ? (all[landscape] ?? null) : null;
   }
 
   /** The sheet to draw from: its winter or desert version on such a map, if the pack has one (08-art-pipeline §21). */
@@ -326,6 +339,9 @@ export class MapScene extends Phaser.Scene implements MapView {
     const tall = sheet?.tileHeight ?? TILE_SIZE;
     const across = source ? Math.floor(source.width / wide) : 1;
     const tilesPerFrame = source ? across * Math.floor(source.height / tall / frames) : 0;
+    const landscapeImage = sheet ? this.sheetImage(LANDSCAPE_SHEET_KEY) : null;
+    const landscape = landscapeImage ? this.landscape() : null;
+    const landscapeAcross = landscapeImage ? Math.floor(landscapeImage.width / wide) : 1;
     const buildings = pack.properties ? this.sheetImage(this.seasonal(PROPERTY_SHEET_KEY)) : null;
     const buildingWidth = pack.properties?.tileWidth ?? TILE_SIZE;
     const buildingHeight = pack.properties?.tileHeight ?? TILE_SIZE;
@@ -346,9 +362,14 @@ export class MapScene extends Phaser.Scene implements MapView {
       ctx.clearRect(0, 0, map.width * cell, map.height * cell);
       for (let y = 0; y < map.height; y++) {
         for (let x = 0; x < map.width; x++) {
-          for (const layer of terrainLayers(map, x, y, sheet)) {
+          for (const layer of terrainLayers(map, x, y, sheet, landscape)) {
             if (layer.kind === "placeholder") {
               ctx.drawImage(placeholders, tileIndex(layer.terrain) * TILE_SIZE, 0, TILE_SIZE, TILE_SIZE, x * cell, y * cell, cell, cell);
+            } else if (layer.kind === "landscape" && landscapeImage) {
+              // The same in every frame: trees and hills don't move.
+              const sx = (layer.tile % landscapeAcross) * wide, sy = Math.floor(layer.tile / landscapeAcross) * tall;
+              const h = (tall * cell) / wide;
+              ctx.drawImage(landscapeImage, sx, sy, wide, tall, x * cell, (y + 1) * cell - h, cell, h);
             } else if (source) {
               const n = layer.tile + frame * tilesPerFrame;
               const sx = (n % across) * wide, sy = Math.floor(n / across) * tall;

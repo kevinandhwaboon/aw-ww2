@@ -155,6 +155,7 @@ function startLesson(game: HTMLElement, ui: HTMLElement, lesson: Lesson, resume:
     uiRoot: ui,
     game: newGame(lesson.scenario, { ...defaults, luck: false, fog: false, computer: [1], commanders: [null, null] }),
     resumed: false,
+    landscape: lesson.scenario.landscape,
     onChange: () => {},
     passDevice: false,
     battleScenes: defaults.battleScenes,
@@ -246,6 +247,7 @@ function start(
     uiRoot: ui,
     game: saved?.state ?? newGame(scenario, options),
     resumed: saved !== undefined,
+    landscape: scenario.landscape,
     onChange: (state) => {
       latest = state;
       const mode = mission ? { campaign: true as const } : survival ? { survival: true as const } : {};

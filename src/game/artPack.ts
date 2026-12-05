@@ -272,6 +272,23 @@ export interface TerrainSheet {
   readonly winterPath?: string;
   /** The same layout drawn as desert, for desert maps (08-art-pipeline §21). Relative to the pack's folder. */
   readonly desertPath?: string;
+  /**
+   * Each landscape's own tiles, by the landscape's id (08-art-pipeline §23): a map that names one
+   * draws its forests and hills from that sheet instead. Tiles are the size of this sheet's.
+   */
+  readonly landscapes?: Readonly<Record<string, LandscapeSheet>>;
+}
+
+/**
+ * A small sheet of tiles for one landscape, the place a map shows (08-art-pipeline §23): its own
+ * forests and hills. Drawn for that map's season, and used instead of the terrain sheet's tiles,
+ * summer, winter or desert.
+ */
+export interface LandscapeSheet {
+  /** Relative to the pack's folder. One panel: these tiles don't move. */
+  readonly path: string;
+  /** Tile numbers per terrain, with variants picked by map position. Only terrain drawn as variants. */
+  readonly tiles: Readonly<Partial<Record<TerrainId, readonly number[]>>>;
 }
 
 /** A bridge's two pieces: running left to right, and top to bottom. */
@@ -459,22 +476,50 @@ function parseUnitSheet(raw: unknown, index: number): UnitSheet {
 export type ConnectedTerrain = "road" | "river" | "railway";
 const CONNECTED: readonly string[] = ["road", "river", "railway"] satisfies readonly ConnectedTerrain[];
 
+/**
+ * Terrain whose look depends on its neighbors (joined pieces, bridges over a river, shore and beach
+ * pieces): a landscape can't redraw it, since its one tile couldn't join up.
+ */
+const NOT_IN_LANDSCAPES: readonly TerrainId[] = ["road", "river", "railway", "bridge", "majorBridge", "blownBridge", "sea", "reef", "beach"];
+
+/** Tile numbers per terrain: a whole number, or a list of them for variants. */
+function parseTileLists(tiles: Record<string, unknown>, where: string): Partial<Record<TerrainId, number[]>> {
+  const parsed: Partial<Record<TerrainId, number[]>> = {};
+  for (const [terrain, tile] of Object.entries(tiles)) {
+    if (!isTerrain(terrain)) return fail(`${where}: unknown terrain "${terrain}"`);
+    const list: unknown[] = Array.isArray(tile) ? tile : [tile];
+    if (list.length === 0 || !list.every(isTileNumber)) return fail(`${where}: tile for "${terrain}" must be a whole number or a list of them`);
+    parsed[terrain] = list;
+  }
+  return parsed;
+}
+
+function parseLandscapes(raw: unknown): Record<string, LandscapeSheet> {
+  if (!isObject(raw)) return fail(`terrain: "landscapes" must be an object`);
+  const out: Record<string, LandscapeSheet> = {};
+  for (const [id, entry] of Object.entries(raw)) {
+    const where = `terrain: landscape "${id}"`;
+    if (!isObject(entry)) return fail(`${where} must be an object`);
+    if (!isRelativePath(entry.path)) return fail(`${where}: "path" must be a file in the pack`);
+    if (!isObject(entry.tiles)) return fail(`${where}: "tiles" must be an object`);
+    const tiles = parseTileLists(entry.tiles, where);
+    const joined = NOT_IN_LANDSCAPES.find((terrain) => tiles[terrain] !== undefined);
+    if (joined) return fail(`${where}: "${joined}" joins its neighbors, so a landscape can't redraw it`);
+    out[id] = { path: entry.path, tiles };
+  }
+  return out;
+}
+
 function parseTerrainSheet(raw: unknown): TerrainSheet {
   if (!isObject(raw)) return fail(`"terrain" must be an object`);
-  const { path, tiles, frames = 1, tileWidth = 16, connected = {}, bridges, majorBridges, blownBridges, railBridges, shore, beach, beachFlares, winterPath, desertPath } = raw;
+  const { path, tiles, frames = 1, tileWidth = 16, connected = {}, bridges, majorBridges, blownBridges, railBridges, shore, beach, beachFlares, winterPath, desertPath, landscapes } = raw;
   const { tileHeight = tileWidth } = raw;
   if (!isRelativePath(path)) return fail(`terrain: "path" must be a file in the pack`);
   if (!isObject(tiles)) return fail(`terrain: "tiles" must be an object`);
   if (!Number.isInteger(frames) || (frames as number) < 1) return fail(`terrain: "frames" must be a whole number`);
   const sizeProblem = tileSizeProblem(tileWidth, tileHeight);
   if (sizeProblem) return fail(`terrain: ${sizeProblem}`);
-  const parsedTiles: Partial<Record<TerrainId, number[]>> = {};
-  for (const [terrain, tile] of Object.entries(tiles)) {
-    if (!isTerrain(terrain)) return fail(`terrain: unknown terrain "${terrain}"`);
-    const list: unknown[] = Array.isArray(tile) ? tile : [tile];
-    if (list.length === 0 || !list.every(isTileNumber)) return fail(`terrain: tile for "${terrain}" must be a whole number or a list of them`);
-    parsedTiles[terrain] = list;
-  }
+  const parsedTiles = parseTileLists(tiles, "terrain");
   if (!isObject(connected)) return fail(`terrain: "connected" must be an object`);
   for (const [terrain, first] of Object.entries(connected)) {
     if (!CONNECTED.includes(terrain)) return fail(`terrain: only road, river and railway can be connected, not "${terrain}"`);
@@ -496,6 +541,7 @@ function parseTerrainSheet(raw: unknown): TerrainSheet {
   if (beachFlares !== undefined && !isTileNumber(beachFlares)) return fail(`terrain: "beachFlares" must be a whole number`);
   if (winterPath !== undefined && !isRelativePath(winterPath)) return fail(`terrain: "winterPath" must be a file in the pack`);
   if (desertPath !== undefined && !isRelativePath(desertPath)) return fail(`terrain: "desertPath" must be a file in the pack`);
+  const parsedLandscapes = landscapes === undefined ? undefined : parseLandscapes(landscapes);
   return {
     path,
     frames: frames as number,
@@ -512,6 +558,7 @@ function parseTerrainSheet(raw: unknown): TerrainSheet {
     ...(beachFlares === undefined ? {} : { beachFlares }),
     ...(winterPath === undefined ? {} : { winterPath }),
     ...(desertPath === undefined ? {} : { desertPath }),
+    ...(parsedLandscapes === undefined ? {} : { landscapes: parsedLandscapes }),
   };
 }
 
