@@ -107,6 +107,8 @@ Measured with `npm run selfplay -- --campaign` (09-ai §7), which plays the camp
 
 Normandy is a production race where the Allies have about twice Germany's income; with the old AI both sides left much of it unspent. Either half of the fix alone turned it. Retuning by income (computer ahead on day 20, seeds 1–8): +75% 0, +100% 2, +115% 6, +125% 0, +150% 8, +200% 8. The jump at +125% shows how sensitive day 20 is on this map; +115% was confirmed on seeds 9–16 (7 of 8), 13 of 16 in all.
 
+**Sevastopol after the AI stopped parking on the enemy HQ (2026-12-05, 09-ai §4p):** the Allied AI wins 1 of 20 (seeds 1–20), against 5 of 20 just before. Some of the old Allied wins were the bug itself: a German Mobile AA stood on the Soviet HQ until the Soviets' day-20 win. Germany's advantage barely matters now (Allied wins out of 20: +2,000 and +25% 0; +3,000 and +30% 1; +3,500 and +35% 1; +4,000 and +40% 1; +4,000 and +45% 2; +4,500 and +40% 1), so it stays at +4,500 and +45% for now: below target, not retuned.
+
 **Gazala is off target, and was before this change:** the Allied AI wins 8 of 8 against the 4 of 20 measured on 2026-11-20. Something since then (likely the Bombers' change against ships, 2026-11-29, or later AI work) has moved it; not retuned here.
 
 Seeds 1–20 (1–12 or 1–8 where marked), standard AI at Normal as the Allies: a 40-day limit for wins, and day 20 for who is ahead on the big maps (§5b).

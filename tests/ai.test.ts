@@ -631,7 +631,7 @@ describe("Greedy v3: coordination, fuel and difficulty (09-ai §4c)", () => {
     expect(craft.pos).toEqual(P(2, 0));
   });
 
-  it("an empty Landing Craft with nobody to fetch sails back to wait by our factory, not off the enemy beach it landed on (09-ai §4p)", async () => {
+  it("an empty Landing Craft with nobody to fetch sails back to wait by our factory, not off the enemy beach it landed on (09-ai §4q)", async () => {
     const state = makeGame(["f._SSSSSS_..Q"], [{ type: "landingCraft", owner: 0, pos: P(9, 0) }], {
       propertyOwners: [{ pos: P(0, 0), owner: 0 }, { pos: P(12, 0), owner: 1 }],
     });
@@ -642,7 +642,7 @@ describe("Greedy v3: coordination, fuel and difficulty (09-ai §4c)", () => {
     expect(find(home, "landingCraft", 0).pos).toEqual(P(2, 0));
   });
 
-  it("the home garrison is the cheapest units, oldest first, so an Artillery next to the HQ still sails while two Infantry stay (09-ai §4p)", async () => {
+  it("the home garrison is the cheapest units, oldest first, so an Artillery next to the HQ still sails while two Infantry stay (09-ai §4q)", async () => {
     const state = makeGame(["Q..._SSSSS_..Q", "...._SSSSS_...", "...._SSSSS_..."], [
       { type: "artillery", owner: 0, pos: P(1, 0) },
       { type: "infantry", owner: 0, pos: P(2, 2) },
@@ -1408,5 +1408,53 @@ describe("Greedy: joining a hurt capturer to finish the capture sooner (09-ai §
     const joiner = find(captured.state, "infantry", 0);
     expect(scoreUnitCommands(captured.state, joiner, GREEDY_WEIGHTS)[0]?.command.action.type).toBe("join");
     expect(scoreUnitCommands(captured.state, joiner, EASY_WEIGHTS)[0]?.command.action.type).not.toBe("join");
+  });
+});
+
+describe("Greedy: units that can't capture leave the enemy HQ and objectives free (09-ai §4p)", () => {
+  // Our HQ in the west, the enemy's in the east. The enemy has no units left.
+  const map = ["..........", "Q........Q", ".........."];
+  const homes = { propertyOwners: [{ pos: P(0, 1), owner: 0 }, { pos: P(9, 1), owner: 1 }] };
+
+  it("a Mobile AA standing on the enemy HQ moves off it first, before anything else acts", () => {
+    const state = makeGame(map, [
+      { type: "infantry", owner: 0, pos: P(5, 1) },
+      { type: "mobileAA", owner: 0, pos: P(9, 1) },
+    ], homes);
+    const command = chooseCommand(state);
+    expect(command).toMatchObject({ type: "move", unitId: 1 });
+    expect(destination(state, command)).not.toEqual(P(9, 1));
+  });
+
+  it("with the enemy wiped out, a Mobile AA parked on their HQ makes way and our infantry captures it to win", async () => {
+    const state = makeGame(map, [
+      { type: "infantry", owner: 0, pos: P(5, 1) },
+      { type: "mobileAA", owner: 0, pos: P(9, 1) },
+    ], homes);
+    const result = await playMatch(state, [greedy, greedy], 6);
+    expect(result.bugs).toEqual([]);
+    expect(result.state.result).toMatchObject({ winners: [0], reason: "hqCapture" });
+  });
+
+  it("a tank with nothing to shoot stops next to the enemy HQ, not on it", () => {
+    const state = makeGame(map, [{ type: "mediumTank", owner: 0, pos: P(7, 1) }], homes);
+    const command = chooseCommand(state);
+    expect(destination(state, command)).not.toEqual(P(9, 1));
+  });
+
+  it("a unit that can't capture keeps off an objective our side has yet to capture", () => {
+    const state = makeGame(["..C.......", "Q........Q", ".........."], [{ type: "mediumTank", owner: 0, pos: P(4, 1) }], {
+      propertyOwners: [...homes.propertyOwners, { pos: P(2, 0), owner: 1 }],
+      victory: [{ type: "hqCapture" }, { type: "captureProperties", side: "allies", properties: [P(2, 0)] }],
+    });
+    const scored = scoreUnitCommands(state, find(state, "mediumTank", 0));
+    const onIt = scored.find((s) => destination(state, s.command)?.x === 2 && destination(state, s.command)?.y === 0);
+    const beside = scored.find((s) => destination(state, s.command)?.x === 3 && destination(state, s.command)?.y === 0);
+    expect(onIt && beside && onIt.score < beside.score).toBe(true);
+  });
+
+  it("infantry, which can capture, still heads onto the enemy HQ", () => {
+    const state = makeGame(map, [{ type: "infantry", owner: 0, pos: P(7, 1) }], homes);
+    expect(destination(state, chooseCommand(state))).toEqual(P(9, 1));
   });
 });

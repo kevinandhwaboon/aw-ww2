@@ -270,7 +270,7 @@ On 7 August 1942 the 1st Marine Division landed on Guadalcanal and took the airf
 
 ### The Tokyo Express
 
-Added 2026-12-05 at the developer's request: Japan stopped sending troops to the land fight after its first convoy. Its two starting craft were sunk off Lunga by day 4, and on 500 a property it couldn't afford another (12,000) until day 8 to 14, four or five days' sailing from the island (09-ai §4p). The real Tokyo Express ran destroyers down the Slot nearly every night, from bases beyond the map.
+Added 2026-12-05 at the developer's request: Japan stopped sending troops to the land fight after its first convoy. Its two starting craft were sunk off Lunga by day 4, and on 500 a property it couldn't afford another (12,000) until day 8 to 14, four or five days' sailing from the island (09-ai §4q). The real Tokyo Express ran destroyers down the Slot nearly every night, from bases beyond the map.
 
 - **Every other day, days 3, 5, 7, 9 and 11,** a Landing Craft arrives for Japan at the start of its turn, off the Russells where its starting convoy is (an arrival, 23-survival §5a). It carries 2 units: Infantry and Infantry, except a Mortar on day 5 and an Artillery on day 9. That's 10 units over the game, against Japan's 16 on the island at the start.
 - **The US sees it coming:** arriving units can't act that turn, so a convoy lands on Japan's next turn at the earliest. Every arrival square is a day's sailing from a Guadalcanal beach. The game names each one as it appears ("Tokyo Express: Japan Landing Craft arrived"); there's no forecast line, as there is for Survival waves.

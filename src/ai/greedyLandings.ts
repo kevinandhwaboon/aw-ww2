@@ -69,7 +69,7 @@ export abstract class LandingBrain extends BrainBase {
       const pickup = this.pickup(unit);
       if (pickup) return samePoint(pickup, unit.pos) ? HOLD : this.advance(unit, [pickup], `pickup${unit.id}`);
       // Nobody to fetch: a Landing Craft goes back to wait where our next troops will come from,
-      // rather than sit off the beach it landed on (09-ai §4p).
+      // rather than sit off the beach it landed on (09-ai §4q).
       const standby = isLandingCraft(unit.type) && this.w.craftStandby ? this.standby(unit) : null;
       if (!standby) return IDLE;
       return samePoint(standby, unit.pos) ? HOLD : this.advance(unit, [standby], `standby${unit.id}`);
@@ -253,7 +253,7 @@ export abstract class LandingBrain extends BrainBase {
     if (hq && this.w.garrisonSize > 0 && this.enemyCanInvade()) {
       const local = this.state.units
         .filter((u) => u.owner === this.me && defOf(u.type).category === "land" && !defOf(u.type).transport && this.connected(u.type, u.pos, hq.pos))
-        // The cheapest stay, oldest first (09-ai §4p). Not the nearest the HQ: the way to the boats
+        // The cheapest stay, oldest first (09-ai §4q). Not the nearest the HQ: the way to the boats
         // often passes it, so a unit walking to a Landing Craft would be called back to guard it.
         .sort((a, b) => this.cost(a) - this.cost(b) || a.id - b.id);
       for (const u of local.slice(0, this.w.garrisonSize)) ids.add(u.id);
@@ -378,6 +378,19 @@ export abstract class LandingBrain extends BrainBase {
     return [...points.keys()].sort((a, b) => a - b).map((i) => points.get(i) ?? { x: 0, y: 0 });
   }
 
+  /**
+   * The squares a unit that can't capture shouldn't end its move on (09-ai §4p): the enemy's HQs and
+   * the objectives our side has yet to take. Only a capturer can take them, and one standing there
+   * would only be in its way. None for a unit that can capture.
+   */
+  protected leaveForCapturers(unit: Unit): Point[] {
+    if (defOf(unit.type).canCapture) return [];
+    const hqs = this.state.properties
+      .filter((p) => p.owner !== null && this.isEnemy(p.owner) && terrainAt(this.state.map, p.pos) === "hq")
+      .map((p) => p.pos);
+    return [...hqs, ...this.objectivesToTake()];
+  }
+
   /** The landmasses, for this unit type's movement, that a Landing Craft could put it ashore on. */
   protected shoreLabels(type: UnitTypeId): ReadonlySet<number> {
     const key = defOf(type).movementType;
@@ -480,7 +493,7 @@ export abstract class LandingBrain extends BrainBase {
   }
 
   /**
-   * Where an empty Landing Craft with nobody to fetch waits for the next troops (09-ai §4p): the free
+   * Where an empty Landing Craft with nobody to fetch waits for the next troops (09-ai §4q): the free
    * beach or port, not one of our production sites, nearest a factory of ours its troops could walk
    * from, and of those the quickest to sail to. Null when it's spent or we have no such factory.
    */
@@ -584,10 +597,12 @@ export abstract class LandingBrain extends BrainBase {
     const pull = staying && plan.kind === "advance" && !plan.embark ? this.objectivePull(unit, dest) : 0;
     // A map plan's squares to keep off (22-campaign §6): treated like blocking one of our own sites.
     const keptOff = staying && (this.mapPlan?.keepOff?.(this.state, unit) ?? []).some((p) => samePoint(p, dest));
+    // A unit that can't capture keeps off the enemy HQ and our objectives, so capturers can get on (09-ai §4p).
+    const blocksCapture = staying && this.leaveForCapturers(unit).some((p) => samePoint(p, dest));
     return (
       this.actionScore(unit, plan, command, dest) +
       pull -
-      (blocks || inTheWay || keptOff ? this.w.blockSitePenalty : 0) -
+      (blocks || inTheWay || keptOff || blocksCapture ? this.w.blockSitePenalty : 0) -
       (exposed ? this.w.carrierDangerPenalty : 0) -
       danger -
       (staying && this.pastReturn(unit, plan, command, dest) ? Math.max(this.w.noReturnPenalty, this.w.noReturnOwnValue * this.worth(unit)) : 0)

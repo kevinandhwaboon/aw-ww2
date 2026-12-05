@@ -74,15 +74,17 @@ class Brain extends ProductionBrain {
   // ---- Who acts next -------------------------------------------------------------------------
 
   /**
-   * Order of play (09-ai §4): a unit standing on a square the map plan wants kept clear goes first,
-   * so the square is free for the units it's kept clear for; then a capturer one of ours is about
+   * Order of play (09-ai §4): a unit standing on a square the map plan wants kept clear, or on an
+   * enemy HQ or objective it can't capture (09-ai §4p), goes first, so the square is free for the
+   * units it's kept clear for; then a capturer one of ours is about
    * to join, so it captures before the join (09-ai §4o); then units that can attack, then
    * capturers, then everything else, with transports last so passengers can board before they
    * leave. Most valuable first in each group.
    */
   nextUnit(): Unit | undefined {
     const ready = this.state.units.filter((u) => u.owner === this.me && !u.hasActed);
-    const inTheWay = (unit: Unit) => (this.mapPlan?.keepOff?.(this.state, unit) ?? []).some((p) => samePoint(p, unit.pos));
+    const inTheWay = (unit: Unit) =>
+      [...(this.mapPlan?.keepOff?.(this.state, unit) ?? []), ...this.leaveForCapturers(unit)].some((p) => samePoint(p, unit.pos));
     const rank = (unit: Unit) => (inTheWay(unit) ? -1 : this.awaitsJoin(unit, ready) ? -0.5 : this.group(unit));
     const ranked = ready.map((unit) => ({ unit, group: rank(unit), value: this.cost(unit) }));
     ranked.sort((a, b) => a.group - b.group || b.value - a.value || a.unit.id - b.unit.id);
