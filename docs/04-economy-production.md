@@ -141,7 +141,7 @@ Decided at the developer's request for Dunkirk (21-scenarios-dunkirk §1, which 
 
 Decided for Survival (23-survival §5b): `{ "type": "rout", "side": "allies" }` would check only that side's players, so an attacker whose units all arrive in waves isn't defeated between them. Without `side`, rout works as now.
 
-- **On screen:** objective properties have gold corner marks (corners, not a full box, so they never look like the cursor or a selection), and the tile info box says "★ Objective" on them. The HUD lists each objective with its progress, such as "Axis: hold both marked objectives for 8 days (3/8)". The results screen shows the same list with how each one ended.
+- **On screen:** objective properties have gold corner marks (corners, not a full box, so they never look like the cursor or a selection), and the tile info box says "★ Objective" on them. The HUD lists each objective with its progress, such as "Axis: hold both marked objectives for 8 days (3/8)". The results screen shows the same list with how each one ended. On a map with objectives of its own, the list starts with each side's HQ goal, "Allies: capture the enemy HQ" (since 2026-12-05), so a side whose only way to win is the enemy HQ, like the Soviets at Stalingrad, still sees its goal; a plain HQ-and-rout map lists nothing. On the phone layout the status bar grows a line for each objective (until 2026-12-05 the phone hid them).
 
 ### 8a. Losses on the results screen
 

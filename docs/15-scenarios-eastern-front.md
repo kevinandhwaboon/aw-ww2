@@ -337,7 +337,7 @@ Summer, clear every day: June 1942 was hot and dry, and the bombing went on from
 After reading the design, the developer decided not to build it: **it isn't unique enough in how it plays.**
 
 - **What would have been new:** the battle turning round halfway (Germany attacks, then the Soviet reserves arrive and the Soviet Union attacks); Germany deciding when to stop attacking; the first battle map with scheduled reinforcements; and the defender holding the road hub.
-- **What the built maps already do:** Bastogne has winter snow keeping tanks on the roads, German tanks short of fuel and a road hub to fight over. Stalingrad has a Soviet win by taking a set of towns, winter and Major Bridges. Sevastopol and Dunkirk have a side winning by holding out to a set day.
+- **What the built maps already do:** Bastogne has winter snow keeping tanks on the roads, German tanks short of fuel and a road hub to fight over. Stalingrad has a German win by taking a set of towns (the last Soviet footholds in the city), winter and Major Bridges. Sevastopol and Dunkirk have a side winning by holding out to a set day.
 - **Risks:** Bastogne had uneven goals like these (take the town against hold to a day) and dropped them on 2026-11-14 as too lopsided; and the computer wouldn't feel the turn, since the standard AI doesn't decide when to stop attacking.
 - **What could make it distinct, if it's ever picked up:** fog of war on by default, so the reserves arrive unseen; a deep-cold rule that weakens the German side from about day 11 (question 1 below); or a German win only for holding forward ground (Klin or Solnechnogorsk) at the deadline.
 

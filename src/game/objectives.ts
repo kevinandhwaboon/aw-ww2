@@ -1,10 +1,12 @@
 // What the scenario's objectives are and how far each side has got, in words, for the HUD and the
 // results screen, plus which tiles to mark on the map (04-economy §8). HQ capture and rout are the
-// usual goals, so only the scenario-specific conditions are listed.
+// usual goals, so a plain map lists nothing; a map with goals of its own also lists each side's HQ
+// goal, so a side whose only goal is the enemy HQ (the Soviets at Stalingrad) still sees one.
 
 import type { Side } from "../engine/data/nations";
 import type { Point } from "../engine/map";
 import type { GameState, PlayerId, VictoryCondition } from "../engine/state";
+import { tileIndex } from "../engine/movement";
 import { sideOwnsAll } from "../engine/victory";
 import { nextWave } from "../engine/waves";
 
@@ -48,14 +50,38 @@ function describe(state: GameState, condition: VictoryCondition, index: number):
   }
 }
 
-/** One line per scenario objective, with progress so far. Empty for a plain HQ-and-rout game. */
+const firstPlayerOn = (state: GameState, side: Side): PlayerId | null => state.players.find((p) => p.side === side)?.id ?? null;
+
+/**
+ * "Allies: capture the enemy HQ" for each side with an enemy HQ to take, in player order. After a
+ * win by HQ capture the HQ is the winner's, so the winning side keeps its line on the results screen.
+ */
+function hqLines(state: GameState): ObjectiveLine[] {
+  if (!state.victoryConditions.some((c) => c.type === "hqCapture")) return [];
+  const sides = state.players.map((p) => p.side).filter((side, i, all) => all.indexOf(side) === i);
+  return sides.flatMap((side) => {
+    const enemyHqs = state.properties.filter((prop) => {
+      const owner = prop.owner === null ? undefined : state.players[prop.owner];
+      return owner !== undefined && owner.side !== side && state.map.terrain[tileIndex(state, prop.pos)] === "hq";
+    }).length;
+    const wonThatWay = state.result?.reason === "hqCapture" && state.result.winningSide === side;
+    if (enemyHqs === 0 && !wonThatWay) return [];
+    const what = enemyHqs <= 1 ? "the enemy HQ" : enemyHqs === 2 ? "both enemy HQs" : `all ${enemyHqs} enemy HQs`;
+    return [{ player: firstPlayerOn(state, side), text: `${SIDE_NAMES[side]}: capture ${what}` }];
+  });
+}
+
+/**
+ * One line per scenario objective, with progress so far, after each side's HQ goal. Empty for a
+ * plain HQ-and-rout game.
+ */
 export function objectiveLines(state: GameState): ObjectiveLine[] {
-  return state.victoryConditions.flatMap((condition, index) => {
+  const own = state.victoryConditions.flatMap((condition, index) => {
     const text = describe(state, condition, index);
     if (text === null || !("side" in condition)) return [];
-    const player = state.players.find((p) => p.side === condition.side)?.id ?? null;
-    return [{ player, text }];
+    return [{ player: firstPlayerOn(state, condition.side), text }];
   });
+  return own.length === 0 ? [] : [...hqLines(state), ...own];
 }
 
 /** Every property some objective names, for marking on the map. */
