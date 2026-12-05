@@ -99,7 +99,7 @@ Properties, Bunker, Rubble and Obstacle are drawn and in the game (section 15). 
 
 **Sprite count depends on a decision (section 9).** One sprite per unit type is 21. One per side is about 40. One per nation (US, UK, Canada, USSR, Germany) is far more, and is limited by the availability rule: a nation only needs art for units it historically fielded.
 
-**Per sprite, also decide:** which way it faces, idle frames, and movement frames. Units that have acted currently dim to half opacity, which needs no extra art. Team color is meant to be a palette swap, so 4 player colors don't multiply the drawing work.
+**Per sprite, also decide:** which way it faces, idle frames, and movement frames. Units that have acted dim to half opacity, which needs no extra art. Only the moving player's units dim: other players' units always show at full opacity so they stay easy to see (2026-12-05, developer request). Team color is meant to be a palette swap, so 4 player colors don't multiply the drawing work.
 
 ## 5. Unit overlays
 
