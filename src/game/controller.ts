@@ -107,6 +107,8 @@ type Mode =
   | { readonly kind: "turnMenu"; readonly at: Point }
   /** Resigning can't be undone, so it asks first. */
   | { readonly kind: "confirmResign"; readonly at: Point }
+  /** End Turn with more than half your units still ready asks first, so a double tap of Z can't skip a turn. */
+  | { readonly kind: "confirmEndTurn"; readonly at: Point }
   /** The Commanders screen is open over the map, from the turn menu (06-commanders §5). */
   | { readonly kind: "commanders"; readonly at: Point }
   /** Hold X or right-click: showing a unit's range until released. */
@@ -144,6 +146,19 @@ const RESIGN: MenuItem = { id: "resign", label: "RESIGN" };
 const END_TURN: MenuItem = { id: "endTurn", label: "END TURN" };
 const KEEP_PLAYING: MenuItem = { id: "keepPlaying", label: "KEEP PLAYING" };
 const RESIGN_NOW: MenuItem = { id: "resignNow", label: "RESIGN NOW" };
+const END_TURN_NOW: MenuItem = { id: "endTurnNow", label: "END TURN NOW" };
+
+/** The current player's units that can still act this turn, and how many units they have in all. */
+export function readyUnits(state: GameState): { ready: number; total: number } {
+  const own = state.units.filter((u) => u.owner === state.currentPlayer);
+  return { ready: own.filter((u) => !u.hasActed).length, total: own.length };
+}
+
+/** End Turn asks first when more than half of your units haven't acted yet (11-tech-setup §3c). */
+export function endTurnNeedsConfirm(state: GameState): boolean {
+  const { ready, total } = readyUnits(state);
+  return ready * 2 > total;
+}
 
 const percent = ({ min, max }: { min: number; max: number }) => (min === max ? `${min}%` : `${min}-${max}%`);
 
@@ -281,6 +296,7 @@ export class InputController {
       case "menu":
       case "turnMenu":
       case "confirmResign":
+      case "confirmEndTurn":
       case "commanders":
       case "busy":
       case "over":
@@ -304,6 +320,8 @@ export class InputController {
         this.reset();
         return;
       case "confirmResign":
+      case "confirmEndTurn":
+        this.deps.view.clearForecast();
         this.openTurnMenu(mode.at);
         return;
       case "menu":
@@ -359,7 +377,7 @@ export class InputController {
   onMenuChoice(id: string): void {
     const mode = this.mode;
     if (mode.kind === "turnMenu") {
-      if (id === "endTurn") this.endTurn();
+      if (id === "endTurn") this.chooseEndTurn(mode.at);
       else if (id === "resign") this.openConfirmResign(mode.at);
       else if (id === "commanders") this.openCommanders(mode.at);
       return;
@@ -367,6 +385,11 @@ export class InputController {
     if (mode.kind === "confirmResign") {
       if (id === "resignNow") void this.issue({ type: "resign" });
       else if (id === "keepPlaying") this.openTurnMenu(mode.at);
+      return;
+    }
+    if (mode.kind === "confirmEndTurn") {
+      if (id === "endTurnNow") this.endTurn();
+      else if (id === "keepPlaying") this.reset();
       return;
     }
     if (mode.kind === "unloadMenu") {
@@ -444,6 +467,18 @@ export class InputController {
     this.deps.showCommanders(() => {
       if (this.mode.kind === "commanders") this.openTurnMenu(at, COMMANDERS);
     });
+  }
+
+  /** END TURN from the turn menu: ends the turn, unless most of your units haven't acted yet. */
+  private chooseEndTurn(at: Point): void {
+    if (!endTurnNeedsConfirm(this.state())) {
+      this.endTurn();
+      return;
+    }
+    const { ready, total } = readyUnits(this.state());
+    this.mode = { kind: "confirmEndTurn", at };
+    this.deps.view.openMenu(at, [KEEP_PLAYING, END_TURN_NOW]);
+    this.deps.view.showForecast(at, [`${ready} OF ${total} ${total === 1 ? "UNIT" : "UNITS"}`, "NOT MOVED YET"]);
   }
 
   private openConfirmResign(at: Point): void {
