@@ -108,6 +108,8 @@ export interface GreedyWeights {
   readonly escortsPerCraft: number;
   /** Land units that stay on the HQ's landmass however little there is to do there (09-ai §4c). */
   readonly garrisonSize: number;
+  /** An empty Landing Craft with nobody to fetch goes back to wait at a beach near our factories, for the next troops (09-ai §4q). */
+  readonly craftStandby: boolean;
   /** Indirect-fire units shoot before direct-fire units move in, so targets are softened first (09-ai §4c). */
   readonly indirectFirst: boolean;
   /** Bonus for hitting a target our other ready units could finish off this turn, as a share of its cost (09-ai §4c). */
@@ -204,6 +206,7 @@ export const GREEDY_WEIGHTS: GreedyWeights = {
   waveRadius: 8,
   escortsPerCraft: 2,
   garrisonSize: 2,
+  craftStandby: true,
   indirectFirst: true,
   focusKillBonus: 0.25,
   dangerWeight: 0.1,

@@ -1316,6 +1316,50 @@ describe("built-in scenarios (00-master-design §8)", () => {
       expect(at(26, 17)).toBe("ridge");
     });
 
+    it("the Tokyo Express: every other day from day 3 to day 11, a Landing Craft with two units arrives for Japan off the Russells, and leaves once it has landed them", () => {
+      const convoys = guadalcanal.setup.arrivals ?? [];
+      expect(convoys.map((a) => a.day)).toEqual([3, 5, 7, 9, 11]);
+      for (const convoy of convoys) {
+        expect(convoy.player).toBe(JAPAN);
+        expect(convoy.name).toBe("Tokyo Express");
+        expect(convoy.units).toHaveLength(1);
+        const craft = convoy.units[0];
+        expect(craft?.type).toBe("landingCraft");
+        expect(craft?.leavesWhenEmpty).toBe(true);
+        expect(craft?.cargo?.map((c) => UNITS[c.type].category)).toEqual(["land", "land"]);
+      }
+    });
+
+    it("the Tokyo Express arrives where Japan's starting convoy is, at sea, a day's sailing from Guadalcanal's beaches", () => {
+      const onIsland = reachable(map, ["foot"], henderson);
+      const beaches = [...onIsland].map((k) => k.split(",").map(Number)).filter(([x, y]) => at(x ?? 0, y ?? 0) === "beach");
+      for (const convoy of guadalcanal.setup.arrivals ?? []) {
+        for (const p of convoy.zone) {
+          expect(at(p.x, p.y), `${p.x},${p.y}`).toBe("sea");
+          const nearest = Math.min(...beaches.map(([x, y]) => Math.abs((x ?? 0) - p.x) + Math.abs((y ?? 0) - p.y)));
+          expect(nearest, `${p.x},${p.y}`).toBeLessThanOrEqual(UNITS.landingCraft.movePoints);
+        }
+      }
+      const start = ofSide(JAPAN, "landingCraft").map((u) => `${u.pos.x},${u.pos.y}`);
+      expect(start.every((p) => (guadalcanal.setup.arrivals?.[0]?.zone ?? []).some((z) => `${z.x},${z.y}` === p))).toBe(true);
+    });
+
+    it("aircraft range is ×2.5 here, so Japan's Fighters and Bombers can strike at Henderson Field from their airfield in two days and get home in two more (05-supply-transport §5a)", () => {
+      expect(guadalcanal.setup.airRange).toBe(2.5);
+      const game = createGame({ ...guadalcanal.setup, seed: 1 });
+      const airfield = propertyOwners?.find((o) => o.owner === JAPAN && at(o.pos.x, o.pos.y) === "airfield")?.pos;
+      if (!airfield) throw new Error("Japan has no airfield");
+      // To attack anything on Henderson Field an aircraft has to reach a square next to it.
+      const out = Math.abs(airfield.x - henderson.x) + Math.abs(airfield.y - henderson.y) - 1;
+      for (const type of ["fighter", "bomber"] as const) {
+        const plane = { id: -1, type, owner: JAPAN, pos: airfield, hp: 100, fuel: 0, ammo: 0, kills: 0, hasActed: false, cargo: [] };
+        expect(2 * stats.movePoints(game, plane), `${type}: two days' flying`).toBeGreaterThanOrEqual(out);
+        // Out and back, with three nights' burn away from the airfield.
+        const roundTrip = 2 * out * stats.fuelPerMove(game, plane) + 3 * stats.fuelPerDay(game, plane);
+        expect(roundTrip, `${type}: fuel for the round trip`).toBeLessThanOrEqual(stats.maxFuel(game, plane));
+      }
+    });
+
     it("Kokumbona is Japan's on the island; Rekata Bay on Santa Isabel and Koli Point are neutral", () => {
       expect(at(17, 14)).toBe("city");
       expect(ownerOf(P(17, 14))).toBe(JAPAN);
@@ -1491,8 +1535,12 @@ describe("air range by map size (05-supply-transport §5a)", () => {
     expect([range("normandy"), range("kursk"), range("stalingrad")]).toEqual([2.5, 2, 2]);
   });
 
+  it("Guadalcanal gives aircraft ×2.5, so Japan's aircraft can reach Henderson Field from the far end of the Slot", () => {
+    expect(range("guadalcanal")).toBe(2.5);
+  });
+
   it("every other built-in map leaves aircraft range as it is", () => {
-    const others = SCENARIOS.filter((s) => !["normandy", "kursk", "stalingrad"].includes(s.id));
+    const others = SCENARIOS.filter((s) => !["normandy", "kursk", "stalingrad", "guadalcanal"].includes(s.id));
     expect(others.filter((s) => range(s.id) !== 1).map((s) => s.id)).toEqual([]);
   });
 

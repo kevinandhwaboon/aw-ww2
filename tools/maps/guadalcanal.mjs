@@ -216,6 +216,27 @@ const units = [
   jp("fighter", 1, 8), jp("bomber", 2, 8), jp("infantry", 2, 7),
 ];
 
+// ---- The Tokyo Express: reinforcements down the Slot every other night ----
+// A Landing Craft with two units appears off the Russells, where Japan's starting convoy is, at the
+// start of Japan's turn every other day from day 3 to day 11. Arriving units can't act that turn,
+// so the US sees it coming a day before it can land. Once it has put its troops ashore it turns for
+// home and leaves the map (23-survival §5c), as the destroyers ran back up the Slot before dawn.
+const expressZone = [[11, 11], [12, 12], [10, 12], [11, 12], [10, 13], [11, 13], [9, 12], [9, 13]].map(([x, y]) => ({ x, y }));
+const express = (day, ...cargo) => ({
+  day,
+  player: JAPAN,
+  name: "Tokyo Express",
+  zone: expressZone,
+  units: [{ type: "landingCraft", cargo: cargo.map((type) => ({ type })), leavesWhenEmpty: true }],
+});
+const arrivals = [
+  express(3, "infantry", "infantry"),
+  express(5, "infantry", "mortar"),
+  express(7, "infantry", "infantry"),
+  express(9, "infantry", "artillery"),
+  express(11, "infantry", "infantry"),
+];
+
 // ---- Build lists ----
 // Both sides: everything but the Heavy Tank, which neither fielded here (01-units §1).
 const buildable = [
@@ -228,6 +249,11 @@ const scenario = {
   id: "guadalcanal",
   name: "Guadalcanal",
   description: "October 1942. The Marines hold Henderson Field, but there's no port on Guadalcanal: every shell and every drop of fuel comes by sea. Japan runs troops down the Slot by night and sends its battleships to shell the airfield. Japan wins by taking Henderson Field; the US wins by holding it to the start of day 15. Supply Ships keep a fleet at sea.",
+  landscape: "solomons",
+  // Japan's airfield is 33 squares from Henderson Field, too far for any aircraft at x1. At x2.5 its
+  // Fighters and Bombers fly there in two days and back in two, as Zeros and Bettys flew from Rabaul
+  // (05-supply-transport §5a).
+  airRange: 2.5,
   map: rows,
   players: [
     { name: "US", nation: "us", funds: 3000, buildable, facing: "left" },
@@ -242,6 +268,7 @@ const scenario = {
     { type: "surviveDays", side: "allies", days: 15 },
   ],
   settings: { incomePerProperty: 500 },
+  arrivals,
 };
 
 const out = new URL("../../src/scenarios/guadalcanal.json", import.meta.url);
