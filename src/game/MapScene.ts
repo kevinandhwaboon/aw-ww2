@@ -19,6 +19,7 @@ import { evacuationTiles, objectiveTiles } from "./objectives";
 import { packFileUrl } from "./loadArtPack";
 import { drawPixelText, GLYPH_HEIGHT, textWidth } from "./pixelFont";
 import { drawPlaceholderTileset, tileIndex, TILE_SIZE } from "./placeholderTiles";
+import { rainDrops, RAIN_STREAK } from "./mapRain";
 import { portOpening, terrainLayers } from "./terrainTiles";
 import { clampScroll, FOLLOW_MARGIN_SQUARES, inLeftHalf, revealScroll, type Scroll, type Size } from "./viewport";
 import { drawAmmoCanBadge, drawFuelCanBadge, drawHpBadge, drawSubmergedBadge, drawUnitMarker, drawVeterancyBadge, playerColors } from "./placeholderUnits";
@@ -182,6 +183,15 @@ export class MapScene extends Phaser.Scene implements MapView {
   /** The visible part of the map, in map pixels. */
   private viewSize(): Size {
     return { width: this.scale.width / this.pixelScale, height: this.scale.height / this.pixelScale };
+  }
+
+  /**
+   * The part of the map on screen, in map pixels. Not the camera's worldView: that assumes the camera
+   * zooms about its middle, but this one zooms from its top-left corner.
+   */
+  private visibleArea(): Size & Scroll {
+    const camera = this.cameras.main;
+    return { x: camera.scrollX, y: camera.scrollY, ...this.viewSize() };
   }
 
   private mapSize(): Size {
@@ -421,6 +431,7 @@ export class MapScene extends Phaser.Scene implements MapView {
     this.stateLayer = this.add.container(0, 0);
     this.pathLayer = this.add.graphics();
     this.snowLayer = this.add.graphics();
+    this.rainLayer = this.makeRainLayer();
     this.cursor = this.add.graphics();
     this.renderState();
     this.drawCursor();
@@ -448,6 +459,7 @@ export class MapScene extends Phaser.Scene implements MapView {
   }
 
   private snowLayer?: Phaser.GameObjects.Graphics;
+  private rainLayer?: Phaser.GameObjects.Blitter;
   /** The panel listing a transport's passengers while the cursor is on it. */
   private cargoPeek: Phaser.GameObjects.Container | undefined;
   /** The cans in that panel, which blink with the map's. */
@@ -468,9 +480,9 @@ export class MapScene extends Phaser.Scene implements MapView {
     if (!layer) return;
     layer.clear();
     const today = weatherOn(this.state);
-    if (today === "rain") this.drawRain(layer, time);
+    this.showRain(today === "rain", time);
     if (today !== "snow") return;
-    const view = this.cameras.main.worldView;
+    const view = this.visibleArea();
     const color = packColorNumber("snowfall");
     const shadow = packColorNumber("snowfallShadow");
     const flakes = Math.round((view.width * view.height) / 700);
@@ -490,22 +502,40 @@ export class MapScene extends Phaser.Scene implements MapView {
     }
   }
 
+  /** The rain's streak pictures (12-weather §5), drawn together; hidden until it rains. */
+  private makeRainLayer(): Phaser.GameObjects.Blitter {
+    const key = "rain-streak";
+    if (!this.textures.exists(key)) {
+      const texture = this.textures.createCanvas(key, RAIN_STREAK.width, RAIN_STREAK.height);
+      if (!texture) throw new Error("Failed to create the rain canvas");
+      // Five map pixels long, the lower two a pixel to the right: a quarter pixel sideways per pixel down.
+      const ctx = texture.getContext();
+      ctx.fillStyle = packColor("rainfall");
+      ctx.fillRect(0, 0, 1, 3);
+      ctx.fillRect(1, 3, 1, 2);
+      texture.refresh();
+    }
+    return this.add.blitter(0, 0, key).setAlpha(0.8).setVisible(false);
+  }
+
   /**
    * Rain over the visible part of the map while it rains (12-weather §5): short slanted streaks,
-   * falling fast. Like the snow, each drop's place is a function of the time.
+   * falling fast, one small picture each.
    */
-  private drawRain(layer: Phaser.GameObjects.Graphics, time: number): void {
-    const view = this.cameras.main.worldView;
-    const drops = Math.round((view.width * view.height) / 700);
-    layer.fillStyle(packColorNumber("rainfall"), 0.8);
-    for (let i = 0; i < drops; i++) {
-      const seedX = ((i * 7919) % 1009) / 1009;
-      const seedY = ((i * 104729) % 997) / 997;
-      const fall = 0.12 + ((i * 31) % 7) * 0.01; // map pixels per millisecond
-      const y = (seedY * view.height + time * fall) % view.height;
-      const x = (((seedX * view.width - y * 0.25) % view.width) + view.width) % view.width;
-      for (let k = 0; k < 5; k++) layer.fillRect(view.x + x - k * 0.25, view.y + y - k, 1, 1);
-    }
+  private showRain(raining: boolean, time: number): void {
+    const layer = this.rainLayer;
+    if (!layer) return;
+    layer.setVisible(raining);
+    if (!raining) return;
+    const drops = rainDrops(this.visibleArea(), time);
+    const bobs = layer.children.list;
+    // The view can grow when the window does: more drops then.
+    for (let i = bobs.length; i < drops.length; i++) layer.create(0, 0);
+    bobs.forEach((bob, i) => {
+      const drop = drops[i];
+      bob.visible = drop !== undefined;
+      if (drop) bob.setPosition(drop.x, drop.y);
+    });
   }
 
   /** Shows a new game state. Safe to call before the scene has been created. */
