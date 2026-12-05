@@ -228,6 +228,11 @@ const scenario = {
   id: "guadalcanal",
   name: "Guadalcanal",
   description: "October 1942. The Marines hold Henderson Field, but there's no port on Guadalcanal: every shell and every drop of fuel comes by sea. Japan runs troops down the Slot by night and sends its battleships to shell the airfield. Japan wins by taking Henderson Field; the US wins by holding it to the start of day 15. Supply Ships keep a fleet at sea.",
+  landscape: "solomons",
+  // Japan's airfield is 33 squares from Henderson Field, too far for any aircraft at x1. At x2.5 its
+  // Fighters and Bombers fly there in two days and back in two, as Zeros and Bettys flew from Rabaul
+  // (05-supply-transport §5a).
+  airRange: 2.5,
   map: rows,
   players: [
     { name: "US", nation: "us", funds: 3000, buildable, facing: "left" },

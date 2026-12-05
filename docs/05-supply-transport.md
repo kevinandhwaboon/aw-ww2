@@ -1,7 +1,7 @@
 # Topic Doc 05: Supply and Transport
 
 **Status:** Land rules (phase 1) decided as v0 and implemented, following the original game. Air and naval rules (phase 2) are decided as v0 and implemented, sections 5 to 9 (milestones 9 to 11). Carriers (section 10) are decided and implemented (2026-11-09). The Supply Ship (section 3a) is decided and implemented (2026-11-16). Ships no longer sink when out of fuel, and Supply Ships carry a limited number of supplies (section 3b), decided and implemented 2026-11-16. The Supply Truck takes over resupply from the Halftrack, which only carries troops (sections 3, 3b, 4), decided and implemented 2026-11-27.
-**Last updated:** 2026-11-27
+**Last updated:** 2026-12-05 (§5a Guadalcanal ×2.5)
 **Depends on:** 00-master-design.md, 01-units.md, 02-terrain.md, 04-economy-production.md.
 
 ---
@@ -95,6 +95,7 @@ At the developer's request: aircraft stats are set so carrier strikes work at Mi
 - Fuel a scenario sets for a unit that doesn't start full is taken as is, in the map's own (scaled) amounts.
 - Weather, commanders and other modifiers combine with it in the usual order: adds first, then multipliers.
 - **Values, chosen by map size**: the map's diagonal in squares over Midway's (40 × 28), to the nearest half, never below 1. That gives **Normandy ×2.5** (92 × 78), **Kursk ×2** (68 × 80) and **Stalingrad ×2** (70 × 68); every other built-in map comes out at 1 and is unchanged. The Battle of Britain keeps 1 (its scale was already set by Fighter fuel). It is a data edit per map, so any value can be tuned after playing.
+- **Set by distance instead, 2026-12-05, at the developer's request: Guadalcanal ×2.5** (14-scenarios-pacific §4). By size it comes out at 1, but Japan's airfield is 33 squares from Henderson Field, so its aircraft never reached the island. ×2.5 is the smallest step that lets its Fighters and Bombers fly there in two days and back in two (the range rule above). The US's aircraft get it too, as on every map.
 
 ## 6. Transport Aircraft (phase 2)
 

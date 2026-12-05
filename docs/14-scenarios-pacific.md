@@ -268,6 +268,10 @@ On 7 August 1942 the 1st Marine Division landed on Guadalcanal and took the airf
   - **A Submarine** on the US supply route between the base and Guadalcanal, as I-19 and I-26 were.
   - **The base:** a Fighter and a Bomber (Zeros and Bettys, a long flight from the island) and an Infantry.
 
+### Aircraft range
+
+- **Air range ×2.5** (`airRange`, 05-supply-transport §5a), set 2026-12-05 at the developer's request. Japan's airfield is 33 squares from Henderson Field; at ×1 no Japanese aircraft could get there and back, and in AI games they never came within 17 squares of it. At ×2.5 a Fighter (22 squares a day) or Bomber (17) flies from Japan's airfield to strike at Henderson Field in two days and gets home in two more, as Zeros and Bettys flew the long run from Rabaul. Dive and Torpedo Bombers (15 a day) can't strike the airfield and get home, as the Vals mostly couldn't. It applies to the US's aircraft too.
+
 ### Build lists
 
 - Both sides: every unit except the Heavy Tank, which neither fielded here (01-units §1). Supply Ships included.
@@ -285,11 +289,11 @@ On 7 August 1942 the 1st Marine Division landed on Guadalcanal and took the airf
 ### How it's made
 
 - `tools/maps/guadalcanal.mjs` builds the scenario file; `tools/maps/overview.mjs guadalcanal` redraws the picture above.
-- Tests (`tests/scenario.test.ts`, "Guadalcanal"): the nations and order; the objective and its owner; the day-15 rule; no port anywhere on Guadalcanal; Tulagi a day's sailing from Lunga Point; both home ports days away; a Supply Ship each, and both can build them; the US Supply Ship refills the Marine battery on day 1; Japan's convoy destroyers short of fuel within a day of their Supply Ship; the Battleships one day from gun range of the airfield; Japan's attacks from the west and the south; Kokumbona Japanese, Rekata Bay and Koli Point neutral; half income; no Heavy Tanks. The AI tests play it AI vs AI to a finish.
+- Tests (`tests/scenario.test.ts`, "Guadalcanal"): the nations and order; the objective and its owner; the day-15 rule; no port anywhere on Guadalcanal; Tulagi a day's sailing from Lunga Point; both home ports days away; a Supply Ship each, and both can build them; the US Supply Ship refills the Marine battery on day 1; Japan's convoy destroyers short of fuel within a day of their Supply Ship; the Battleships one day from gun range of the airfield; Japan's attacks from the west and the south; Japan's Fighters and Bombers can reach Henderson Field and get home (air range ×2.5); Kokumbona Japanese, Rekata Bay and Koli Point neutral; half income; no Heavy Tanks. The AI tests play it AI vs AI to a finish.
 
 ### Known gaps
 
-- **Balance is a first guess.** AI vs AI (seeds 1 to 10, 2026-11-16) the US holds Henderson Field to day 15 every time. Japan takes Lunga or Rekata Bay in some games and the US retakes Kokumbona in others, but the Greedy AI never presses the final capture of the airfield. Playing Japan against the computer, or hot-seat, is the better test.
+- **Balance is a first guess.** AI vs AI (seeds 1 to 10, 2026-11-16) the US holds Henderson Field to day 15 every time. With air range ×2.5 (seeds 1 to 5, 2026-12-05) Japan's aircraft reach the island and make 3 to 8 attacks a game, with no crashes, and the US still holds every time. Japan takes Lunga or Rekata Bay in some games and the US retakes Kokumbona in others, but the Greedy AI never presses the final capture of the airfield. Playing Japan against the computer, or hot-seat, is the better test.
 - **No night.** The real campaign was day for the US and night for Japan; here both sides move in daylight.
 - Cruisers: the game has none, so the cruiser actions in Ironbottom Sound are fought by Destroyers and Battleships (as on The Slot, above).
 

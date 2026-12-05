@@ -1306,6 +1306,22 @@ describe("built-in scenarios (00-master-design §8)", () => {
       expect(at(26, 17)).toBe("ridge");
     });
 
+    it("aircraft range is ×2.5 here, so Japan's Fighters and Bombers can strike at Henderson Field from their airfield in two days and get home in two more (05-supply-transport §5a)", () => {
+      expect(guadalcanal.setup.airRange).toBe(2.5);
+      const game = createGame({ ...guadalcanal.setup, seed: 1 });
+      const airfield = propertyOwners?.find((o) => o.owner === JAPAN && at(o.pos.x, o.pos.y) === "airfield")?.pos;
+      if (!airfield) throw new Error("Japan has no airfield");
+      // To attack anything on Henderson Field an aircraft has to reach a square next to it.
+      const out = Math.abs(airfield.x - henderson.x) + Math.abs(airfield.y - henderson.y) - 1;
+      for (const type of ["fighter", "bomber"] as const) {
+        const plane = { id: -1, type, owner: JAPAN, pos: airfield, hp: 100, fuel: 0, ammo: 0, kills: 0, hasActed: false, cargo: [] };
+        expect(2 * stats.movePoints(game, plane), `${type}: two days' flying`).toBeGreaterThanOrEqual(out);
+        // Out and back, with three nights' burn away from the airfield.
+        const roundTrip = 2 * out * stats.fuelPerMove(game, plane) + 3 * stats.fuelPerDay(game, plane);
+        expect(roundTrip, `${type}: fuel for the round trip`).toBeLessThanOrEqual(stats.maxFuel(game, plane));
+      }
+    });
+
     it("Kokumbona is Japan's on the island; Rekata Bay on Santa Isabel and Koli Point are neutral", () => {
       expect(at(17, 14)).toBe("city");
       expect(ownerOf(P(17, 14))).toBe(JAPAN);
@@ -1481,8 +1497,12 @@ describe("air range by map size (05-supply-transport §5a)", () => {
     expect([range("normandy"), range("kursk"), range("stalingrad")]).toEqual([2.5, 2, 2]);
   });
 
+  it("Guadalcanal gives aircraft ×2.5, so Japan's aircraft can reach Henderson Field from the far end of the Slot", () => {
+    expect(range("guadalcanal")).toBe(2.5);
+  });
+
   it("every other built-in map leaves aircraft range as it is", () => {
-    const others = SCENARIOS.filter((s) => !["normandy", "kursk", "stalingrad"].includes(s.id));
+    const others = SCENARIOS.filter((s) => !["normandy", "kursk", "stalingrad", "guadalcanal"].includes(s.id));
     expect(others.filter((s) => range(s.id) !== 1).map((s) => s.id)).toEqual([]);
   });
 
