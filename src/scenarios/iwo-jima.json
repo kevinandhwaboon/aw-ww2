@@ -2,6 +2,7 @@
   "id": "iwo-jima",
   "name": "Iwo Jima",
   "description": "February 1945. The US fleet lies off a small volcanic island with the Marines still aboard their landing craft. Japan's garrison is dug into bunkers and caves from end to end, its guns trained on the black sand beaches: shell and bomb the beach line before going in. The US wins by taking Mount Suribachi and Airfields No. 1 and No. 2, or Japan's HQ. Japan wins by holding out to the start of day 18.",
+  "landscape": "iwoJima",
   "map": [
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",

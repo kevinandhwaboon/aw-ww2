@@ -2,6 +2,7 @@
   "id": "battle-of-britain",
   "name": "Battle of Britain",
   "description": "August 1940. The Luftwaffe, two fighters to every one of the RAF's, must win the skies over southern England before Operation Sea Lion can cross the Channel. Always in fog of war: the RAF sees the raids coming only through its Chain Home radar stations on the coast, which spot aircraft far out over the Channel. Find and bomb them and the RAF is blind. Germany wins by taking Dover and Hawkinge, or London; the United Kingdom wins by holding out until day 15, when the autumn weather ends the invasion season.",
+  "landscape": "england",
   "map": [
     "...............SSSSSSSSSSSS",
     "......F........SSSSSSSSSSSS",

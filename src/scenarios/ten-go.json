@@ -2,6 +2,7 @@
   "id": "ten-go",
   "name": "Ten-Go",
   "description": "April 1945. The US has landed on Okinawa and taken the Yontan and Kadena airfields. Japan sends the battleship Yamato and its last destroyers, with no air cover and fuel for one way, to shell the beachhead while the 32nd Army counter-attacks. Always in fog of war: US carrier aircraft must find the fleet before it arrives. Japan wins by retaking both airfields; the US wins by holding them to the start of day 12.",
+  "landscape": "ryukyu",
   "map": [
     "SSSSSSSSSS_FHFfQSS_FHH",
     "SSSSSSSSSS_HFFCPSS_HHF",
