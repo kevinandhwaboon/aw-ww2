@@ -78,9 +78,19 @@ describe("flying (05-supply-transport §5)", () => {
     expect(moveDestinations(state, state.units[0] as Unit)).toContainEqual(P(0, 0));
   });
 
-  it("enemy aircraft still block aircraft", () => {
+  it("aircraft fly through enemy aircraft, but can't stop on them (02-terrain §5)", () => {
     const state = makeGame(["===="], [u("fighter", 0, 0), u("fighter", 1, 1)]);
-    expect(moveDestinations(state, state.units[0] as Unit).map((p) => p.x)).toEqual([0]);
+    expect(moveDestinations(state, state.units[0] as Unit).map((p) => p.x)).toEqual([0, 2, 3]);
+  });
+
+  it("an aircraft surrounded by enemy aircraft can still fly out past them (02-terrain §5)", () => {
+    const state = makeGame(["...", "...", "..."], [
+      { type: "fighter", owner: 0, pos: P(1, 1) },
+      ...[P(1, 0), P(0, 1), P(2, 1), P(1, 2)].map((pos) => ({ type: "bomber" as const, owner: 1, pos })),
+    ]);
+    const reach = moveDestinations(state, state.units[0] as Unit);
+    expect(reach).toContainEqual(P(0, 0));
+    expect(reach).not.toContainEqual(P(1, 0)); // still one unit per tile
   });
 
   it("ground units pass under enemy aircraft, but can't stop under them (02-terrain §5)", () => {
