@@ -2,7 +2,8 @@
 // (08-art-pipeline §17). No insignia on land units: the Type 90 helmet with its neck flaps, the
 // Arisaka's long bayonet, puttees, riveted hulls, bellcrank suspension and the Chi-Ha's handrail
 // antenna tell them apart. Japan fielded no heavy tank, so that row stays empty (01-units §1).
-import { arches, finish, grille, hands, overlay, sprite, track, wheel, wheelsInWells } from "./kit32.mjs";
+import { arches, finish, grille, hands, overlay, sprite, track, wheelsInWells } from "./kit32.mjs";
+import { towedGun } from "./guns32.mjs";
 
 const frames = (draw) => [draw(0), draw(1)];
 
@@ -223,22 +224,6 @@ function hoNi(frame) {
   return finish(s);
 }
 
-function type91(frame) {
-  // Type 91 10cm howitzer: split trail, a low shield, spoked wheels.
-  const s = sprite();
-  s.poly([[13, 21], [16, 21], [4, 30], [0, 30]], "team", 2);
-  s.poly([[14, 22], [17, 22], [10, 31], [6, 31]], "team", 3);
-  s.rect(15, 12, 19, 23, "team", 2, true);
-  const recoil = frame ? -1 : 0;
-  s.rect(9 + recoil, 14, 18 + recoil, 18, "team", 3);
-  s.bar(14 + recoil, 15, 28 + recoil, 6, 3, "team", 1);
-  s.shadow();
-  s.oval(17, 25, 5, 5, "darkwood", 0);
-  for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) s.line(17, 25, 17 + dx, 25 + dy, "wood", 0);
-  s.oval(17, 25, 1.4, 1.4, "metal", 1);
-  return finish(s);
-}
-
 function type4Rocket(frame) {
   // Type 4 20cm rocket launcher: a big, fat rocket in an open trough on a low A-frame.
   const s = sprite();
@@ -272,21 +257,6 @@ function type98Truck(frame) {
   return finish(s);
 }
 
-function type88(frame) {
-  // Type 88 75mm AA gun: a pedestal on five outrigger legs, the long barrel steeply raised.
-  const s = sprite();
-  s.rect(1, 27, 30, 29, "metal", 2);
-  s.line(15, 26, 6, 31, "metal", 3).line(16, 26, 25, 31, "metal", 3);
-  s.rect(12, 18, 19, 27, "metal", 2, true);
-  s.rect(8, 15, 22, 21, "team", 2, true);
-  const lift = frame ? -1 : 0;
-  s.bar(9, 19 + lift, 30, 3 + lift, 3, "team", 1);
-  s.shadow();
-  s.rect(6, 17 + lift, 11, 21 + lift, "team", 3);
-  wheel(s, 23, 24, 2.5, 0);
-  return finish(s);
-}
-
 export const units = [
   { code: "IN", name: "Infantry", real: "Rifleman with Type 99 Arisaka and bayonet", frames: frames(rifleman) },
   { code: "AI", name: "Assault Infantry", real: "Type 4 70mm rocket launcher team", frames: frames(rocketTeam) },
@@ -296,10 +266,10 @@ export const units = [
   { code: "LT", name: "Light Tank", real: "Type 95 Ha-Go", frames: frames(haGo) },
   { code: "MT", name: "Medium Tank", real: "Type 97 Shinhoto Chi-Ha", frames: frames(chiHa) },
   { code: "TD", name: "Tank Destroyer", real: "Type 1 Ho-Ni I", frames: frames(hoNi) },
-  { code: "AR", name: "Artillery", real: "Type 91 10cm howitzer", frames: frames(type91) },
+  { code: "AR", name: "Artillery", real: "Type 91 10cm howitzer", frames: towedGun("jp", "AR").frames },
   { code: "RK", name: "Rocket Artillery", real: "Type 4 20cm rocket launcher", frames: frames(type4Rocket) },
   { code: "AA", name: "Mobile AA", real: "Type 98 20mm on a Type 94 truck", frames: frames(type98Truck) },
-  { code: "FK", name: "Flak Gun", real: "Type 88 75mm AA gun", frames: frames(type88) },
+  { code: "FK", name: "Flak Gun", real: "Type 88 75mm AA gun", frames: towedGun("jp", "FK").frames },
 ];
 
 for (const u of units) for (const f of u.frames) {
