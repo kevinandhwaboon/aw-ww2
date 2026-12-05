@@ -115,6 +115,13 @@ describe("Crete (24-survival-crete)", () => {
     expect(terrainAt(map, P(MALEME.x - 1, MALEME.y))).toBe("majorBridge");
   });
 
+  it("the map is an island: every square on its edge is sea (24-survival-crete §2)", () => {
+    const edge: Point[] = [];
+    for (let x = 0; x < map.width; x++) edge.push(P(x, 0), P(x, map.height - 1));
+    for (let y = 0; y < map.height; y++) edge.push(P(0, y), P(map.width - 1, y));
+    expect(edge.filter((p) => terrainAt(map, p) !== "sea")).toEqual([]);
+  });
+
   it("a tank can drive from Kastelli to Heraklion along the north coast (24-survival-crete §2)", () => {
     expect(tankRoute(KASTELLI, HERAKLION)).toBe(true);
   });
