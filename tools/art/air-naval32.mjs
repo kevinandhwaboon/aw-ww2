@@ -1,6 +1,6 @@
 // Aircraft and ships at 32x32, top-down 3/4 view, facing right, two idle frames each
-// (docs/08-art-pipeline.md §17). Aircraft bob and their propellers spin; ships rock and their
-// bow wave and wake shift. Germany only gets ships its navy fielded here (01-units §4). Japanese
+// (docs/08-art-pipeline.md §17). Aircraft bob and their propellers spin. The ships themselves are
+// drawn in ships32.mjs; this file lists them per navy. Germany only gets ships its navy fielded here (01-units §4). Japanese
 // aircraft carry the hinomaru, Soviet aircraft the white-edged red star, German aircraft the
 // Balkenkreuz (never the swastika on the fin); ships carry no marking.
 // The USSR gets aircraft and one boat: the Volga Flotilla's armored boat as its Landing Craft, for
@@ -10,6 +10,10 @@
 // and twin fins.
 import { balkenkreuz, finish, hinomaru, redStar, roundel, sprite, star } from "./kit32.mjs";
 import { specViews } from "./facings32.mjs";
+import {
+  bronekater, cimarron, daihatsu, dale, eBoat, essex, fletcher, gato, gyoraitei, iBoat, illustrious, kagero, kazahaya, lct, mtb,
+  prahm, ptBoat, shokaku, tClass, texas, tribal, uBoat, ukLct, warspite, yamato, zClass,
+} from "./ships32.mjs";
 
 const frames = (draw) => [draw(0), draw(1)];
 
@@ -93,74 +97,8 @@ function plane(frame, o) {
   return finish(s);
 }
 
-/**
- * A ship seen from above and a little to the side: the deck, the hull side as a band below it,
- * foam at the bow and a wake at the stern that shift between frames, and the ship rocks a pixel.
- */
-function ship(frame, o) {
-  const s = sprite();
-  const rock = frame;
-  const y = (v) => v + rock;
-  const { stern, bow, deck, side } = o;
-  // Hull side band, with the waterline at its foot.
-  s.poly([[stern, y(deck + o.beam)], [bow - 4, y(deck + o.beam)], [bow, y(deck + o.beam / 2)], [bow - 3, y(deck + o.beam + side)], [stern + 1, y(deck + o.beam + side)]], "team", 3);
-  // Deck: a long pointed plane.
-  s.poly([[stern, y(deck)], [bow - 6, y(deck)], [bow, y(deck + o.beam / 2)], [bow - 6, y(deck + o.beam)], [stern, y(deck + o.beam)]], "team", 1);
-  if (o.wellDeck) s.fill(o.wellDeck[0], y(deck + 2), o.wellDeck[1], y(deck + o.beam - 2), "team", 4);
-  if (o.camo) camo(s, o.camo.map(([a, b, c, d]) => [a, y(b), c, y(d)]));
-  if (o.star) star(s, o.star[0], y(o.star[1]));
-  // Superstructure, funnels, turrets with barrels pointing forward, masts.
-  for (const [x0, y0, x1, y1] of o.blocks ?? []) s.rect(x0, y(y0), x1, y(y1), "team", 0, true).shadow();
-  for (const [fx, fy] of o.funnels ?? []) s.oval(fx, y(fy), 1.8, 1.6, "team", 3).shadow();
-  for (const [tx, ty, len, r = 2.2] of o.turrets ?? []) {
-    s.oval(tx, y(ty), r, r * 0.8, "team", 1, true).shadow();
-    s.rect(tx + r, y(ty - 0.5), tx + r + len, y(ty), "metal", 2);
-  }
-  for (const [mx, my, h] of o.masts ?? []) s.line(mx, y(my), mx, y(my - h), "metal", 2);
-  // Bow wave and stern wake.
-  s.shape();
-  const water = deck + o.beam + side + 1;
-  for (let x = stern - 2; x <= bow + 1; x++) if ((x + frame) % 3 !== 0 && (x < stern + 4 || x > bow - 6)) s.dot(x, water, "card", 0);
-  for (let x = Math.max(0, stern - 4); x < stern; x++) if ((x + frame) % 2 === 0) s.dot(x, water - 2 - ((x + frame) % 3), "card", 0);
-  return finish(s);
-}
-
-/**
- * A carrier: a hull band under a flat flight deck that runs almost bow to stern, a dashed white
- * centerline, aircraft parked aft, and the island on the near (starboard) side. Same rock, bow
- * wave and wake as the other ships.
- */
-function carrier(frame, o) {
-  const s = sprite();
-  const y = (v) => v + frame;
-  const deck = 11, beam = 10, side = 4;
-  const near = deck + beam;
-  s.poly([[2, y(near)], [27, y(near)], [31, y(near - 3)], [29, y(near + side)], [3, y(near + side)]], "team", 3);
-  if (o.sideFunnels) for (const fx of o.sideFunnels) s.oval(fx, y(near + 1), 1.4, 1.6, "team", 2).shadow();
-  s.poly([[1, y(deck)], [27, y(deck)], [31, y(deck + 3)], [31, y(near - 3)], [27, y(near)], [1, y(near)]], o.deck, 1);
-  for (let x = 3; x <= 28; x += 4) s.fill(x, y(deck + 5), x + 1, y(deck + 5), "card", 0);
-  for (const ex of o.elevators) s.fill(ex, y(deck + 2), ex + 2, y(deck + 3), o.deck, 3);
-  // Aircraft parked aft: fuselage along the deck, wings across it.
-  for (const [px, py] of [[4, deck + 2], [4, deck + 7], [9, deck + 2], [9, deck + 7]]) {
-    s.rect(px - 1, y(py + 1), px + 2, y(py + 1), "team", 0);
-    s.fill(px + 1, y(py), px + 1, y(py + 2), "team", 0);
-  }
-  // The island standing up from the near deck edge, with its funnel and mast.
-  const [ix0, ix1] = o.island;
-  s.rect(ix0, y(near - 7), ix1, y(near - 1), "team", 1, true).shadow();
-  s.fill(ix0 + 1, y(near - 5), ix1 - 1, y(near - 5), "glass", 0);
-  s.rect(ix0 + 1, y(near - 9), ix1 - 2, y(near - 7), "team", 0, true).shadow();
-  if (o.funnel !== undefined) s.oval(o.funnel, y(near - 8), 1.6, 1.4, "team", 3).shadow();
-  s.shape().line(ix0 + 2, y(near - 10), ix0 + 2, y(near - 10 - o.mast), "metal", 2);
-  s.shape();
-  const water = near + side + 1;
-  for (let x = 0; x <= 31; x++) if ((x + frame) % 3 !== 0 && (x < 5 || x > 26)) s.dot(x, water, "card", 0);
-  for (let x = 0; x < 3; x++) if ((x + frame) % 2 === 0) s.dot(x, water - 2 - ((x + frame) % 3), "card", 0);
-  return finish(s);
-}
-
 /** A unit drawn from a spec: called with a frame it draws the side view; it keeps its spec for the other views. */
-const def = (kind, o) => Object.assign((f) => ({ plane, ship, carrier })[kind](f, o), { kind, spec: o });
+const def = (kind, o) => Object.assign((f) => plane(f, o), { kind, spec: o });
 /** Front and rear views from the same spec (facings32.mjs). */
 const views = (d) => specViews(d.kind, d.spec);
 
@@ -232,68 +170,9 @@ const sm82 = def("plane", {
   farEngine: [15], nearEngine: [15],
 });
 
-// ---- US ships ----
-const texas = def("ship", {
-  stern: 1, bow: 31, deck: 12, beam: 8, side: 4,
-  turrets: [[8, 15, 5], [12, 15, 4], [22, 15, 5], [26, 15, 4]],
-  blocks: [[14, 11, 19, 17]], funnels: [[17, 13]], masts: [[15, 11, 8], [20, 12, 6]],
-});
-const fletcher = def("ship", {
-  stern: 2, bow: 31, deck: 14, beam: 5, side: 3,
-  turrets: [[6, 16, 3, 1.6], [25, 16, 3, 1.6], [22, 16, 2, 1.4]],
-  blocks: [[17, 13, 21, 18]], funnels: [[12, 16], [15, 16]], masts: [[19, 13, 7]],
-});
-const gato = def("ship", {
-  stern: 2, bow: 31, deck: 17, beam: 4, side: 2,
-  blocks: [[14, 13, 18, 19]], turrets: [[21, 18, 2, 1.2]], masts: [[16, 13, 6], [17, 13, 4]],
-});
-const lct = def("ship", {
-  stern: 2, bow: 29, deck: 13, beam: 8, side: 4, wellDeck: [8, 26],
-  blocks: [[2, 10, 7, 20]], masts: [[4, 10, 6]], star: [15, 15],
-});
-const ptBoat = def("ship", {
-  stern: 6, bow: 28, deck: 16, beam: 4, side: 3,
-  blocks: [[14, 14, 19, 19]], turrets: [[10, 17, 2, 1.2], [23, 17, 2, 1.2]], masts: [[16, 14, 5]],
-});
 
-const essex = def("carrier", { deck: "metal", elevators: [12, 25], island: [16, 22], funnel: 21, mast: 3 });
 
-// ---- Supply Ships (05-supply-transport §3a): fleet oilers, the bridge amidships, the funnel aft, ----
-// ---- and kingposts for the fuelling booms along the tank deck. ----
-// US: a Cimarron class. UK: a Dale class RFA oiler. Japan: the Kazahaya, its bridge further forward.
-const cimarron = def("ship", {
-  stern: 1, bow: 31, deck: 13, beam: 6, side: 3,
-  blocks: [[18, 10, 22, 18], [2, 11, 8, 18]], funnels: [[5, 12]], masts: [[13, 13, 6], [26, 13, 6], [20, 10, 6]],
-});
-const dale = def("ship", {
-  stern: 1, bow: 31, deck: 13, beam: 6, side: 3,
-  blocks: [[17, 11, 21, 18], [2, 11, 8, 18]], funnels: [[5, 12]], masts: [[12, 13, 5], [25, 13, 5]],
-});
-const kazahaya = def("ship", {
-  stern: 1, bow: 31, deck: 13, beam: 6, side: 3,
-  blocks: [[14, 10, 18, 18], [2, 11, 8, 18]], funnels: [[5, 11], [5, 13]], masts: [[16, 10, 8], [24, 13, 6]],
-});
 
-// ---- German ships ----
-const zClass = def("ship", {
-  stern: 1, bow: 31, deck: 14, beam: 5, side: 3,
-  turrets: [[5, 16, 3, 1.8], [26, 16, 3, 1.8]], camo: [[8, 15, 11, 17], [21, 15, 23, 17]],
-  blocks: [[18, 12, 22, 18]], funnels: [[11, 16], [15, 16]], masts: [[20, 12, 8]],
-});
-const uBoat = def("ship", {
-  stern: 2, bow: 31, deck: 17, beam: 4, side: 2,
-  blocks: [[12, 12, 17, 19]], turrets: [[22, 18, 2, 1.2], [10, 16, 1, 1]], masts: [[14, 12, 5]],
-});
-// Sea Lion barge (Prahm): a Rhine barge converted for the invasion of England in 1940, long, low and
-// blunt, with a concrete floor in its open hold and a ramp cut into the bow. The German Landing Craft.
-const prahm = def("ship", {
-  stern: 1, bow: 30, deck: 14, beam: 7, side: 3, wellDeck: [7, 26],
-  blocks: [[2, 11, 6, 20]], masts: [[4, 11, 5]],
-});
-const eBoat = def("ship", {
-  stern: 4, bow: 30, deck: 16, beam: 4, side: 3,
-  blocks: [[18, 13, 22, 19]], turrets: [[9, 17, 2, 1.2], [25, 17, 2, 1.2]], camo: [[11, 17, 14, 18]], masts: [[20, 13, 5]],
-});
 
 // ---- Japanese aircraft ----
 const zero = def("plane", {
@@ -340,14 +219,6 @@ const li2 = def("plane", {
   farEngine: [17], nearEngine: [17], bodyStar: [4],
 });
 
-// ---- Soviet boats ----
-// Project 1125 armored boat (bronekater) of the Volga Flotilla: a short, beamy river hull, a tank
-// turret on the foredeck, an armored wheelhouse, and an open deck aft where it carried troops across
-// to the city. The Soviet Landing Craft.
-const bronekater = def("ship", {
-  stern: 3, bow: 29, deck: 14, beam: 7, side: 4, wellDeck: [5, 14],
-  blocks: [[15, 11, 19, 19]], turrets: [[24, 17, 3, 2.2]], masts: [[17, 11, 4]],
-});
 
 // ---- British aircraft ----
 // Spitfire: slim, the elliptical wing, a long pointed nose and a bubble canopy.
@@ -379,61 +250,8 @@ const swordfish = def("plane", {
   farWing: [[13, 13], [20, 13], [19, 10], [14, 10]], nearWing: [[11, 16], [22, 16], [21, 22], [12, 22]], roundel: [16, 19], bodyRoundel: [6],
 });
 
-// ---- British ships ----
-// HMS Warspite: four twin 15-inch turrets, two forward and two aft, the tall tower bridge, one funnel.
-const warspite = def("ship", {
-  stern: 1, bow: 31, deck: 12, beam: 8, side: 4,
-  turrets: [[6, 15, 4, 2.2], [10, 15, 3, 2.2], [21, 15, 3, 2.2], [25, 15, 4, 2.2]],
-  blocks: [[14, 9, 18, 17]], funnels: [[13, 13]], masts: [[16, 9, 9], [11, 12, 5]],
-});
-// Tribal class: four twin 4.7-inch mounts, two forward, two aft, a tall bridge and two funnels.
-const tribal = def("ship", {
-  stern: 2, bow: 31, deck: 14, beam: 5, side: 3,
-  turrets: [[6, 16, 3, 1.6], [9, 16, 2, 1.6], [22, 16, 2, 1.6], [25, 16, 3, 1.6]],
-  blocks: [[18, 13, 21, 18]], funnels: [[12, 16], [15, 16]], masts: [[19, 13, 7]],
-});
-// T-class submarine: the big bulged bow of its external torpedo tubes, the conning tower, a deck gun.
-const tClass = def("ship", {
-  stern: 2, bow: 31, deck: 17, beam: 4, side: 2,
-  blocks: [[13, 13, 17, 19]], turrets: [[20, 18, 2, 1.2]], masts: [[15, 13, 5]],
-});
-const ukLct = def("ship", {
-  stern: 2, bow: 29, deck: 13, beam: 8, side: 4, wellDeck: [8, 26],
-  blocks: [[2, 10, 7, 20]], masts: [[4, 10, 6]],
-});
-// Vosper MTB: a hard-chined planing hull, a small bridge, torpedo tubes along the deck edges.
-const mtb = def("ship", {
-  stern: 6, bow: 28, deck: 16, beam: 4, side: 3,
-  blocks: [[15, 14, 19, 19]], turrets: [[9, 17, 2, 1.2], [24, 17, 2, 1.2]], masts: [[17, 14, 5]],
-});
-// HMS Illustrious: an armored flight deck closing in the hangar, a small island with one funnel.
-const illustrious = def("carrier", { deck: "metal", elevators: [10, 24], island: [17, 21], funnel: 20, mast: 2 });
 
-// ---- Japanese ships ----
-const yamato = def("ship", {
-  stern: 1, bow: 31, deck: 12, beam: 8, side: 4,
-  turrets: [[23, 16, 5, 2.6], [19, 15, 4, 2.4], [6, 16, 4, 2.6]],
-  blocks: [[12, 9, 16, 18]], funnels: [[11, 14]], masts: [[14, 9, 9], [9, 12, 5]],
-});
-const kagero = def("ship", {
-  stern: 2, bow: 31, deck: 14, beam: 5, side: 3,
-  turrets: [[25, 16, 3, 1.8], [7, 16, 3, 1.8], [10, 16, 3, 1.8]],
-  blocks: [[20, 13, 23, 18]], funnels: [[17, 16], [13, 16]], masts: [[21, 13, 7]],
-});
-const iBoat = def("ship", {
-  stern: 1, bow: 31, deck: 17, beam: 4, side: 2,
-  blocks: [[12, 12, 16, 19]], turrets: [[22, 18, 2, 1.3]], masts: [[14, 12, 6]],
-});
-const daihatsu = def("ship", {
-  stern: 4, bow: 28, deck: 14, beam: 7, side: 4, wellDeck: [10, 25],
-  blocks: [[4, 12, 9, 19]], masts: [[6, 12, 4]],
-});
-const gyoraitei = def("ship", {
-  stern: 6, bow: 28, deck: 16, beam: 4, side: 3,
-  blocks: [[15, 14, 19, 19]], turrets: [[11, 17, 2, 1.2]], masts: [[17, 14, 4]],
-});
 
-const shokaku = def("carrier", { deck: "wood", elevators: [11, 17, 25], island: [21, 25], mast: 3, sideFunnels: [15, 18] });
 
 export const usAir = [
   { code: "FT", name: "Fighter", real: "P-51 Mustang", frames: frames(p51), views: views(p51) },
@@ -443,13 +261,13 @@ export const usAir = [
   { code: "TR", name: "Torpedo Bomber", real: "TBF Avenger", frames: frames(avenger), views: views(avenger) },
 ];
 export const usNaval = [
-  { code: "BB", name: "Battleship", real: "USS Texas", frames: frames(texas), views: views(texas) },
-  { code: "DD", name: "Destroyer", real: "Fletcher class", frames: frames(fletcher), views: views(fletcher) },
-  { code: "SS", name: "Submarine", real: "Gato class", frames: frames(gato), views: views(gato) },
-  { code: "LC", name: "Landing Craft", real: "LCT", frames: frames(lct), views: views(lct) },
-  { code: "TB", name: "Torpedo Boat", real: "PT boat", frames: frames(ptBoat), views: views(ptBoat) },
-  { code: "CV", name: "Carrier", real: "Essex class", frames: frames(essex), views: views(essex) },
-  { code: "SP", name: "Supply Ship", real: "Cimarron-class fleet oiler", frames: frames(cimarron), views: views(cimarron) },
+  { code: "BB", name: "Battleship", real: "USS Texas", frames: texas.frames, views: texas.views },
+  { code: "DD", name: "Destroyer", real: "Fletcher class", frames: fletcher.frames, views: fletcher.views },
+  { code: "SS", name: "Submarine", real: "Gato class", frames: gato.frames, views: gato.views },
+  { code: "LC", name: "Landing Craft", real: "LCT", frames: lct.frames, views: lct.views },
+  { code: "TB", name: "Torpedo Boat", real: "PT boat", frames: ptBoat.frames, views: ptBoat.views },
+  { code: "CV", name: "Carrier", real: "Essex class", frames: essex.frames, views: essex.views },
+  { code: "SP", name: "Supply Ship", real: "Cimarron-class fleet oiler", frames: cimarron.frames, views: cimarron.views },
 ];
 export const deAir = [
   { code: "FT", name: "Fighter", real: "Bf 109", frames: frames(bf109), views: views(bf109) },
@@ -458,10 +276,10 @@ export const deAir = [
   { code: "DB", name: "Dive Bomber", real: "Ju 87 Stuka", frames: frames(ju87), views: views(ju87) },
 ];
 export const deNaval = [
-  { code: "DD", name: "Destroyer", real: "Z-class", frames: frames(zClass), views: views(zClass) },
-  { code: "SS", name: "Submarine", real: "Type VII U-boat", frames: frames(uBoat), views: views(uBoat) },
-  { code: "LC", name: "Landing Craft", real: "Sea Lion barge (Prahm)", frames: frames(prahm), views: views(prahm) },
-  { code: "TB", name: "Torpedo Boat", real: "S-boot (E-boat)", frames: frames(eBoat), views: views(eBoat) },
+  { code: "DD", name: "Destroyer", real: "Z-class", frames: zClass.frames, views: zClass.views },
+  { code: "SS", name: "Submarine", real: "Type VII U-boat", frames: uBoat.frames, views: uBoat.views },
+  { code: "LC", name: "Landing Craft", real: "Sea Lion barge (Prahm)", frames: prahm.frames, views: prahm.views },
+  { code: "TB", name: "Torpedo Boat", real: "S-boot (E-boat)", frames: eBoat.frames, views: eBoat.views },
 ];
 
 export const itAir = [
@@ -476,7 +294,7 @@ export const suAir = [
   { code: "TA", name: "Transport Aircraft", real: "Li-2", frames: frames(li2), views: views(li2) },
 ];
 export const suNaval = [
-  { code: "LC", name: "Landing Craft", real: "Project 1125 armored boat", frames: frames(bronekater), views: views(bronekater) },
+  { code: "LC", name: "Landing Craft", real: "Project 1125 armored boat", frames: bronekater.frames, views: bronekater.views },
 ];
 
 export const ukAir = [
@@ -487,13 +305,13 @@ export const ukAir = [
   { code: "TR", name: "Torpedo Bomber", real: "Fairey Swordfish", frames: frames(swordfish), views: views(swordfish) },
 ];
 export const ukNaval = [
-  { code: "BB", name: "Battleship", real: "HMS Warspite", frames: frames(warspite), views: views(warspite) },
-  { code: "DD", name: "Destroyer", real: "Tribal class", frames: frames(tribal), views: views(tribal) },
-  { code: "SS", name: "Submarine", real: "T class", frames: frames(tClass), views: views(tClass) },
-  { code: "LC", name: "Landing Craft", real: "LCT", frames: frames(ukLct), views: views(ukLct) },
-  { code: "TB", name: "Torpedo Boat", real: "Vosper MTB", frames: frames(mtb), views: views(mtb) },
-  { code: "CV", name: "Carrier", real: "HMS Illustrious", frames: frames(illustrious), views: views(illustrious) },
-  { code: "SP", name: "Supply Ship", real: "Dale-class RFA oiler", frames: frames(dale), views: views(dale) },
+  { code: "BB", name: "Battleship", real: "HMS Warspite", frames: warspite.frames, views: warspite.views },
+  { code: "DD", name: "Destroyer", real: "Tribal class", frames: tribal.frames, views: tribal.views },
+  { code: "SS", name: "Submarine", real: "T class", frames: tClass.frames, views: tClass.views },
+  { code: "LC", name: "Landing Craft", real: "LCT", frames: ukLct.frames, views: ukLct.views },
+  { code: "TB", name: "Torpedo Boat", real: "Vosper MTB", frames: mtb.frames, views: mtb.views },
+  { code: "CV", name: "Carrier", real: "HMS Illustrious", frames: illustrious.frames, views: illustrious.views },
+  { code: "SP", name: "Supply Ship", real: "Dale-class RFA oiler", frames: dale.frames, views: dale.views },
 ];
 
 export const jpAir = [
@@ -504,13 +322,13 @@ export const jpAir = [
   { code: "TR", name: "Torpedo Bomber", real: "B5N (Kate)", frames: frames(kate), views: views(kate) },
 ];
 export const jpNaval = [
-  { code: "BB", name: "Battleship", real: "Yamato class", frames: frames(yamato), views: views(yamato) },
-  { code: "DD", name: "Destroyer", real: "Kagero class", frames: frames(kagero), views: views(kagero) },
-  { code: "SS", name: "Submarine", real: "I-boat (Type B1)", frames: frames(iBoat), views: views(iBoat) },
-  { code: "LC", name: "Landing Craft", real: "Daihatsu", frames: frames(daihatsu), views: views(daihatsu) },
-  { code: "TB", name: "Torpedo Boat", real: "Gyoraitei", frames: frames(gyoraitei), views: views(gyoraitei) },
-  { code: "CV", name: "Carrier", real: "Shōkaku class", frames: frames(shokaku), views: views(shokaku) },
-  { code: "SP", name: "Supply Ship", real: "Kazahaya (fleet oiler)", frames: frames(kazahaya), views: views(kazahaya) },
+  { code: "BB", name: "Battleship", real: "Yamato class", frames: yamato.frames, views: yamato.views },
+  { code: "DD", name: "Destroyer", real: "Kagero class", frames: kagero.frames, views: kagero.views },
+  { code: "SS", name: "Submarine", real: "I-boat (Type B1)", frames: iBoat.frames, views: iBoat.views },
+  { code: "LC", name: "Landing Craft", real: "Daihatsu", frames: daihatsu.frames, views: daihatsu.views },
+  { code: "TB", name: "Torpedo Boat", real: "Gyoraitei", frames: gyoraitei.frames, views: gyoraitei.views },
+  { code: "CV", name: "Carrier", real: "Shōkaku class", frames: shokaku.frames, views: shokaku.views },
+  { code: "SP", name: "Supply Ship", real: "Kazahaya (fleet oiler)", frames: kazahaya.frames, views: kazahaya.views },
 ];
 
 for (const u of [...usAir, ...usNaval, ...deAir, ...deNaval, ...suAir, ...suNaval, ...ukAir, ...ukNaval, ...jpAir, ...jpNaval]) for (const f of u.frames) {

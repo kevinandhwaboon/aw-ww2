@@ -1048,7 +1048,7 @@ export class MapScene extends Phaser.Scene implements MapView {
     sprite.add(image);
     this.unitImages.set(unit.id, image);
     const restingFlip = this.state.players[unit.owner]?.facing === "left";
-    this.unitLooks.set(unit.id, { type: unit.type, art, restingFlip, acted: unit.hasActed, shadow });
+    this.unitLooks.set(unit.id, { type: unit.type, art, restingFlip, acted: this.shownActed(unit), shadow });
 
     const hp = displayHp(unit.hp);
     if (hp < 10) sprite.add(this.add.image(TILE_SIZE, TILE_SIZE, this.texture(`hp-${hp}`, () => drawHpBadge(hp))).setOrigin(1));
@@ -1097,17 +1097,25 @@ export class MapScene extends Phaser.Scene implements MapView {
     return unit.submerged === true ? image.setTint(packColorNumber("submerged")) : image;
   }
 
+  /**
+   * Whether the unit is drawn as spent (dimmed, at rest): only the moving player's units that have
+   * acted. Other players' units always look ready, so they stay easy to see (08-art-pipeline §4).
+   */
+  private shownActed(unit: Unit): boolean {
+    return unit.hasActed && unit.owner === this.state.currentPlayer;
+  }
+
   private untintedUnitImage(unit: Unit, art: UnitArt | null): Phaser.GameObjects.Image | Phaser.GameObjects.Sprite {
     if (!art) {
       const marker = this.add.image(0, 0, this.texture(`unit-${unit.type}-${unit.owner}`, () => drawUnitMarker(unit.type, unit.owner)));
-      return marker.setOrigin(0).setAlpha(unit.hasActed ? 0.5 : 1);
+      return marker.setOrigin(0).setAlpha(this.shownActed(unit) ? 0.5 : 1);
     }
     const key = unitSheetKey(art.sheet);
     const sprite = this.add.sprite(0, 0, key, unitFrame(art, "side"))
       .setOrigin(0)
       .setScale(TILE_SIZE / art.frameSize)
       .setFlipX(this.state.players[unit.owner]?.facing === "left");
-    if (unit.hasActed) return sprite.setAlpha(0.5);
+    if (this.shownActed(unit)) return sprite.setAlpha(0.5);
     return sprite.play(this.unitAnimation(art, "side", false));
   }
 
@@ -1124,8 +1132,8 @@ export class MapScene extends Phaser.Scene implements MapView {
       .setFlipX(this.state.players[unit.owner]?.facing === "left")
       .setTint(packColorNumber("unitShadow"))
       .setTintMode(Phaser.TintModes.FILL)
-      .setAlpha(unit.hasActed ? UNIT_SHADOW_ALPHA / 2 : UNIT_SHADOW_ALPHA);
-    return unit.hasActed ? shadow : shadow.play(this.unitAnimation(art, "side", false));
+      .setAlpha(this.shownActed(unit) ? UNIT_SHADOW_ALPHA / 2 : UNIT_SHADOW_ALPHA);
+    return this.shownActed(unit) ? shadow : shadow.play(this.unitAnimation(art, "side", false));
   }
 
   /** The looping animation of one view of a unit: slow while idle, fast while it moves. */
