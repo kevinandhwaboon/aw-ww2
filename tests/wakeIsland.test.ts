@@ -8,7 +8,7 @@ import type { GameState } from "../src/engine/state";
 import * as stats from "../src/engine/stats";
 import { SCENARIOS, SURVIVAL_SCENARIOS } from "../src/scenarios";
 import { SURVIVAL_MAPS } from "../src/survival/maps";
-import { generateWaves, waveBudget } from "../src/engine/waves";
+import { generateWaves, streamGap, waveBudget } from "../src/engine/waves";
 
 const P = (x: number, y: number): Point => ({ x, y });
 const endTurn: Command = { type: "endTurn" };
@@ -135,11 +135,10 @@ describe("Wake Island (23-survival §2)", () => {
     ]);
   });
 
-  it("warships covering the landings and bombardments sail home after five turns; the carriers and their escort after six (23-survival §3, §4)", () => {
-    const ships = (n: number) => (arrivals?.find((a) => a.wave === n)?.units ?? []).filter((u) => u.type === "destroyer" || u.type === "battleship");
-    for (const n of [3, 6, 9]) expect(ships(n).every((u) => u.sortieTurns === 5), `wave ${n}`).toBe(true);
-    expect(ships(8).map((u) => u.sortieTurns)).toEqual([6]);
-    expect((arrivals?.find((a) => a.wave === 8)?.units ?? []).filter((u) => u.type === "carrier").map((u) => u.sortieTurns)).toEqual([6, 6]);
+  it("Japan's warships never sail home: no Destroyer, Battleship or Carrier of the siege has a sortie (23-survival §4a)", () => {
+    const warships = (arrivals ?? []).filter((a) => a.player === JAPAN).flatMap((a) => a.units).filter((u) => ["destroyer", "battleship", "carrier", "submarine"].includes(u.type));
+    expect(warships.length).toBeGreaterThan(0);
+    expect(warships.every((u) => u.sortieTurns === undefined)).toBe(true);
     // No more than a handful of Destroyers in the whole siege.
     const destroyers = (arrivals ?? []).filter((a) => a.player === JAPAN).flatMap((a) => a.units).filter((u) => u.type === "destroyer");
     expect(destroyers.length).toBeLessThanOrEqual(7);
@@ -181,11 +180,26 @@ describe("Wake Island (23-survival §2)", () => {
     expect(types).toEqual(["carrier", "destroyer", "landingCraft", "supplyShip"]);
   });
 
-  it("Battleships come one more at a time: one in the bombardment of wave 6, two in the second landing (23-survival §3)", () => {
-    const battleships = (wave: number) => (arrivals ?? []).filter((a) => a.wave === wave).flatMap((a) => a.units).filter((u) => u.type === "battleship").length;
-    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map(battleships)).toEqual([0, 0, 0, 0, 0, 1, 0, 0, 2]);
-    // So the first generated wave that brings Battleships brings at most three.
-    expect(start().waveMost?.battleship).toBe(2);
+  it("Battleships come only in the stream, not in any wave (23-survival §4a)", () => {
+    const inWaves = (arrivals ?? []).flatMap((a) => a.units).filter((u) => u.type === "battleship");
+    expect(inWaves).toEqual([]);
+    expect(waveGenerator?.stream?.unit).toEqual({ type: "battleship" });
+  });
+
+  it("the first Battleship comes on day 9, history's bombardment, then one every 4 days, every 3 from wave 10, every 2 from wave 15 and every day from wave 20 (23-survival §4a)", () => {
+    const stream = waveGenerator?.stream;
+    if (!stream) throw new Error("no stream");
+    expect(stream.firstDay).toBe(9);
+    expect([1, 9, 10, 14, 15, 19, 20, 30].map((wave) => streamGap(stream, wave))).toEqual([4, 4, 3, 3, 2, 2, 1, 1]);
+  });
+
+  it("Battleships arrive on days 9 and 13 and are still there when the second landing comes (23-survival §4a)", () => {
+    const { state, events } = play(start(), 15);
+    const days = events.flatMap((e) => (e.type === "unitsArrived" && e.name === "Battleship" ? [e.day] : []));
+    expect(days).toEqual([9, 13]);
+    expect(state.units.filter((u) => u.owner === JAPAN && u.type === "battleship")).toHaveLength(2);
+    // The next is known: due day 17, four days after the second, as wave 9 has come but not wave 10.
+    expect(state.arrivals.find((a) => a.stream)?.day).toBe(17);
   });
 
   it("Bombers come one more at a time after history: the first generated raid brings at most six, one more than wave 7's five (23-survival §4)", () => {

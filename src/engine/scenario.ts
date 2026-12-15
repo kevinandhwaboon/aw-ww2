@@ -9,7 +9,7 @@ import { parseAsciiMap, terrainAt, type Point } from "./map";
 import { MODIFIABLE_STATS, type Modifier, type ModifiableStat } from "./modifiers";
 import { createGame, type CargoSetup, type GameSetup, type PlayerSetup, type UnitSetup } from "./setup";
 import { WAVE_PATTERN_SET_IDS, type WavePatternSetId } from "./data/waves";
-import type { Arrival, ArrivingUnit, ConvoyPlan, Settings, VictoryCondition, WaveEdge, WaveGenerator, WeatherPlan } from "./state";
+import type { Arrival, ArrivingUnit, ConvoyPlan, Settings, StreamGap, StreamPlan, VictoryCondition, WaveEdge, WaveGenerator, WeatherPlan } from "./state";
 
 export interface Scenario {
   readonly id: string;
@@ -191,6 +191,23 @@ function parseConvoy(raw: unknown): ConvoyPlan {
   };
 }
 
+/** The waves' steady stream of capital ships (23-survival §4a). */
+function parseStream(raw: unknown): StreamPlan {
+  const where = "waves stream";
+  if (!isObject(raw)) return fail(`${where}: must be an object`);
+  const gap = (g: unknown, i: number): StreamGap => {
+    if (!isObject(g)) return fail(`${where} gap ${i}: must be an object`);
+    return { fromWave: count(g, "fromWave", `${where} gap ${i}`), days: count(g, "days", `${where} gap ${i}`) };
+  };
+  return {
+    unit: parseArrivingUnit(raw.unit, `${where} unit`),
+    name: text(raw, "name", where),
+    firstDay: count(raw, "firstDay", where),
+    gaps: list(raw, "gaps", where).map(gap),
+    edges: list(raw, "edges", where).map((e, i) => (typeof e === "string" && e.length > 0 ? e : fail(`${where} edge ${i}: must be text`))),
+  };
+}
+
 /** A survival map's endless waves (23-survival §4). */
 function parseWaves(raw: unknown): WaveGenerator {
   const where = "waves";
@@ -208,6 +225,7 @@ function parseWaves(raw: unknown): WaveGenerator {
     edges: list(raw, "edges", where).map(parseEdge),
     ...optionalCounts(raw, ["unitCap", "step"], where),
     ...(raw.convoy === undefined ? {} : { convoy: parseConvoy(raw.convoy) }),
+    ...(raw.stream === undefined ? {} : { stream: parseStream(raw.stream) }),
   };
 }
 

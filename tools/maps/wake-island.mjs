@@ -143,10 +143,8 @@ const raid = (n) => Array.from({ length: n }, () => ({ type: "bomber", sortieTur
 // landing until the carriers come, each raid brings a fighter, so a plane parked on the command post
 // is never safe for long (§6).
 const escort = { type: "fighter", sortieTurns: 2 };
-// Warships covering a landing or a bombardment stay five turns, then sail home (§4); the carriers'
-// escort stays with them.
-const cover = { sortieTurns: 5 };
-const ships = (type, n, extra = {}) => Array.from({ length: n }, () => ({ type, ...extra }));
+// Japan's warships never sail home: they stay until sunk (§4a).
+const ships = (type, n) => Array.from({ length: n }, () => ({ type }));
 // Japan's Landing Craft turn for home once they've put their troops ashore (§5c); the US's stay.
 const craft = (...cargo) => ({ type: "landingCraft", cargo: cargo.map((type) => ({ type })), leavesWhenEmpty: true });
 const usCraft = (...cargo) => ({ type: "landingCraft", cargo: cargo.map((type) => ({ type })) });
@@ -157,26 +155,23 @@ const arrivals = [
   wave(2, 2, "Daily raid", "south", raid(3)),
   // Kajioka's first attempt, beaten off on 11 December: cruisers and destroyers (as Destroyers) and
   // the transports with the naval infantry.
-  wave(3, 3, "The first landing", "south", [...ships("destroyer", 2, cover), craft("infantry", "infantry"), craft("infantry", "infantry")]),
+  wave(3, 3, "The first landing", "south", [...ships("destroyer", 2), craft("infantry", "infantry"), craft("infantry", "infantry")]),
   wave(4, 5, "Raid and submarines", "south", [...raid(3), escort, ...ships("submarine", 2)]),
   wave(5, 7, "Daily raid", "south", [...raid(4), escort]),
-  // Battleships come in one more at a time (§3): one here, two in the second landing, then one more
-  // in each generated wave that brings them (the `ramp` in the pattern data, §4).
-  wave(6, 9, "Raid and bombardment", "south", [...raid(3), escort, ...ships("battleship", 1, cover)]),
+  // The bombardment is the stream's first Battleship, the same day (§4a).
+  wave(6, 9, "Daily raid", "south", [...raid(3), escort]),
   wave(7, 11, "Daily raid", "south", [...raid(5), escort]),
   // Sōryū and Hiryū, detached on the way home from Pearl Harbor, from 21 December.
-  // They sail home after six turns with their escort, as the generated Carrier strikes do (§4, §5c).
+  // They stay until sunk, with their escort and aircraft (§4a).
   wave(8, 13, "Carrier Division 2", "west", [
-    { type: "carrier", cargo: [{ type: "fighter" }, { type: "diveBomber" }], sortieTurns: 6 },
-    { type: "carrier", cargo: [{ type: "fighter" }, { type: "diveBomber" }], sortieTurns: 6 },
-    ...ships("destroyer", 1, { sortieTurns: 6 }),
+    { type: "carrier", cargo: [{ type: "fighter" }, { type: "diveBomber" }] },
+    { type: "carrier", cargo: [{ type: "fighter" }, { type: "diveBomber" }] },
+    ...ships("destroyer", 1),
   ]),
-  // 23 December: about 1,500 naval infantry, three times the first landing, with the heavy cruisers
-  // of Cruiser Division 6 (as Battleships: two of the four, so they come in one at a time) and the
-  // destroyers in support.
+  // 23 December: about 1,500 naval infantry, three times the first landing, with the destroyers in
+  // support. The heavy cruisers of Cruiser Division 6 are the stream's Battleships already there (§4a).
   wave(9, 15, "The second landing", "south", [
-    ...ships("battleship", 2, cover),
-    ...ships("destroyer", 3, cover),
+    ...ships("destroyer", 3),
     craft("infantry", "infantry"), craft("infantry", "infantry"), craft("infantry", "infantry"),
     craft("infantry", "infantry"), craft("infantry", "infantry"), craft("infantry", "assaultInfantry"),
     craft("assaultInfantry", "assaultInfantry"), craft("assaultInfantry", "assaultInfantry"),
@@ -215,6 +210,20 @@ const waves = {
   edges: Object.values(EDGES),
   unitCap: 60,
   convoy: { player: US, fromWave: 13, every: 4, edge: "east", units: [{ type: "supplyShip" }, usCraft("infantry", "infantry")] },
+  // Japan's capital ships, one at a time beside the waves, and they never leave (§4a). The first is
+  // the bombardment of 9 December; the gap between them shrinks as the waves go on, to one a day.
+  stream: {
+    unit: { type: "battleship" },
+    name: "Battleship",
+    firstDay: 9,
+    gaps: [
+      { fromWave: 1, days: 4 },
+      { fromWave: 10, days: 3 },
+      { fromWave: 15, days: 2 },
+      { fromWave: 20, days: 1 },
+    ],
+    edges: ["south", "west", "north", "east"],
+  },
 };
 
 // ---- Build lists ----
@@ -229,6 +238,7 @@ const scenario = {
   id: "wake-island",
   name: "Wake Island",
   description: "December 1941. Four hundred Marines, a dozen Wildcats and six coastal guns hold a coral atoll in the middle of the Pacific. Bombers come from the Marshalls almost every day, then the invasion fleets, then the carriers. Hold the command post as long as you can: the waves never stop, and the real garrison fell on 23 December, day 16.",
+  landscape: "atoll",
   map: rows,
   players: [
     { name: "US", nation: "us", funds: 3000, buildable, facing: "left" },
@@ -254,6 +264,7 @@ const json = JSON.stringify(scenario, null, 2)
   .replace(/\{\s+"pos": (\{[^}]*\}),\s+"owner": (\d+)\s+\}/g, '{ "pos": $1, "owner": $2 }')
   .replace(/\{\s+"type": ("\w+"),\s+"owner": (\d+),\s+"pos": (\{[^}]*\})\s+\}/g, '{ "type": $1, "owner": $2, "pos": $3 }')
   .replace(/\{\s+"type": ("\w+")\s+\}/g, '{ "type": $1 }')
-  .replace(/\{\s+"type": ("\w+"),\s+"sortieTurns": (\d+)\s+\}/g, '{ "type": $1, "sortieTurns": $2 }');
+  .replace(/\{\s+"type": ("\w+"),\s+"sortieTurns": (\d+)\s+\}/g, '{ "type": $1, "sortieTurns": $2 }')
+  .replace(/\{\s+"fromWave": (\d+),\s+"days": (\d+)\s+\}/g, '{ "fromWave": $1, "days": $2 }');
 writeFileSync(out, `${json}\n`);
 console.log(rows.join("\n"));

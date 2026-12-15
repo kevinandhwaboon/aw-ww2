@@ -7,7 +7,7 @@ import { WAVE_PATTERNS, WAVE_PATTERN_SET_IDS, type WavePattern, type WaveUnitEnt
 import { unitProblem } from "./arrivals";
 import { inBounds, type GameMap } from "./map";
 import { nextFloat, type RngState } from "./rng";
-import type { Arrival, ArrivingUnit, ConvoyPlan, GameState, PlayerId, WaveEdge, WaveGenerator } from "./state";
+import type { Arrival, ArrivingUnit, ConvoyPlan, GameState, PlayerId, StreamPlan, WaveEdge, WaveGenerator } from "./state";
 import type { UnitTypeId } from "./data/units";
 import * as stats from "./stats";
 
@@ -64,6 +64,29 @@ export function generatorProblem(generator: WaveGenerator, map: GameMap, playerC
       if (problem) return `convoy: ${problem}`;
     }
   }
+  if (generator.stream) {
+    const problem = streamProblem(generator.stream, generator);
+    if (problem) return `stream: ${problem}`;
+  }
+  return null;
+}
+
+/** Why this stream can't be in a scenario, or null if it can (23-survival §4a). */
+function streamProblem(stream: StreamPlan, generator: WaveGenerator): string | null {
+  const problem = unitProblem(stream.unit);
+  if (problem) return problem;
+  if (stream.unit.sortieTurns !== undefined || stream.unit.leavesWhenEmpty) return "its ships never go home";
+  if (!isWhole(stream.firstDay, 1)) return `"firstDay" must be day 1 or later`;
+  if (stream.gaps.length === 0) return "list at least one gap";
+  for (const [i, gap] of stream.gaps.entries()) {
+    if (!isWhole(gap.days, 1)) return `gap ${i}: "days" must be 1 or more`;
+    if (!isWhole(gap.fromWave, 0)) return `gap ${i}: "fromWave" can't be negative`;
+    const before = stream.gaps[i - 1];
+    if (before && gap.fromWave <= before.fromWave) return `gap ${i}: "fromWave" must rise`;
+  }
+  if (stream.edges.length === 0) return "list at least one edge";
+  const unknown = stream.edges.find((name) => !generator.edges.some((e) => e.name === name));
+  if (unknown !== undefined) return `no edge called ${unknown}`;
   return null;
 }
 
@@ -156,11 +179,16 @@ function buyWave(state: GameState, generator: WaveGenerator, pattern: WavePatter
 /**
  * Makes sure the next wave is known: once no wave of the generator's player is still to come, the
  * next generated wave is added to the arrivals, with the defender's convoy when one is due
- * (23-survival §4). Runs at the start of every turn, after arrivals.
+ * (23-survival §4); and the next ship of the map's stream, if it has one (§4a). Runs at the start of
+ * every turn, after arrivals.
  */
 export function generateWaves(state: GameState): GameState {
   const generator = state.waveGenerator;
   if (!generator) return state;
+  return generateStream(generateNextWave(state, generator), generator);
+}
+
+function generateNextWave(state: GameState, generator: WaveGenerator): GameState {
   const comingWave = state.arrivals.some((a) => a.player === generator.player && a.wave !== undefined && a.wave > state.wave);
   if (comingWave) return state;
   const wave = Math.max(state.wave + 1, generator.firstWave);
@@ -194,6 +222,47 @@ export function generateWaves(state: GameState): GameState {
     waveLastPattern: chosen.item.id,
     ...rampRecord(state, generator, bought.groups.flatMap((g) => g.units)),
   };
+}
+
+/**
+ * The days between one stream ship and the next once this wave has been reached (23-survival §4a):
+ * the gap of the last entry whose `fromWave` has been reached, or the first entry before any has.
+ */
+export function streamGap(stream: StreamPlan, wave: number): number {
+  let days = stream.gaps[0]?.days ?? 1;
+  for (const gap of stream.gaps) if (gap.fromWave <= wave) days = gap.days;
+  return Math.max(1, days);
+}
+
+/**
+ * Makes sure the next stream ship is known (23-survival §4a): once none is still to come, the next is
+ * added to the arrivals, due the gap for the wave reached after the one before it (the stream's first
+ * day for the first), and never on a day that has begun, so no more than one comes a day. Its edge
+ * is picked by the seeded RNG among the stream's edges open for the wave reached.
+ */
+function generateStream(state: GameState, generator: WaveGenerator): GameState {
+  const { stream } = generator;
+  if (!stream || state.arrivals.some((a) => a.stream)) return state;
+  const day = state.streamDay === undefined ? stream.firstDay : Math.max(state.streamDay + streamGap(stream, state.wave), state.day + 1);
+  const edges = openEdges(generator, Math.max(state.wave, 1)).filter((e) => stream.edges.includes(e.name));
+  const chosen = pick(edges, () => 1, state.rng);
+  if (!chosen.item) return { ...state, rng: chosen.rng };
+  const arrival: Arrival = {
+    day,
+    player: generator.player,
+    name: stream.name,
+    from: chosen.item.name,
+    zone: chosen.item.zone,
+    units: [stream.unit],
+    ...(generator.unitCap === undefined ? {} : { unitCap: generator.unitCap }),
+    stream: true,
+  };
+  return { ...state, rng: chosen.rng, arrivals: [...state.arrivals, arrival], streamDay: day };
+}
+
+/** The next stream ship still to come, for the forecast (23-survival §4a). */
+export function nextStream(state: GameState): Arrival | undefined {
+  return state.arrivals.find((a) => a.stream);
 }
 
 /** The unit types a pattern set brings in one more at a time (23-survival §4). */
