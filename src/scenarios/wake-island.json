@@ -378,8 +378,8 @@
       ],
       "from": "south",
       "units": [
-        { "type": "destroyer", "sortieTurns": 5 },
-        { "type": "destroyer", "sortieTurns": 5 },
+        { "type": "destroyer" },
+        { "type": "destroyer" },
         {
           "type": "landingCraft",
           "cargo": [
@@ -571,7 +571,7 @@
       "day": 9,
       "player": 1,
       "wave": 6,
-      "name": "Raid and bombardment",
+      "name": "Daily raid",
       "zone": [
         { "x": 17, "y": 27 },
         { "x": 16, "y": 27 },
@@ -647,8 +647,7 @@
         { "type": "bomber", "sortieTurns": 2 },
         { "type": "bomber", "sortieTurns": 2 },
         { "type": "bomber", "sortieTurns": 2 },
-        { "type": "fighter", "sortieTurns": 2 },
-        { "type": "battleship", "sortieTurns": 5 }
+        { "type": "fighter", "sortieTurns": 2 }
       ]
     },
     {
@@ -806,18 +805,16 @@
           "cargo": [
             { "type": "fighter" },
             { "type": "diveBomber" }
-          ],
-          "sortieTurns": 6
+          ]
         },
         {
           "type": "carrier",
           "cargo": [
             { "type": "fighter" },
             { "type": "diveBomber" }
-          ],
-          "sortieTurns": 6
+          ]
         },
-        { "type": "destroyer", "sortieTurns": 6 }
+        { "type": "destroyer" }
       ]
     },
     {
@@ -897,11 +894,9 @@
       ],
       "from": "south",
       "units": [
-        { "type": "battleship", "sortieTurns": 5 },
-        { "type": "battleship", "sortieTurns": 5 },
-        { "type": "destroyer", "sortieTurns": 5 },
-        { "type": "destroyer", "sortieTurns": 5 },
-        { "type": "destroyer", "sortieTurns": 5 },
+        { "type": "destroyer" },
+        { "type": "destroyer" },
+        { "type": "destroyer" },
         {
           "type": "landingCraft",
           "cargo": [
@@ -1354,6 +1349,38 @@
             { "type": "infantry" }
           ]
         }
+      ]
+    },
+    "stream": {
+      "unit": { "type": "battleship" },
+      "name": "Battleship",
+      "firstDay": 9,
+      "gaps": [
+        { "fromWave": 1, "days": 4 },
+        { "fromWave": 10, "days": 3 },
+        { "fromWave": 15, "days": 2 },
+        { "fromWave": 20, "days": 1 }
+      ],
+      "edges": [
+        "south",
+        "west",
+        "north",
+        "east"
+      ]
+    },
+    "escorts": {
+      "types": [
+        "destroyer",
+        "submarine",
+        "torpedoBoat"
+      ],
+      "cap": 8,
+      "replaceAfterDays": 3,
+      "edges": [
+        "south",
+        "west",
+        "north",
+        "east"
       ]
     }
   }

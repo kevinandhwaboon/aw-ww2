@@ -11,14 +11,14 @@ export interface WaveUnitEntry {
   readonly share: number;
   /** Passengers aboard each one, paid for out of the same share. */
   readonly cargo?: readonly UnitTypeId[];
-  /** Land-based aircraft fly this many turns, then go home (23-survival §5c). */
+  /** Land-based aircraft fly this many turns, then go home (23-survival §5c). Warships never do on Wake (§4a). */
   readonly sortieTurns?: number;
   /** Only in waves from this one on. */
   readonly fromWave?: number;
   /** A transport that turns for home once it has unloaded (23-survival §5c). */
   readonly leavesWhenEmpty?: true;
   /**
-   * Brought in one more at a time (Battleships and Bombers on Wake): a wave has at most one more of this type than the most any wave
+   * Brought in one more at a time (Bombers on Wake): a wave has at most one more of this type than the most any wave
    * has brought so far, scripted or generated (23-survival §4). The share it can't spend is left unspent.
    */
   readonly ramp?: true;
@@ -52,19 +52,10 @@ export interface WavePattern {
 const RAID_SORTIE = 2;
 
 /**
- * Warships covering a landing or a bombardment stay five turns, then sail home, so they don't pile up
- * wave after wave (23-survival §4). A Carrier's escort stays with it.
+ * Japan's waves in the central Pacific (23-survival §4), for Wake Island. Its warships stay until
+ * sunk; its Battleships come in the map's stream, not in the waves (§4a); its Destroyers are held to
+ * the map's escort cap and replaced when sunk, so no wave is made only of them (§4b).
  */
-const SHIP_SORTIE = 5;
-
-/**
- * Carriers stay six turns, then sail home with their escort and whatever aircraft are aboard, so
- * carrier aircraft don't pile up wave after wave (23-survival §4, §5c). Long enough to sail in to
- * their station off the HQ and strike for a few turns.
- */
-const CARRIER_SORTIE = 6;
-
-/** Japan's waves in the central Pacific (23-survival §4), for Wake Island. */
 const PACIFIC: readonly WavePattern[] = [
   {
     id: "raid",
@@ -89,27 +80,13 @@ const PACIFIC: readonly WavePattern[] = [
       {
         edges: ["south", "west"],
         units: [
-          { type: "destroyer", share: 0.15, sortieTurns: SHIP_SORTIE },
+          { type: "destroyer", share: 0.15 },
           { type: "landingCraft", share: 0.5, cargo: ["infantry", "infantry"], leavesWhenEmpty: true },
           // Anti-aircraft ashore, so an aircraft parked on the HQ can't hold it alone (23-survival §6).
           // Enough of the budget for at least one in the smallest landing.
           { type: "landingCraft", share: 0.15, cargo: ["mobileAA", "infantry"], leavesWhenEmpty: true },
           { type: "landingCraft", share: 0.1, cargo: ["assaultInfantry", "mortar"], fromWave: 12, leavesWhenEmpty: true },
           { type: "landingCraft", share: 0.1, cargo: ["lightTank", "infantry"], fromWave: 12, leavesWhenEmpty: true },
-        ],
-      },
-    ],
-  },
-  {
-    id: "bombardment",
-    name: "Bombardment",
-    weight: 2,
-    parts: [
-      {
-        edges: ["south", "west", "north", "east"],
-        units: [
-          { type: "battleship", share: 0.75, sortieTurns: SHIP_SORTIE, ramp: true },
-          { type: "destroyer", share: 0.25, sortieTurns: SHIP_SORTIE },
         ],
       },
     ],
@@ -122,23 +99,9 @@ const PACIFIC: readonly WavePattern[] = [
       {
         edges: ["west", "north"],
         units: [
-          { type: "carrier", share: 0.55, cargo: ["fighter", "diveBomber"], sortieTurns: CARRIER_SORTIE },
-          { type: "carrier", share: 0.3, cargo: ["torpedoBomber", "diveBomber"], sortieTurns: CARRIER_SORTIE },
-          { type: "destroyer", share: 0.15, sortieTurns: CARRIER_SORTIE },
-        ],
-      },
-    ],
-  },
-  {
-    id: "wolfPack",
-    name: "Wolf pack",
-    weight: 1,
-    parts: [
-      {
-        edges: ["south", "west", "north", "east"],
-        units: [
-          { type: "submarine", share: 0.7 },
-          { type: "torpedoBoat", share: 0.3 },
+          { type: "carrier", share: 0.55, cargo: ["fighter", "diveBomber"] },
+          { type: "carrier", share: 0.3, cargo: ["torpedoBomber", "diveBomber"] },
+          { type: "destroyer", share: 0.15 },
         ],
       },
     ],
@@ -153,14 +116,13 @@ const PACIFIC: readonly WavePattern[] = [
       {
         edges: ["south", "west"],
         units: [
-          { type: "destroyer", share: 0.1, sortieTurns: SHIP_SORTIE },
+          { type: "destroyer", share: 0.1 },
           { type: "landingCraft", share: 0.2, cargo: ["infantry", "infantry"], leavesWhenEmpty: true },
           { type: "landingCraft", share: 0.1, cargo: ["assaultInfantry", "lightTank"], leavesWhenEmpty: true },
           { type: "landingCraft", share: 0.1, cargo: ["mobileAA", "infantry"], leavesWhenEmpty: true },
         ],
       },
       { edges: ["south", "west", "north"], units: [{ type: "bomber", share: 0.3, sortieTurns: RAID_SORTIE, ramp: true }] },
-      { edges: ["south", "west", "north", "east"], units: [{ type: "battleship", share: 0.2, sortieTurns: SHIP_SORTIE, ramp: true }] },
     ],
   },
 ];

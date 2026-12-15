@@ -3,10 +3,10 @@ import { apply } from "../src/engine/apply";
 import type { Command, GameEvent } from "../src/engine/commands";
 import type { Point } from "../src/engine/map";
 import { parseScenario } from "../src/engine/scenario";
-import type { GameSetup } from "../src/engine/setup";
-import type { Arrival, ArrivingUnit, GameState, WaveGenerator } from "../src/engine/state";
+import type { GameSetup, UnitSetup } from "../src/engine/setup";
+import type { Arrival, ArrivingUnit, EscortPlan, GameState, StreamPlan, WaveGenerator } from "../src/engine/state";
 import * as stats from "../src/engine/stats";
-import { generateWaves, waveBudget } from "../src/engine/waves";
+import { generateWaves, replaceEscorts, streamGap, waveBudget } from "../src/engine/waves";
 import { waveLines } from "../src/game/objectives";
 import { makeGame } from "./helpers";
 
@@ -134,12 +134,15 @@ describe("Endless waves (23-survival §4)", () => {
     }
   });
 
-  it("waves never enter from an edge before the wave it opens on (23-survival §4)", () => {
+  it("waves never enter from an edge before the wave it opens on, and Japan's waves never from the east: only its Battleships and replacements do (23-survival §4, §4a, §4b)", () => {
     const state = game();
     const japanFromEast = (wave: number) =>
       SEEDS.some((seed) => generated({ ...state, rng: seed }, wave).some((a) => a.player === 1 && a.from === "east"));
-    for (const wave of [1, 6, 14]) expect(japanFromEast(wave)).toBe(false);
-    expect([15, 16, 17, 18].some(japanFromEast)).toBe(true);
+    for (const wave of [1, 6, 14, 15, 18, 25]) expect(japanFromEast(wave)).toBe(false);
+    const replacedFrom = (wave: number) =>
+      SEEDS.map((seed) => replaceEscorts({ ...escorted({ edges: ["east", "north"] }), rng: seed, wave }, [{ type: "destroyer", owner: 1 }]).arrivals.at(-1)?.from);
+    expect(replacedFrom(14).every((from) => from === "north")).toBe(true);
+    expect(replacedFrom(15)).toContain("east");
   });
 
   it("each group of a wave comes from a different edge where it can (23-survival §4)", () => {
@@ -167,35 +170,30 @@ describe("Endless waves (23-survival §4)", () => {
     for (const wave of landings) expect(everyUnit(wave).some((u) => u.cargo?.some((c) => c.type === "mobileAA"))).toBe(true);
   });
 
-  it("Battleships come in one more at a time: a wave brings at most one more than the most any wave has brought so far (23-survival §4)", () => {
-    for (const seed of SEEDS.slice(0, 10)) {
-      let state: GameState = { ...game({ seed }), waveMost: { battleship: 2 } };
-      for (let wave = 10; wave <= 30; wave++) {
-        const before = state.waveMost?.battleship ?? 0;
-        state = generateWaves({ ...state, wave: wave - 1, arrivals: [] });
-        const battleships = everyUnit(state.arrivals.filter((a) => a.player === 1)).filter((u) => u.type === "battleship").length;
-        expect(battleships).toBeLessThanOrEqual(before + 1);
-        expect(state.waveMost?.battleship).toBe(Math.max(before, battleships));
+  it("generated waves bring no Battleships: they come only in the stream, one at a time (23-survival §4a)", () => {
+    const state = game();
+    for (const seed of SEEDS) {
+      for (const wave of [5, 14, 20, 30]) {
+        const units = everyUnit(generated({ ...state, rng: seed }, wave));
+        expect(units.some((u) => u.type === "battleship"), `seed ${seed}, wave ${wave}`).toBe(false);
       }
     }
   });
 
-  it("a Bombardment held back by the Battleship limit doesn't spend the rest on Destroyers (23-survival §4)", () => {
+  it("Japan's endless waves bring no Bombardment and no Wolf pack: Battleships come in the stream, and escorts are capped and replaced (23-survival §4a, §4b)", () => {
     const state = game();
-    const bombardments = SEEDS.map((seed) => generated({ ...state, rng: seed, waveMost: { battleship: 2 } }, 20).filter((a) => a.player === 1)).filter((w) => w[0]?.name === "Bombardment");
-    expect(bombardments.length).toBeGreaterThan(0);
-    for (const wave of bombardments) {
-      const units = everyUnit(wave);
-      expect(units.filter((u) => u.type === "battleship")).toHaveLength(3);
-      const destroyers = units.filter((u) => u.type === "destroyer").reduce((sum, u) => sum + valueOf(state, u), 0);
-      expect(destroyers).toBeLessThanOrEqual(0.25 * waveBudget(GENERATOR, 20) + 16000);
+    for (const seed of SEEDS) {
+      for (const wave of [5, 14, 20]) {
+        const name = generated({ ...state, rng: seed }, wave)[0]?.name;
+        expect(["Air raid", "Landing", "Carrier strike", "Combined assault"]).toContain(name);
+      }
     }
   });
 
-  it("a save from before the Battleship limit has no limit (23-survival §4)", () => {
+  it("a save from before the Bomber limit has no limit (23-survival §4)", () => {
     const old: GameState = { ...game() };
     delete (old as { waveMost?: unknown }).waveMost;
-    const most = Math.max(...SEEDS.map((seed) => everyUnit(generated({ ...old, rng: seed }, 20)).filter((u) => u.type === "battleship").length));
+    const most = Math.max(...SEEDS.map((seed) => everyUnit(generated({ ...old, rng: seed }, 20)).filter((u) => u.type === "bomber").length));
     expect(most).toBeGreaterThan(3);
   });
 
@@ -213,24 +211,20 @@ describe("Endless waves (23-survival §4)", () => {
     }
   });
 
-  it("a generated Carrier strike's Carriers and their escort sail home after six turns (23-survival §4, §5c)", () => {
+  it("a generated wave's warships never sail home: Carriers, Destroyers and Battleships stay until sunk (23-survival §4a)", () => {
     const state = game();
-    const strikes = SEEDS.map((seed) => generated({ ...state, rng: seed }, 12).filter((a) => a.player === 1)).filter((w) => w[0]?.name === "Carrier strike");
-    expect(strikes.length).toBeGreaterThan(0);
-    for (const wave of strikes) {
-      const ships = everyUnit(wave).filter((u) => u.type === "carrier" || u.type === "destroyer");
-      expect(ships.length).toBeGreaterThan(0);
-      expect(ships.every((u) => u.sortieTurns === 6)).toBe(true);
-    }
+    const ships = SEEDS.flatMap((seed) => [12, 15, 20].flatMap((wave) => everyUnit(generated({ ...state, rng: seed }, wave))));
+    const warships = ships.filter((u) => u.type === "carrier" || u.type === "destroyer" || u.type === "battleship");
+    expect(warships.some((u) => u.type === "carrier")).toBe(true);
+    expect(warships.some((u) => u.type === "destroyer")).toBe(true);
+    expect(warships.every((u) => u.sortieTurns === undefined && u.leavesWhenEmpty === undefined)).toBe(true);
   });
 
-  it("Destroyers covering a generated landing or bombardment sail home after five turns, and are a small share of it (23-survival §4)", () => {
+  it("Destroyers are a small share of a generated landing, carrier strike or combined assault (23-survival §4)", () => {
     const state = game();
     for (const seed of SEEDS) {
       const wave = generated({ ...state, rng: seed }, 15).filter((a) => a.player === 1);
-      const units = everyUnit(wave);
-      const destroyers = units.filter((u) => u.type === "destroyer");
-      if (wave[0]?.name !== "Carrier strike") expect(destroyers.every((u) => u.sortieTurns === 5)).toBe(true);
+      const destroyers = everyUnit(wave).filter((u) => u.type === "destroyer");
       expect(destroyers.reduce((sum, u) => sum + valueOf(state, u), 0)).toBeLessThanOrEqual(0.3 * waveBudget(GENERATOR, 15));
     }
   });
@@ -273,6 +267,144 @@ describe("Endless waves (23-survival §4)", () => {
   });
 });
 
+/** Battleships one at a time: every 4 days, 3 from wave 10, 2 from wave 15, 1 from wave 20. */
+const STREAM: StreamPlan = {
+  unit: { type: "battleship" },
+  name: "Battleship",
+  firstDay: 2,
+  gaps: [
+    { fromWave: 1, days: 4 },
+    { fromWave: 10, days: 3 },
+    { fromWave: 15, days: 2 },
+    { fromWave: 20, days: 1 },
+  ],
+  edges: ["north", "south", "east"],
+};
+const streamed = (stream: Partial<StreamPlan> = {}, generator: Partial<WaveGenerator> = {}) =>
+  game({ waveGenerator: { ...GENERATOR, ...generator, stream: { ...STREAM, ...stream } } });
+const streamArrivals = (state: GameState) => state.arrivals.filter((a) => a.stream);
+/** The stream ship scheduled next, as if the one due on `last` had just arrived with this wave reached on this day. */
+const nextShip = (state: GameState, last: number, wave: number, day: number) =>
+  streamArrivals(generateWaves({ ...state, day, wave, streamDay: last, arrivals: [] }))[0];
+
+describe("The capital-ship stream (23-survival §4a)", () => {
+  it("the first stream ship is known from the start of the game, due on the stream's first day (23-survival §4a)", () => {
+    const state = streamed();
+    expect(streamArrivals(state)).toHaveLength(1);
+    expect(streamArrivals(state)[0]).toMatchObject({ day: 2, player: 1, name: "Battleship", units: [{ type: "battleship" }] });
+    expect(streamArrivals(state)[0]?.wave).toBeUndefined();
+  });
+
+  it("each stream ship is due a gap after the one before, the gap shrinking as the waves go on, to one a day (23-survival §4a)", () => {
+    expect([1, 9, 10, 14, 15, 19, 20, 40].map((wave) => streamGap(STREAM, wave))).toEqual([4, 4, 3, 3, 2, 2, 1, 1]);
+    const state = streamed();
+    expect([9, 10, 15, 25].map((wave) => nextShip(state, 30, wave, 30)?.day)).toEqual([34, 33, 32, 31]);
+  });
+
+  it("stream ships come one at a time: the next is scheduled only once the one before has arrived (23-survival §4a)", () => {
+    const state = streamed();
+    const again = generateWaves(generateWaves(state));
+    expect(streamArrivals(again)).toEqual(streamArrivals(state));
+  });
+
+  it("never more than one stream ship a day: one that came late pushes the next to a later day (23-survival §4a)", () => {
+    // Due on day 20 but held back by the unit cap until day 25: the next is on day 26, not day 21.
+    expect(nextShip(streamed(), 20, 25, 25)?.day).toBe(26);
+  });
+
+  it("a stream ship arrives on its day and never sails home (23-survival §4a)", () => {
+    const state = streamed({ gaps: [{ fromWave: 1, days: 2 }] }, { firstDay: 50 });
+    const { state: after, events } = play(state, 9);
+    const battleships = after.units.filter((u) => u.owner === 1 && u.type === "battleship");
+    expect(battleships).toHaveLength(4);
+    expect(battleships.every((u) => u.sortie === undefined && u.homeward === undefined)).toBe(true);
+    const days = events.flatMap((e) => (e.type === "unitsArrived" && e.name === "Battleship" ? [e.day] : []));
+    expect(days).toEqual([2, 4, 6, 8]);
+    expect(events.some((e) => e.type === "unitHomeward" || e.type === "unitLeft")).toBe(false);
+  });
+
+  it("a stream ship comes only from the waves' edges that are open (23-survival §4a)", () => {
+    for (const seed of SEEDS) {
+      const state = { ...streamed({ edges: ["north", "east"] }), rng: seed };
+      expect(nextShip(state, 10, 14, 10)?.from).toBe("north");
+      expect(["north", "east"]).toContain(nextShip(state, 10, 15, 10)?.from);
+    }
+  });
+});
+
+/** At most 2 Destroyers, Submarines and Torpedo Boats; each one lost replaced 3 days later. */
+const ESCORTS: EscortPlan = { types: ["destroyer", "submarine", "torpedoBoat"], cap: 2, replaceAfterDays: 3, edges: ["north", "south", "east"] };
+const escorted = (escorts: Partial<EscortPlan> = {}, units: readonly UnitSetup[] = [{ type: "infantry", owner: 0, pos: P(5, 2) }]) =>
+  makeGame(ROWS, units, setup({ waveGenerator: { ...GENERATOR, escorts: { ...ESCORTS, ...escorts } } }));
+const isEscort = (u: { readonly type: string }) => u.type === "destroyer" || u.type === "submarine" || u.type === "torpedoBoat";
+const landings = (state: GameState, wave: number) =>
+  SEEDS.map((seed) => generated({ ...state, rng: seed }, wave).filter((a) => a.player === 1)).filter((w) => w[0]?.name === "Landing");
+
+describe("Escorts: capped, and replaced when lost (23-survival §4b)", () => {
+  it("a wave buys escorts only up to the cap, counting those already on the map (23-survival §4b)", () => {
+    const state = escorted({}, [{ type: "infantry", owner: 0, pos: P(5, 2) }, { type: "destroyer", owner: 1, pos: P(0, 0) }]);
+    const waves = landings(state, 20);
+    expect(waves.length).toBeGreaterThan(0);
+    for (const wave of waves) expect(everyUnit(wave).filter(isEscort).length).toBeLessThanOrEqual(1);
+    // Without the cap the same waves bring more.
+    expect(Math.max(...landings(game(), 20).map((w) => everyUnit(w).filter(isEscort).length))).toBeGreaterThan(1);
+  });
+
+  it("escorts on the way count toward the cap too (23-survival §4b)", () => {
+    const state = escorted();
+    const coming: Arrival = { day: 30, player: 1, name: "Replacement", from: "north", zone: row(0), units: [{ type: "destroyer" }, { type: "submarine" }] };
+    const next = generateWaves({ ...state, wave: 19, arrivals: [coming] });
+    expect(everyUnit(next.arrivals.filter((a) => a.wave === 20)).filter(isEscort)).toEqual([]);
+  });
+
+  it("the budget escorts can't use buys more of the wave's other units (23-survival §4b)", () => {
+    const full = escorted({ cap: 0 });
+    for (const seed of SEEDS) {
+      const capped = generated({ ...full, rng: seed }, 20);
+      const free = generated({ ...game(), rng: seed }, 20);
+      if (capped[0]?.name !== "Landing" || free[0]?.name !== "Landing") continue;
+      const craft = (w: Arrival[]) => everyUnit(w).filter((u) => u.type === "landingCraft").length;
+      expect(everyUnit(capped).filter(isEscort)).toEqual([]);
+      expect(craft(capped)).toBeGreaterThan(craft(free));
+    }
+  });
+
+  it("an escort sunk is replaced by one of the same type, due three days later from one of the plan's edges (23-survival §4b)", () => {
+    const state = escorted({}, [
+      { type: "destroyer", owner: 0, pos: P(1, 1) },
+      { type: "destroyer", owner: 1, pos: P(2, 1), hp: 5 },
+    ]);
+    const ours = state.units.find((u) => u.owner === 0);
+    const theirs = state.units.find((u) => u.owner === 1);
+    if (!ours || !theirs) throw new Error("missing unit");
+    const result = apply(state, { type: "move", unitId: ours.id, path: [], action: { type: "attack", target: theirs.id } });
+    if (!result.ok) throw new Error(result.message);
+    expect(result.state.units.some((u) => u.id === theirs.id)).toBe(false);
+    const replacement = result.state.arrivals.find((a) => a.name === "Replacement");
+    expect(replacement).toMatchObject({ day: state.day + 3, player: 1, units: [{ type: "destroyer" }] });
+    expect(["north", "south"]).toContain(replacement?.from);
+  });
+
+  it("only the waves' player's escorts are replaced: not its Battleships, nor the defender's ships (23-survival §4b)", () => {
+    const state = escorted();
+    const after = replaceEscorts(state, [
+      { type: "battleship", owner: 1 },
+      { type: "destroyer", owner: 0 },
+      { type: "submarine", owner: 1 },
+    ]);
+    const added = after.arrivals.filter((a) => a.name === "Replacement");
+    expect(added.map((a) => a.units)).toEqual([[{ type: "submarine" }]]);
+  });
+
+  it("an escort that would go over the cap on the map waits for room (23-survival §4b)", () => {
+    const state = escorted({ cap: 1 }, [{ type: "infantry", owner: 0, pos: P(5, 2) }, { type: "destroyer", owner: 1, pos: P(0, 0) }]);
+    const due: Arrival = { day: 1, player: 1, name: "Replacement", from: "north", zone: row(0), units: [{ type: "destroyer" }] };
+    const { state: after } = play({ ...state, arrivals: [due] }, 1);
+    expect(after.units.filter((u) => u.owner === 1 && u.type === "destroyer")).toHaveLength(1);
+    expect(after.arrivals.some((a) => a.name === "Replacement")).toBe(true);
+  });
+});
+
 describe("The wave forecast (23-survival §4)", () => {
   it("the HUD shows the wave reached and the next wave's day, kind and edge (23-survival §4)", () => {
     const next: Arrival = { day: 7, player: 1, wave: 5, name: "Air raid", from: "south", zone: row(5), units: [{ type: "bomber" }] };
@@ -284,6 +416,13 @@ describe("The wave forecast (23-survival §4)", () => {
     const group = (from: string): Arrival => ({ day: 9, player: 1, wave: 6, name: "Combined assault", from, zone: row(5), units: [{ type: "bomber" }] });
     const state = { ...game(), wave: 5, arrivals: [group("south"), group("west"), group("north")] };
     expect(waveLines(state)[0]?.text).toBe("Wave 5 · Next: day 9, Combined assault from the south, west and north");
+  });
+
+  it("the HUD also shows the day and edge of the next stream ship (23-survival §4a)", () => {
+    const next: Arrival = { day: 7, player: 1, wave: 5, name: "Air raid", from: "south", zone: row(5), units: [{ type: "bomber" }] };
+    const ship: Arrival = { day: 9, player: 1, name: "Battleship", from: "west", zone: column(0), units: [{ type: "battleship" }], stream: true };
+    const state = { ...game(), wave: 4, arrivals: [next, ship] };
+    expect(waveLines(state)).toEqual([{ player: 1, text: "Wave 4 · Next: day 7, Air raid from the south · Battleship: day 9 from the west" }]);
   });
 
   it("a map without waves shows no wave line (23-survival §4)", () => {
@@ -316,5 +455,23 @@ describe("Waves in scenario files (23-survival §4)", () => {
     expect(() => parseScenario(scenario({ ...WAVES, edges: [{ name: "east", zone: column(11), fromWave: 15 }] }))).toThrow(/no edge is open/);
     expect(() => parseScenario(scenario({ ...WAVES, convoy: { ...GENERATOR.convoy, edge: "nowhere" } }))).toThrow(/convoy/);
     expect(() => parseScenario(scenario({ ...WAVES, everyDays: 0 }))).toThrow(/everyDays/);
+  });
+
+  it("a scenario file can describe a stream of capital ships beside its waves (23-survival §4a)", () => {
+    expect(parseScenario(scenario({ ...WAVES, stream: STREAM })).setup.waveGenerator?.stream).toEqual(STREAM);
+  });
+
+  it("a scenario file can cap the waves' escorts and have them replaced, and is refused if a replacement is due in under a day or from an edge that isn't there (23-survival §4b)", () => {
+    expect(parseScenario(scenario({ ...WAVES, escorts: ESCORTS })).setup.waveGenerator?.escorts).toEqual(ESCORTS);
+    expect(() => parseScenario(scenario({ ...WAVES, escorts: { ...ESCORTS, replaceAfterDays: 0 } }))).toThrow(/replaceAfterDays/);
+    expect(() => parseScenario(scenario({ ...WAVES, escorts: { ...ESCORTS, edges: ["nowhere"] } }))).toThrow(/nowhere/);
+    expect(() => parseScenario(scenario({ ...WAVES, escorts: { ...ESCORTS, types: ["spaceship"] } }))).toThrow(/spaceship/);
+  });
+
+  it("a scenario file is refused if its stream's ships go home, a gap is under a day, or it names an edge that isn't there (23-survival §4a)", () => {
+    expect(() => parseScenario(scenario({ ...WAVES, stream: { ...STREAM, unit: { type: "battleship", sortieTurns: 5 } } }))).toThrow(/never go home/);
+    expect(() => parseScenario(scenario({ ...WAVES, stream: { ...STREAM, gaps: [{ fromWave: 1, days: 0 }] } }))).toThrow(/days/);
+    expect(() => parseScenario(scenario({ ...WAVES, stream: { ...STREAM, edges: ["nowhere"] } }))).toThrow(/nowhere/);
+    expect(() => parseScenario(scenario({ ...WAVES, stream: { ...STREAM, gaps: [] } }))).toThrow(/gap/);
   });
 });

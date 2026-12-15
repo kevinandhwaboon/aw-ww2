@@ -7,7 +7,8 @@ import { WAVE_PATTERNS, WAVE_PATTERN_SET_IDS, type WavePattern, type WaveUnitEnt
 import { unitProblem } from "./arrivals";
 import { inBounds, type GameMap } from "./map";
 import { nextFloat, type RngState } from "./rng";
-import type { Arrival, ArrivingUnit, ConvoyPlan, GameState, PlayerId, WaveEdge, WaveGenerator } from "./state";
+import type { Loss } from "./losses";
+import type { Arrival, ArrivingUnit, ConvoyPlan, EscortPlan, GameState, PlayerId, StreamPlan, WaveEdge, WaveGenerator } from "./state";
 import type { UnitTypeId } from "./data/units";
 import * as stats from "./stats";
 
@@ -64,6 +65,86 @@ export function generatorProblem(generator: WaveGenerator, map: GameMap, playerC
       if (problem) return `convoy: ${problem}`;
     }
   }
+  if (generator.stream) {
+    const problem = streamProblem(generator.stream, generator);
+    if (problem) return `stream: ${problem}`;
+  }
+  if (generator.escorts) {
+    const problem = escortProblem(generator.escorts, generator);
+    if (problem) return `escorts: ${problem}`;
+  }
+  return null;
+}
+
+/** Why this escort plan can't be in a scenario, or null if it can (23-survival §4b). */
+function escortProblem(escorts: EscortPlan, generator: WaveGenerator): string | null {
+  if (escorts.types.length === 0) return "list at least one unit type";
+  if (!isWhole(escorts.cap, 0)) return `"cap" can't be negative`;
+  if (!isWhole(escorts.replaceAfterDays, 1)) return `"replaceAfterDays" must be 1 or more`;
+  if (escorts.edges.length === 0) return "list at least one edge";
+  const unknown = escorts.edges.find((name) => !generator.edges.some((e) => e.name === name));
+  if (unknown !== undefined) return `no edge called ${unknown}`;
+  return null;
+}
+
+/**
+ * How many of the waves' escorts the attacker has (23-survival §4b): on the map, and still to arrive,
+ * so a wave never buys escorts that would take it over the cap when they come.
+ */
+export function escortCount(state: GameState, generator: WaveGenerator, escorts: EscortPlan): number {
+  const isEscort = (type: UnitTypeId) => escorts.types.includes(type);
+  const onMap = state.units.filter((u) => u.owner === generator.player && isEscort(u.type)).length;
+  const coming = state.arrivals.filter((a) => a.player === generator.player).flatMap((a) => a.units).filter((u) => isEscort(u.type)).length;
+  return onMap + coming;
+}
+
+/**
+ * Each of the attacker's escorts lost to this command is replaced (23-survival §4b): one of the same
+ * type is due `replaceAfterDays` days from today, from one of the plan's open edges picked by the
+ * seeded RNG. It takes the lost one's place under the cap.
+ */
+export function replaceEscorts(state: GameState, lost: readonly Loss[]): GameState {
+  const generator = state.waveGenerator;
+  const escorts = generator?.escorts;
+  if (!generator || !escorts) return state;
+  const sunk = lost.filter((u) => u.owner === generator.player && escorts.types.includes(u.type));
+  if (sunk.length === 0) return state;
+  const edges = openEdges(generator, Math.max(state.wave, 1)).filter((e) => escorts.edges.includes(e.name));
+  let rng = state.rng;
+  const added: Arrival[] = [];
+  for (const unit of sunk) {
+    const chosen = pick(edges, () => 1, rng);
+    rng = chosen.rng;
+    if (!chosen.item) continue;
+    added.push({
+      day: state.day + escorts.replaceAfterDays,
+      player: generator.player,
+      name: "Replacement",
+      from: chosen.item.name,
+      zone: chosen.item.zone,
+      units: [{ type: unit.type }],
+      ...(generator.unitCap === undefined ? {} : { unitCap: generator.unitCap }),
+    });
+  }
+  return { ...state, rng, arrivals: [...state.arrivals, ...added] };
+}
+
+/** Why this stream can't be in a scenario, or null if it can (23-survival §4a). */
+function streamProblem(stream: StreamPlan, generator: WaveGenerator): string | null {
+  const problem = unitProblem(stream.unit);
+  if (problem) return problem;
+  if (stream.unit.sortieTurns !== undefined || stream.unit.leavesWhenEmpty) return "its ships never go home";
+  if (!isWhole(stream.firstDay, 1)) return `"firstDay" must be day 1 or later`;
+  if (stream.gaps.length === 0) return "list at least one gap";
+  for (const [i, gap] of stream.gaps.entries()) {
+    if (!isWhole(gap.days, 1)) return `gap ${i}: "days" must be 1 or more`;
+    if (!isWhole(gap.fromWave, 0)) return `gap ${i}: "fromWave" can't be negative`;
+    const before = stream.gaps[i - 1];
+    if (before && gap.fromWave <= before.fromWave) return `gap ${i}: "fromWave" must rise`;
+  }
+  if (stream.edges.length === 0) return "list at least one edge";
+  const unknown = stream.edges.find((name) => !generator.edges.some((e) => e.name === name));
+  if (unknown !== undefined) return `no edge called ${unknown}`;
   return null;
 }
 
@@ -120,21 +201,30 @@ function buyWave(state: GameState, generator: WaveGenerator, pattern: WavePatter
     const limit = (state.waveMost[type] ?? 0) + 1;
     return limit - entries.reduce((sum, e) => sum + (e.entry.type === type && e.entry.ramp ? e.count : 0), 0);
   };
+  // Escorts are held to the cap, counting those on the map and on the way (23-survival §4b).
+  const { escorts } = generator;
+  const isEscort = (type: UnitTypeId) => escorts?.types.includes(type) ?? false;
+  const escortsBefore = escorts ? escortCount(state, generator, escorts) : 0;
+  const escortRoom = () =>
+    escorts ? escorts.cap - escortsBefore - entries.reduce((sum, e) => sum + (isEscort(e.entry.type) ? e.count : 0), 0) : Infinity;
   const totalShare = entries.reduce((sum, e) => sum + e.entry.share, 0);
   let left = budget;
   for (const e of entries) {
     const afford = totalShare > 0 ? Math.floor((budget * e.entry.share) / totalShare / e.price) : 0;
-    e.count = e.entry.ramp ? Math.min(afford, Math.max(0, room(e.entry.type))) : afford;
+    let count = e.entry.ramp ? Math.min(afford, Math.max(0, room(e.entry.type))) : afford;
     // When the limit holds a ramped entry back, the rest of its share is left unspent, not spent on
     // more of the others.
-    const held = e.count < afford;
-    left -= held ? (budget * e.entry.share) / totalShare : e.count * e.price;
+    const rampHeld = count < afford;
+    // But escorts held back by their cap leave their share to buy more of the wave's other units.
+    if (isEscort(e.entry.type)) count = Math.min(count, Math.max(0, escortRoom()));
+    e.count = count;
+    left -= rampHeld ? (budget * e.entry.share) / totalShare : e.count * e.price;
   }
   const byShare = [...entries].sort((a, b) => b.entry.share - a.entry.share);
   for (let bought = true; bought; ) {
     bought = false;
     for (const e of byShare) {
-      if (e.price > left || (e.entry.ramp && room(e.entry.type) <= 0)) continue;
+      if (e.price > left || (e.entry.ramp && room(e.entry.type) <= 0) || (isEscort(e.entry.type) && escortRoom() <= 0)) continue;
       e.count++;
       left -= e.price;
       bought = true;
@@ -156,11 +246,16 @@ function buyWave(state: GameState, generator: WaveGenerator, pattern: WavePatter
 /**
  * Makes sure the next wave is known: once no wave of the generator's player is still to come, the
  * next generated wave is added to the arrivals, with the defender's convoy when one is due
- * (23-survival §4). Runs at the start of every turn, after arrivals.
+ * (23-survival §4); and the next ship of the map's stream, if it has one (§4a). Runs at the start of
+ * every turn, after arrivals.
  */
 export function generateWaves(state: GameState): GameState {
   const generator = state.waveGenerator;
   if (!generator) return state;
+  return generateStream(generateNextWave(state, generator), generator);
+}
+
+function generateNextWave(state: GameState, generator: WaveGenerator): GameState {
   const comingWave = state.arrivals.some((a) => a.player === generator.player && a.wave !== undefined && a.wave > state.wave);
   if (comingWave) return state;
   const wave = Math.max(state.wave + 1, generator.firstWave);
@@ -194,6 +289,47 @@ export function generateWaves(state: GameState): GameState {
     waveLastPattern: chosen.item.id,
     ...rampRecord(state, generator, bought.groups.flatMap((g) => g.units)),
   };
+}
+
+/**
+ * The days between one stream ship and the next once this wave has been reached (23-survival §4a):
+ * the gap of the last entry whose `fromWave` has been reached, or the first entry before any has.
+ */
+export function streamGap(stream: StreamPlan, wave: number): number {
+  let days = stream.gaps[0]?.days ?? 1;
+  for (const gap of stream.gaps) if (gap.fromWave <= wave) days = gap.days;
+  return Math.max(1, days);
+}
+
+/**
+ * Makes sure the next stream ship is known (23-survival §4a): once none is still to come, the next is
+ * added to the arrivals, due the gap for the wave reached after the one before it (the stream's first
+ * day for the first), and never on a day that has begun, so no more than one comes a day. Its edge
+ * is picked by the seeded RNG among the stream's edges open for the wave reached.
+ */
+function generateStream(state: GameState, generator: WaveGenerator): GameState {
+  const { stream } = generator;
+  if (!stream || state.arrivals.some((a) => a.stream)) return state;
+  const day = state.streamDay === undefined ? stream.firstDay : Math.max(state.streamDay + streamGap(stream, state.wave), state.day + 1);
+  const edges = openEdges(generator, Math.max(state.wave, 1)).filter((e) => stream.edges.includes(e.name));
+  const chosen = pick(edges, () => 1, state.rng);
+  if (!chosen.item) return { ...state, rng: chosen.rng };
+  const arrival: Arrival = {
+    day,
+    player: generator.player,
+    name: stream.name,
+    from: chosen.item.name,
+    zone: chosen.item.zone,
+    units: [stream.unit],
+    ...(generator.unitCap === undefined ? {} : { unitCap: generator.unitCap }),
+    stream: true,
+  };
+  return { ...state, rng: chosen.rng, arrivals: [...state.arrivals, arrival], streamDay: day };
+}
+
+/** The next stream ship still to come, for the forecast (23-survival §4a). */
+export function nextStream(state: GameState): Arrival | undefined {
+  return state.arrivals.find((a) => a.stream);
 }
 
 /** The unit types a pattern set brings in one more at a time (23-survival §4). */
