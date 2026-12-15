@@ -53,7 +53,8 @@ const RAID_SORTIE = 2;
 
 /**
  * Japan's waves in the central Pacific (23-survival §4), for Wake Island. Its warships stay until
- * sunk; its Battleships come in the map's stream, not in the waves (§4a).
+ * sunk; its Battleships come in the map's stream, not in the waves (§4a); its Destroyers are held to
+ * the map's escort cap and replaced when sunk, so no wave is made only of them (§4b).
  */
 const PACIFIC: readonly WavePattern[] = [
   {
@@ -91,20 +92,6 @@ const PACIFIC: readonly WavePattern[] = [
     ],
   },
   {
-    id: "bombardment",
-    name: "Bombardment",
-    weight: 2,
-    parts: [
-      {
-        edges: ["south", "west", "north", "east"],
-        units: [
-          // Battleships come only in the stream, one at a time (23-survival §4a).
-          { type: "destroyer", share: 1 },
-        ],
-      },
-    ],
-  },
-  {
     id: "carrierStrike",
     name: "Carrier strike",
     weight: 2,
@@ -115,20 +102,6 @@ const PACIFIC: readonly WavePattern[] = [
           { type: "carrier", share: 0.55, cargo: ["fighter", "diveBomber"] },
           { type: "carrier", share: 0.3, cargo: ["torpedoBomber", "diveBomber"] },
           { type: "destroyer", share: 0.15 },
-        ],
-      },
-    ],
-  },
-  {
-    id: "wolfPack",
-    name: "Wolf pack",
-    weight: 1,
-    parts: [
-      {
-        edges: ["south", "west", "north", "east"],
-        units: [
-          { type: "submarine", share: 0.7 },
-          { type: "torpedoBoat", share: 0.3 },
         ],
       },
     ],
@@ -150,7 +123,6 @@ const PACIFIC: readonly WavePattern[] = [
         ],
       },
       { edges: ["south", "west", "north"], units: [{ type: "bomber", share: 0.3, sortieTurns: RAID_SORTIE, ramp: true }] },
-      { edges: ["south", "west", "north", "east"], units: [{ type: "destroyer", share: 0.2 }] },
     ],
   },
 ];

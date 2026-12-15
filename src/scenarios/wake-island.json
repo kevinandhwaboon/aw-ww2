@@ -1367,6 +1367,21 @@
         "north",
         "east"
       ]
+    },
+    "escorts": {
+      "types": [
+        "destroyer",
+        "submarine",
+        "torpedoBoat"
+      ],
+      "cap": 8,
+      "replaceAfterDays": 3,
+      "edges": [
+        "south",
+        "west",
+        "north",
+        "east"
+      ]
     }
   }
 }

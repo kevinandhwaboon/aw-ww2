@@ -202,6 +202,28 @@ describe("Wake Island (23-survival §2)", () => {
     expect(state.arrivals.find((a) => a.stream)?.day).toBe(17);
   });
 
+  it("Japan has at most 8 escorts, Destroyers, Submarines and Torpedo Boats, each replaced three days after it's sunk (23-survival §4b)", () => {
+    expect(waveGenerator?.escorts).toMatchObject({ types: ["destroyer", "submarine", "torpedoBoat"], cap: 8, replaceAfterDays: 3 });
+    // History's waves bring exactly that: 6 Destroyers and 2 Submarines.
+    const escorts = (arrivals ?? []).filter((a) => a.player === JAPAN).flatMap((a) => a.units).filter((u) => ["destroyer", "submarine", "torpedoBoat"].includes(u.type));
+    expect(escorts).toHaveLength(8);
+  });
+
+  it("with all 8 escorts still afloat, the first endless wave brings none (23-survival §4b)", () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const { state } = play(createGame({ ...wake.setup, seed }), 15);
+      const wave10 = state.arrivals.filter((a) => a.wave === 10).flatMap((a) => a.units);
+      expect(wave10.length).toBeGreaterThan(0);
+      expect(wave10.filter((u) => ["destroyer", "submarine", "torpedoBoat"].includes(u.type))).toEqual([]);
+    }
+  });
+
+  it("Japan's Landing Craft still sail home once they've unloaded (23-survival §5c)", () => {
+    const craft = (arrivals ?? []).filter((a) => a.player === JAPAN).flatMap((a) => a.units).filter((u) => u.type === "landingCraft");
+    expect(craft.length).toBeGreaterThan(0);
+    expect(craft.every((u) => u.leavesWhenEmpty === true)).toBe(true);
+  });
+
   it("Bombers come one more at a time after history: the first generated raid brings at most six, one more than wave 7's five (23-survival §4)", () => {
     expect(start().waveMost?.bomber).toBe(5);
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {

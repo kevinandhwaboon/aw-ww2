@@ -80,6 +80,14 @@ function canArriveOn(state: GameState, unit: ArrivingUnit, pos: Point, owner: Pl
   return terrain !== undefined && stats.moveCost(state, probe, terrain) !== null;
 }
 
+/** An escort of the waves' player that would take it over its escort cap on the map (23-survival §4b). */
+function overEscortCap(state: GameState, player: PlayerId, unit: ArrivingUnit): boolean {
+  const generator = state.waveGenerator;
+  const escorts = generator?.escorts;
+  if (!generator || !escorts || generator.player !== player || !escorts.types.includes(unit.type)) return false;
+  return state.units.filter((u) => u.owner === player && escorts.types.includes(u.type)).length >= escorts.cap;
+}
+
 /**
  * At the start of the current player's turn, after it has readied its units: everything due for this
  * player by today comes onto the map, each unit on the first free square of its zone that it can
@@ -105,7 +113,7 @@ export function arriveUnits(state: GameState, events: GameEvent[]): GameState {
       const caps = [current.settings.unitCap, arrival.unitCap ?? null].filter((c) => c !== null);
       const cap = caps.length > 0 ? Math.min(...caps) : null;
       const pos = arrival.zone.find((p) => canArriveOn(current, setup, p, player));
-      if (!pos || (cap !== null && fielded(current, player) + size(setup) > cap)) {
+      if (!pos || (cap !== null && fielded(current, player) + size(setup) > cap) || overEscortCap(current, player, setup)) {
         waiting.push(setup);
         continue;
       }

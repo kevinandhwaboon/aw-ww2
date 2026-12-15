@@ -1,7 +1,7 @@
 # Topic Doc 23: Survival
 
 **Status:** v0 decided 2026-11-20, at the developer's request: the developer answered the six open choices (§10). Built 2026-11-20 and 21 in four milestones (§9): the engine rules, the wave generator, the Wake Island map with the Survival screens, and Japan's plan with a first tuning. Balance needs checking by play (§8).
-**Last updated:** 2026-12-15 (Japan's warships never sail home; Battleships come one at a time in their own stream, the gap shrinking to one a day, §4a)
+**Last updated:** 2026-12-15 (Japan's warships never sail home; Battleships come one at a time in their own stream, the gap shrinking to one a day, §4a; at most 8 escorts, each replaced three days after it's sunk, and no more Bombardment or Wolf pack waves, §4b)
 **Depends on:** 00-master-design.md (§8), 01-units.md, 04-economy-production.md (§8 victory conditions, §8a losses), 05-supply-transport.md, 09-ai.md (§4k map plans), 19-fog-of-war.md, 22-campaign.md (title screen, tuning by self-play). **Feeds:** 04-economy §8 (`rout` limited to one side), 09-ai (the waves' plan), 11-tech-setup (milestones, §9).
 
 ---
@@ -103,22 +103,22 @@ After the second landing, history ends and the waves keep coming, **a new wave e
 |---|---|---|
 | Raid | Bombers, with Fighters from wave 12 | South or west |
 | Landing | Destroyers and Landing Craft full of foot soldiers, one with a Mobile AA (Mortar Teams and Light Tanks from wave 12) | South or west |
-| Bombardment | Destroyers (Battleships come in the stream, §4a) | Any but east |
 | Carrier strike | Carriers with full decks, and Destroyers | West or north |
-| Wolf pack | Submarines and Torpedo Boats, hunting ships | Any |
-| Combined (from wave 14) | A landing with a raid and a bombardment by Destroyers together, from different edges | Two of the above |
+| Combined (from wave 14) | A landing with a raid together, from different edges | Two of the above |
+
+- **No Bombardment or Wolf pack since 2026-12-15 (§4b):** they were made only of Battleships, Destroyers, Submarines and Torpedo Boats. Battleships now come in the stream (§4a), and the other three are capped and replaced (§4b), so these waves would come empty once the cap is full. The Combined assault's bombardment group went with them.
 
 - **One more at a time (2026-11-29):** a wave brings at most one more of a `ramp` type than the most any wave has brought so far, scripted or generated. When the limit holds an entry back, the rest of its share of the budget is left unspent. As built: entries marked `ramp` in the pattern data; the record is `GameState.waveMost`, counted from the scripted waves when the game starts and updated as each wave is generated. Saves from before it have no record and no limit. It first applied to Battleships; since 2026-12-15 Battleships come only in the stream (§4a) and the limit applies to Bombers alone.
 - **Bombers too (2026-11-29, at the developer's request: "by around day 20 there are just too many bombers").** History's raids peak at 5 Bombers (wave 7), and the first generated Air raid brought 8–12; since a raid's Bombers are still flying when the next wave arrives two days later, close to 20 could be over the atoll at once. Bombers now come one more at a time under the same rule, counting from wave 7's 5: the first generated raid has at most 6, the next at most 7. The Bomber entries of the Air raid and the Combined assault are marked `ramp`. Fighters in raids, and the Dive and Torpedo Bombers aboard Carriers, aren't limited.
 - **A break after every wave with Bombers (2026-11-29, at the developer's request: "there's just one wave where there's nothing the player can do").** An Air raid or a Combined assault is never followed straight away by another: patterns with the same `spacing` in the data (`"bombers"` on both) aren't picked for two waves in a row. Before, two or three raids could come back to back, and Bombers then struck on up to six Japanese turns running, with no time to rebuild anti-aircraft. As built, the record is `GameState.waveLastPattern`; saves from before it have none, so their next wave can be anything.
-- **Edges:** each edge has its entry squares in the map data (sea squares for ships, any edge square for aircraft). The east edge, the US's supply route, opens to Japan from wave 15.
+- **Edges:** each edge has its entry squares in the map data (sea squares for ships, any edge square for aircraft). The east edge, the US's supply route, opens to Japan from wave 15. Since 2026-12-15 no remaining pattern uses it, so only the Battleships (§4a) and replacements (§4b) come that way.
 - **US convoys:** every fourth endless wave (13, 17, 21 …), a US convoy arrives on the east edge the same day: a Supply Ship and a Landing Craft with 2 Infantry. Japan's submarines and raiders will go for it.
 - **Unit cap:** Japan has at most 60 units on the map. A wave's units that would go over wait and arrive with the next wave, still counted in the wave they belong to.
 - The HUD always shows **the next wave**: its day, its name or pattern and its edge, like the weather forecast (12-weather §5).
 
 ### As built (milestone S2)
 
-- **Since 2026-11-22:** Destroyers have a smaller share of each wave (Landing 15%, was 30%; Carrier strike 15%, was 25%; Combined 10%, was 15%). **Since 2026-12-15** the Bombardment is all Destroyers and the Combined assault's bombardment group is Destroyers (20%), as the Battleships they had are now in the stream (§4a), and no warship in a wave sails home.
+- **Since 2026-11-22:** Destroyers have a smaller share of each wave (Landing 15%, was 30%; Carrier strike 15%, was 25%; Combined 10%, was 15%). **Since 2026-12-15** no warship in a wave sails home (§4a), and Destroyers are bought only up to the escort cap (§4b).
 
 - **The patterns are data** (`src/engine/data/waves.ts`, the `pacific` set): each has a name, a weight, the wave it starts from, and one or more groups, each with the edges it may use and its units' shares of the budget. Units that join later (Fighters in raids, Mortar Teams and Light Tanks in landings, from wave 12) have their own `fromWave`. The rules that turn a pattern into units are in `src/engine/waves.ts`.
 - **A map's waves are a `waves` block in its scenario file**: the attacking player, the pattern set, the first wave and its day, the days between waves, the first wave's budget and the growth (`growth`, a share more each wave, and `step`, funds more each wave, optional; both can be used), the named edges (each a list of entry squares, with the wave it opens on), the unit cap and the convoy.
@@ -142,6 +142,17 @@ At the developer's request: "slowly increment the number of capital ships into t
   - The banner says "Battleship". A stream ship isn't a wave: it doesn't change the wave reached.
 - **The unit cap (60) counts them.** A Battleship with no room waits for room, and the next one is scheduled only once it has arrived, never for a day that has begun. So the stream never brings more than one a day, and once the cap is full, Battleships crowd out other waves' units (they wait too).
 - **As built** (`src/engine/waves.ts`, `generateStream`): the stream is the `stream` block of a map's `waves` (the unit, the banner name, the first day, the gaps as `{ fromWave, days }` and the edges), so the pace is a data edit in `tools/maps/wake-island.mjs`. The pending ship is an arrival marked `stream`; `GameState.streamDay` keeps the day the latest one was due. A save from before has no stream: its waves go on as before. A scenario is refused if a stream ship has a sortie or a gap under a day.
+
+## 4b. Escorts: capped, and replaced when sunk (decided 2026-12-15)
+
+At the developer's request: "Have a unit cap of naval units other than carriers and battleships. Landing craft return home. Destroyed destroyers and submarines are replaced after days."
+
+- **The escorts** are Japan's Destroyers, Submarines and Torpedo Boats. Carriers and Battleships aren't escorts (the Battleships have their own stream, §4a); Landing Craft still sail home once they've unloaded (§5c); Japan's two oilers aren't counted.
+- **At most 8**, counting those on the map and those still to arrive. That's what history's waves bring by day 15 (6 Destroyers and 2 Submarines), so the cap is full as the endless waves begin.
+- **Waves buy escorts only up to the cap.** The share of a wave's budget its escorts can't use buys more of the wave's other units (Landing Craft, Carriers, Bombers), so a wave keeps its strength. (Unlike the Bomber limit, §4, whose held-back share goes unspent.)
+- **Each escort sunk is replaced 3 days later** by one of the same type, from the south, west, north or east edge (the east from wave 15), picked by the seeded RNG. It arrives at the start of Japan's turn, can't act that turn, and its banner says "Replacement". One that runs out of fuel and sinks counts as sunk.
+- **An escort that would take Japan over 8 on the map waits** on its arrival for room, as units over the unit cap do.
+- **As built** (`src/engine/waves.ts`, `replaceEscorts` and `buyWave`; `src/engine/arrivals.ts`): the plan is the `escorts` block of a map's `waves` (the types, `cap`, `replaceAfterDays` and the edges). Losses are read from each command's events, where the results screen's losses are counted (`destroyedUnits`, 04-economy §8a). A save from before has no plan: no cap and no replacements.
 
 ## 5. New rules
 

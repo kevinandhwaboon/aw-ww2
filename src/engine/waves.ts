@@ -7,7 +7,8 @@ import { WAVE_PATTERNS, WAVE_PATTERN_SET_IDS, type WavePattern, type WaveUnitEnt
 import { unitProblem } from "./arrivals";
 import { inBounds, type GameMap } from "./map";
 import { nextFloat, type RngState } from "./rng";
-import type { Arrival, ArrivingUnit, ConvoyPlan, GameState, PlayerId, StreamPlan, WaveEdge, WaveGenerator } from "./state";
+import type { Loss } from "./losses";
+import type { Arrival, ArrivingUnit, ConvoyPlan, EscortPlan, GameState, PlayerId, StreamPlan, WaveEdge, WaveGenerator } from "./state";
 import type { UnitTypeId } from "./data/units";
 import * as stats from "./stats";
 
@@ -68,7 +69,64 @@ export function generatorProblem(generator: WaveGenerator, map: GameMap, playerC
     const problem = streamProblem(generator.stream, generator);
     if (problem) return `stream: ${problem}`;
   }
+  if (generator.escorts) {
+    const problem = escortProblem(generator.escorts, generator);
+    if (problem) return `escorts: ${problem}`;
+  }
   return null;
+}
+
+/** Why this escort plan can't be in a scenario, or null if it can (23-survival §4b). */
+function escortProblem(escorts: EscortPlan, generator: WaveGenerator): string | null {
+  if (escorts.types.length === 0) return "list at least one unit type";
+  if (!isWhole(escorts.cap, 0)) return `"cap" can't be negative`;
+  if (!isWhole(escorts.replaceAfterDays, 1)) return `"replaceAfterDays" must be 1 or more`;
+  if (escorts.edges.length === 0) return "list at least one edge";
+  const unknown = escorts.edges.find((name) => !generator.edges.some((e) => e.name === name));
+  if (unknown !== undefined) return `no edge called ${unknown}`;
+  return null;
+}
+
+/**
+ * How many of the waves' escorts the attacker has (23-survival §4b): on the map, and still to arrive,
+ * so a wave never buys escorts that would take it over the cap when they come.
+ */
+export function escortCount(state: GameState, generator: WaveGenerator, escorts: EscortPlan): number {
+  const isEscort = (type: UnitTypeId) => escorts.types.includes(type);
+  const onMap = state.units.filter((u) => u.owner === generator.player && isEscort(u.type)).length;
+  const coming = state.arrivals.filter((a) => a.player === generator.player).flatMap((a) => a.units).filter((u) => isEscort(u.type)).length;
+  return onMap + coming;
+}
+
+/**
+ * Each of the attacker's escorts lost to this command is replaced (23-survival §4b): one of the same
+ * type is due `replaceAfterDays` days from today, from one of the plan's open edges picked by the
+ * seeded RNG. It takes the lost one's place under the cap.
+ */
+export function replaceEscorts(state: GameState, lost: readonly Loss[]): GameState {
+  const generator = state.waveGenerator;
+  const escorts = generator?.escorts;
+  if (!generator || !escorts) return state;
+  const sunk = lost.filter((u) => u.owner === generator.player && escorts.types.includes(u.type));
+  if (sunk.length === 0) return state;
+  const edges = openEdges(generator, Math.max(state.wave, 1)).filter((e) => escorts.edges.includes(e.name));
+  let rng = state.rng;
+  const added: Arrival[] = [];
+  for (const unit of sunk) {
+    const chosen = pick(edges, () => 1, rng);
+    rng = chosen.rng;
+    if (!chosen.item) continue;
+    added.push({
+      day: state.day + escorts.replaceAfterDays,
+      player: generator.player,
+      name: "Replacement",
+      from: chosen.item.name,
+      zone: chosen.item.zone,
+      units: [{ type: unit.type }],
+      ...(generator.unitCap === undefined ? {} : { unitCap: generator.unitCap }),
+    });
+  }
+  return { ...state, rng, arrivals: [...state.arrivals, ...added] };
 }
 
 /** Why this stream can't be in a scenario, or null if it can (23-survival §4a). */
@@ -143,21 +201,30 @@ function buyWave(state: GameState, generator: WaveGenerator, pattern: WavePatter
     const limit = (state.waveMost[type] ?? 0) + 1;
     return limit - entries.reduce((sum, e) => sum + (e.entry.type === type && e.entry.ramp ? e.count : 0), 0);
   };
+  // Escorts are held to the cap, counting those on the map and on the way (23-survival §4b).
+  const { escorts } = generator;
+  const isEscort = (type: UnitTypeId) => escorts?.types.includes(type) ?? false;
+  const escortsBefore = escorts ? escortCount(state, generator, escorts) : 0;
+  const escortRoom = () =>
+    escorts ? escorts.cap - escortsBefore - entries.reduce((sum, e) => sum + (isEscort(e.entry.type) ? e.count : 0), 0) : Infinity;
   const totalShare = entries.reduce((sum, e) => sum + e.entry.share, 0);
   let left = budget;
   for (const e of entries) {
     const afford = totalShare > 0 ? Math.floor((budget * e.entry.share) / totalShare / e.price) : 0;
-    e.count = e.entry.ramp ? Math.min(afford, Math.max(0, room(e.entry.type))) : afford;
+    let count = e.entry.ramp ? Math.min(afford, Math.max(0, room(e.entry.type))) : afford;
     // When the limit holds a ramped entry back, the rest of its share is left unspent, not spent on
     // more of the others.
-    const held = e.count < afford;
-    left -= held ? (budget * e.entry.share) / totalShare : e.count * e.price;
+    const rampHeld = count < afford;
+    // But escorts held back by their cap leave their share to buy more of the wave's other units.
+    if (isEscort(e.entry.type)) count = Math.min(count, Math.max(0, escortRoom()));
+    e.count = count;
+    left -= rampHeld ? (budget * e.entry.share) / totalShare : e.count * e.price;
   }
   const byShare = [...entries].sort((a, b) => b.entry.share - a.entry.share);
   for (let bought = true; bought; ) {
     bought = false;
     for (const e of byShare) {
-      if (e.price > left || (e.entry.ramp && room(e.entry.type) <= 0)) continue;
+      if (e.price > left || (e.entry.ramp && room(e.entry.type) <= 0) || (isEscort(e.entry.type) && escortRoom() <= 0)) continue;
       e.count++;
       left -= e.price;
       bought = true;

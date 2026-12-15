@@ -224,6 +224,15 @@ const waves = {
     ],
     edges: ["south", "west", "north", "east"],
   },
+  // Japan's escorts: at most 8 Destroyers, Submarines and Torpedo Boats, history's 6 Destroyers and 2
+  // Submarines, on the map or on the way. Waves buy them only up to the cap, and each one sunk is
+  // replaced three days later (§4b).
+  escorts: {
+    types: ["destroyer", "submarine", "torpedoBoat"],
+    cap: 8,
+    replaceAfterDays: 3,
+    edges: ["south", "west", "north", "east"],
+  },
 };
 
 // ---- Build lists ----
