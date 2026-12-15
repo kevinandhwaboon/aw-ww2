@@ -19,7 +19,7 @@ function must(state: GameState, command: Command) {
   if (!result.ok) throw new Error(`Rejected (${result.code}): ${result.message}`);
   return result;
 }
-/** Passes the turn back to player 0: the start of their next turn, when the Supply Ship works. */
+/** Passes the turn back to player 0: the start of their next turn, when the Supply Ship repairs. */
 const nextRound = (state: GameState) => {
   const first = must(state, endTurn);
   const second = must(first.state, endTurn);
@@ -57,17 +57,26 @@ describe("the Supply Ship (01-units §4, 05-supply-transport §3a)", () => {
     expect(unit(must(state, { type: "build", unitType: "supplyShip", pos: P(0, 0) }).state, 0).type).toBe("supplyShip");
   });
 
-  it("at the start of its owner's turn it refuels and rearms every friendly ship next to it, at sea, for free", () => {
+  it("its Supply action refuels and rearms every friendly ship next to it, at sea, for free", () => {
     const state = makeGame(["SSS"], [u("supplyShip", 0, 1), u("destroyer", 0, 0, 0, { fuel: 10, ammo: 2 }), u("battleship", 0, 2, 0, { fuel: 20, ammo: 0 })], funded(0));
-    const { state: after, events } = nextRound(state);
+    const { state: after, events } = must(state, order(0, [], { type: "supply" }));
     expect(unit(after, 1)).toMatchObject({ fuel: 65, ammo: 9 });
     expect(unit(after, 2)).toMatchObject({ fuel: 80, ammo: 9 });
+    expect(after.players[0]?.funds).toBe(0);
     expect(ofType(events, "unitResupplied").map((e) => (e as { unitId: number }).unitId).sort()).toEqual([1, 2]);
   });
 
-  it("refuels and rearms land units on the shore next to it too, like a Halftrack (05-supply-transport §3)", () => {
+  it("never refuels or rearms the ships next to it on its own at the start of the turn: only its Supply action does (05-supply-transport §3)", () => {
+    const state = makeGame(["SSS"], [u("supplyShip", 0, 1), u("destroyer", 0, 0, 0, { fuel: 10, ammo: 2 })], funded(0));
+    const { state: after, events } = nextRound(state);
+    expect(unit(after, 1)).toMatchObject({ fuel: 8, ammo: 2 });
+    expect(unit(after, 0).ammo).toBe(5);
+    expect(ofType(events, "unitResupplied")).toEqual([]);
+  });
+
+  it("its Supply action refuels and rearms land units on the shore next to it too, like a Supply Truck (05-supply-transport §3)", () => {
     const state = makeGame(["S_."], [u("supplyShip", 0, 0), u("artillery", 0, 1, 0, { ammo: 0, fuel: 3 })]);
-    expect(unit(nextRound(state).state, 1)).toMatchObject({ ammo: 9, fuel: 40 });
+    expect(unit(must(state, order(0, [], { type: "supply" })).state, 1)).toMatchObject({ ammo: 9, fuel: 40 });
   });
 
   it("never refuels aircraft: they have to fly home to an airfield or Carrier (05-supply-transport §5)", () => {
@@ -114,7 +123,9 @@ describe("the Supply Ship (01-units §4, 05-supply-transport §3a)", () => {
     });
     const [first, second, third] = [endTurn, endTurn, endTurn];
     const after = [first, second, third].reduce((s, c) => must(s, c).state, state);
-    expect(unit(after, 1)).toMatchObject({ hp: 50, ammo: 9 }); // resupplied as an ally, never repaired
+    expect(unit(after, 1).hp).toBe(50);
+    // Its Supply action still refuels and rearms the ally's ship (05-supply-transport §3).
+    expect(unit(must(after, order(0, [], { type: "supply" })).state, 1)).toMatchObject({ hp: 50, ammo: 9 });
   });
 
   it("doesn't repair itself", () => {
@@ -166,15 +177,14 @@ describe("Supply Ship supplies (05-supply-transport §3b)", () => {
     expect(unit(fleet(), 0).ammo).toBe(5);
   });
 
-  it("each start-of-turn resupply spends one supply, however many ships it tops up", () => {
-    // Day 1 burns no fuel, so nobody needs anything; the next turn both Destroyers have burned 2.
-    const after = nextRound(fleet()).state;
+  it("each Supply action spends one supply, however many ships it tops up", () => {
+    const after = must(fleet({}, { fuel: 10 }), order(0, [], { type: "supply" })).state;
     expect(unit(after, 1).fuel).toBe(65);
     expect(unit(after, 2).fuel).toBe(65);
     expect(unit(after, 0).ammo).toBe(4);
   });
 
-  it("a turn when nobody next to it needs anything costs nothing", () => {
+  it("the start of a turn never spends a supply", () => {
     const state = makeGame(["SSS"], [u("supplyShip", 0, 1)]);
     expect(unit(nextRound(state).state, 0).ammo).toBe(5);
   });
@@ -199,11 +209,11 @@ describe("Supply Ship supplies (05-supply-transport §3b)", () => {
   });
 
   it("two Supply Ships top up each other's fuel but never each other's supplies, so they can't keep each other going forever", () => {
-    const pair = makeGame(["SS"], [u("supplyShip", 0, 0, 0, { ammo: 2 }), u("supplyShip", 0, 1, 0, { ammo: 2 })]);
-    const once = nextRound(pair).state;
-    expect([unit(once, 0), unit(once, 1)].map((s) => [s.fuel, s.ammo])).toEqual([[99, 1], [99, 1]]);
-    const dry = nextRound(nextRound(once).state).state;
-    expect([unit(dry, 0), unit(dry, 1)].map((s) => [s.fuel, s.ammo])).toEqual([[98, 0], [98, 0]]);
+    const pair = makeGame(["SS"], [u("supplyShip", 0, 0, 0, { ammo: 2, fuel: 50 }), u("supplyShip", 0, 1, 0, { ammo: 2, fuel: 50 })]);
+    const once = must(pair, order(0, [], { type: "supply" })).state;
+    expect([unit(once, 0), unit(once, 1)].map((s) => [s.fuel, s.ammo])).toEqual([[50, 1], [99, 2]]);
+    const both = must(once, order(1, [], { type: "supply" })).state;
+    expect([unit(both, 0), unit(both, 1)].map((s) => [s.fuel, s.ammo])).toEqual([[99, 1], [99, 1]]);
   });
 
   it("an owned port refills its supplies, as it refuels any ship (04-economy §5)", () => {
@@ -211,8 +221,8 @@ describe("Supply Ship supplies (05-supply-transport §3b)", () => {
     expect(unit(nextRound(state).state, 0).ammo).toBe(5);
   });
 
-  it("a ship stranded with no fuel is refuelled next to it and can sail again (05-supply-transport §7)", () => {
-    const after = nextRound(fleet({}, { fuel: 0 })).state;
+  it("a ship stranded with no fuel is refuelled by its Supply action and can sail again (05-supply-transport §7)", () => {
+    const after = must(fleet({}, { fuel: 0 }), order(0, [], { type: "supply" })).state;
     expect(unit(after, 1).fuel).toBe(65);
   });
 

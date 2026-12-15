@@ -174,8 +174,8 @@ describe("passengers and combat (05-supply-transport §4, 03-combat §6)", () =>
 });
 
 describe("Supply Truck supply (05-supply-transport §3)", () => {
-  // The Supply Truck starts out of reach and drives up: adjacent units are refilled automatically
-  // at the start of its owner's turn, including day 1.
+  // The Supply Truck starts out of reach and drives up: adjacent units are refilled only by its
+  // Supply action, never on their own at the start of a turn.
   const game = (extra: Partial<UnitSetup> = { ammo: 1, fuel: 5 }) =>
     makeGame(["====", "===="], [u("supplyTruck", 0, 0), u("mediumTank", 0, 2, 0, extra), u("mediumTank", 1, 1, 1, { ammo: 1 })]);
   const driveUp = (unitId = 0) => supply(unitId, [P(1, 0)]);
@@ -198,20 +198,21 @@ describe("Supply Truck supply (05-supply-transport §3)", () => {
     expect(apply(game(), supply(1))).toMatchObject({ ok: false, code: "cannotSupply" });
   });
 
-  it("happens automatically at the start of the owner's turn", () => {
+  it("never happens on its own at the start of the owner's turn: the Supply action has to be given", () => {
     const state = makeGame(["==="], [u("supplyTruck", 1, 1), u("mediumTank", 1, 2, 0, { ammo: 1, fuel: 5 })]);
     const { state: after, events } = must(state, endTurn);
-    expect(byId(after, 1)).toMatchObject({ ammo: 9, fuel: 30 });
-    expect(events).toContainEqual({ type: "unitResupplied", unitId: 1 });
+    expect(byId(after, 1)).toMatchObject({ ammo: 1, fuel: 5 });
+    expect(byId(after, 0)?.ammo).toBe(5);
+    expect(events).not.toContainEqual({ type: "unitResupplied", unitId: 1 });
+    expect(byId(must(after, supply(0)).state, 1)).toMatchObject({ ammo: 9, fuel: 30 });
   });
 
-  it("automatic supply runs after property repair, and costs nothing", () => {
-    const state = makeGame(["=C="], [u("supplyTruck", 1, 0), u("mediumTank", 1, 1, 0, { ammo: 1, hp: 50 })], {
-      players: [{ name: "A", nation: "us" }, { name: "B", nation: "germany", funds: 0 }],
+  it("the Supply action costs nothing", () => {
+    const state = makeGame(["===="], [u("supplyTruck", 0, 0), u("mediumTank", 0, 2, 0, { ammo: 1 })], {
+      players: [{ name: "A", nation: "us", funds: 0 }, { name: "B", nation: "germany" }],
       settings: { incomePerProperty: 0 },
     });
-    const { events } = must(state, endTurn);
-    expect(events.map((e) => e.type)).toEqual(["turnEnded", "turnStarted", "unitResupplied"]);
+    expect(must(state, driveUp()).state.players[0]?.funds).toBe(0);
   });
 
   it("never refills aircraft, which have to fly home to an airfield (05-supply-transport §3, §5)", () => {
@@ -234,11 +235,6 @@ describe("Supply Truck supply (05-supply-transport §3)", () => {
     const empty = makeGame(["==="], [u("supplyTruck", 1, 1, 0, { ammo: 0 }), u("mediumTank", 1, 2, 0, { ammo: 1, fuel: 5 })]);
     expect(supplyTargets(empty, empty.units[0] as Unit)).toEqual([]);
     expect(byId(must(empty, endTurn).state, 1)).toMatchObject({ ammo: 1, fuel: 5 });
-  });
-
-  it("a round where nobody next to it needs anything costs no supply (05-supply-transport §3b)", () => {
-    const state = makeGame(["==="], [u("supplyTruck", 1, 1), u("mediumTank", 1, 2)]);
-    expect(byId(must(state, endTurn).state, 0)?.ammo).toBe(5);
   });
 
   it("refills its supplies on its own city, like any land unit's ammo (05-supply-transport §3b)", () => {

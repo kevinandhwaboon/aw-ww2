@@ -914,6 +914,15 @@ describe("Greedy: Supply Ships (09-ai §4f, 05-supply-transport §3a)", () => {
     expect(command && destination(state, command)?.x).toBe(15);
   });
 
+  it("next to one of our ships low on fuel, it refuels it with the Supply action (05-supply-transport §3)", () => {
+    const state = makeGame(sea(40), [
+      { type: "supplyShip", owner: 0, pos: P(13, 1) },
+      { type: "destroyer", owner: 0, pos: P(14, 1), fuel: 10 },
+      { type: "battleship", owner: 1, pos: P(39, 1) },
+    ]);
+    expect(best(state, find(state, "supplyShip", 0))).toMatchObject({ type: "move", action: { type: "supply" } });
+  });
+
   it("with nobody in need, it keeps company with our warships", () => {
     const state = makeGame(sea(40), [
       { type: "supplyShip", owner: 0, pos: P(2, 1) },
@@ -1262,6 +1271,21 @@ describe("Supply Trucks rearm units that can't get to a property (09-ai §4j)", 
   it("it waits beside the gun off the track, so it doesn't block the line", () => {
     const state = setup([P(2, 1)]);
     expect(best(state, find(state, "supplyTruck", 0))).toEqual(P(0, 1));
+  });
+
+  it("beside a gun short of shells it rearms it with the Supply action, since nothing rearms it at turn start (05-supply-transport §3)", () => {
+    const state = setup([P(0, 1)]);
+    const command = scoreUnitCommands(state, find(state, "supplyTruck", 0))[0]?.command;
+    expect(command).toMatchObject({ type: "move", path: [], action: { type: "supply" } });
+  });
+
+  it("supply units act after our other units, even cheaper ones, so the units they refill have moved and fired first", () => {
+    const state = makeGame(["============", "============"], [
+      { type: "supplyTruck", owner: 0, pos: P(0, 1) },
+      { type: "infantry", owner: 0, pos: P(2, 0) },
+      { type: "infantry", owner: 1, pos: P(11, 1) },
+    ], { settings: { luck: false } });
+    expect(chooseCommand(state)).toMatchObject({ type: "move", unitId: find(state, "infantry", 0).id });
   });
 
   it("it stays even when the gun is full, ready for the next shot", () => {

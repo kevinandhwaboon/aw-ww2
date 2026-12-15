@@ -7,7 +7,7 @@ import { unitDef } from "./data/units";
 import { clearAbandonedCaptures, servicesUnit } from "./economy";
 import { displayHp, MAX_HP, type GameState, type Unit } from "./state";
 import * as stats from "./stats";
-import { applySupply, besideSupplyShip, supplyTargets } from "./transport";
+import { besideSupplyShip } from "./transport";
 
 /** Displayed HP repaired per turn on a property (04-economy §5). */
 export const REPAIR_HP = 2;
@@ -42,9 +42,10 @@ export function startTurn(state: GameState): { state: GameState; events: GameEve
   const dry = new Set(afterRaids.units.filter((u) => u.owner === state.currentPlayer && u.fuel === 0 && unitDef(u.type).category === "naval").map((u) => u.id));
   const afterFuel = burnFuel(afterRaids, events);
   const afterIncome = collectIncome(afterFuel, events);
+  // Supply Trucks and Supply Ships hand out fuel and ammo only with the Supply action, never on their
+  // own at turn start (05-supply-transport §3).
   const afterRepairs = repairAndResupply(afterIncome, events);
-  const afterSupply = supplyRound(afterRepairs, events);
-  const afterAdrift = adrift(afterSupply, dry, events);
+  const afterAdrift = adrift(afterRepairs, dry, events);
   const player = state.currentPlayer;
   const ready = { ...afterAdrift, units: afterAdrift.units.map((u) => (u.owner === player ? readyUp(u) : u)) };
   // Arrivals come last, so they aren't ready to act until this player's next turn (23-survival §5a).
@@ -86,7 +87,7 @@ function burnFuel(state: GameState, events: GameEvent[]): GameState {
 
 /**
  * A ship that was already out of fuel before this turn, and that nothing refuelled this morning (a
- * port, a Supply Ship), loses ADRIFT_HP; at 0 HP it sinks with anything aboard, and nobody scores a
+ * port), loses ADRIFT_HP; at 0 HP it sinks with anything aboard, and nobody scores a
  * kill (05-supply-transport §7). Not on day 1, when nothing burns fuel either (D1).
  */
 function adrift(state: GameState, dry: ReadonlySet<number>, events: GameEvent[]): GameState {
@@ -108,22 +109,6 @@ function adrift(state: GameState, dry: ReadonlySet<number>, events: GameEvent[])
   return clearAbandonedCaptures({ ...state, units });
 }
 
-/**
- * Each of the player's supply units refills adjacent friendly units (05-supply-transport §3, §3a). A
- * Supply Ship spends one of its loads if it tops anyone up, and with none left does nothing (§3b).
- */
-function supplyRound(state: GameState, events: GameEvent[]): GameState {
-  let current = state;
-  for (const { id } of state.units.filter((u) => u.owner === state.currentPlayer)) {
-    const supplier = current.units.find((u) => u.id === id);
-    if (!supplier) continue;
-    const supplied = applySupply(current, supplier, supplyTargets(current, supplier));
-    current = supplied.state;
-    events.push(...supplied.events);
-  }
-  return current;
-}
-
 function setFunds(state: GameState, funds: number): GameState {
   return { ...state, players: state.players.map((p) => (p.id === state.currentPlayer ? { ...p, funds } : p)) };
 }
@@ -142,7 +127,7 @@ const carries = (unit: Unit) => unitDef(unit.type).specialActions.includes("laun
 /**
  * Units on owned properties of the right category heal and resupply, and so do aircraft aboard a
  * Carrier, by less (05-supply-transport §10). Ships next to their own Supply Ship are repaired here
- * too; their fuel and ammo come from the Supply Ship's own round, which spends its loads (§3a, §3b).
+ * too, but not refuelled or rearmed: that takes the Supply Ship's Supply action (§3, §3a).
  * Runs in row-major order, a Carrier before its aircraft, so when funds run short they run out the
  * same way every time (04-economy §5). A ship in port that also lies next to a Supply Ship gets the
  * port's repair only.

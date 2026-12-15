@@ -78,8 +78,9 @@ class Brain extends ProductionBrain {
    * enemy HQ or objective it can't capture (09-ai §4p), goes first, so the square is free for the
    * units it's kept clear for; then a capturer one of ours is about
    * to join, so it captures before the join (09-ai §4o); then units that can attack, then
-   * capturers, then everything else, with transports last so passengers can board before they
-   * leave. Most valuable first in each group.
+   * capturers, then everything else, then Supply Trucks and Supply Ships, so the units they refill
+   * have moved up and fired first (nothing refills on its own at turn start, 05-supply-transport §3),
+   * with transports last so passengers can board before they leave. Most valuable first in each group.
    */
   nextUnit(): Unit | undefined {
     const ready = this.state.units.filter((u) => u.owner === this.me && !u.hasActed);
@@ -109,6 +110,7 @@ class Brain extends ProductionBrain {
 
   private group(unit: Unit): number {
     if (defOf(unit.type).transport) return 3;
+    if (defOf(unit.type).specialActions.includes("resupply")) return 2.5;
     const range = stats.attackRange(this.state, unit);
     const ghosts = this.ghosts();
     if (range) {

@@ -602,7 +602,7 @@ None of these is needed for v0; each would be a new rule, so none is assumed. Th
 
 **Sevastopol**
 
-- Balance is a first guess, and the Railway Gun is new: a Supply Truck parked beside it rearms it every turn (a Halftrack until 2026-11-27), so it can fire every turn for as long as the truck lives and has supplies, 5 shots before it has to drive back to a town to refill.
+- Balance is a first guess, and the Railway Gun is new: a Supply Truck parked beside it can rearm it every turn with its Supply action (a Halftrack until 2026-11-27; automatically at turn start until 2026-12-15), so it can fire every turn for as long as the truck lives and has supplies, 5 shots before it has to drive back to a town to refill.
 - **Balance, 2026-11-19:** once the computer kept its Railway Gun rearmed (09-ai §4j), Germany won 6 of 8 AI-vs-AI games (seeds 1 to 8, to day 20), as early as day 10. Garrisoning the dockyard and Inkerman, with funds unchanged, brought it to 4 to 4, Germany's wins on days 11 to 17. More Soviet funds alone (4,000 to 8,000) made the result noisier, not fairer.
 - **No assault boats**: Germany can't cross Severnaya Bay, as it did on 29 June.
 - **No Karl mortars**: the two 60 cm self-propelled mortars are left out; Germany's other heavy guns are Artillery and Rocket Artillery.

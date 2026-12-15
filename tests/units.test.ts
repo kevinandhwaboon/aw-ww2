@@ -135,10 +135,10 @@ describe("fuel and ammo reflect the real machines (01-units §8a)", () => {
     }
   });
 
-  it("a Submarine's tank is half what its real endurance would give, at the developer's request, so it lasts fewer days at full speed than a Destroyer (01-units §8a)", () => {
-    expect(Math.abs(2 * daysAtSea("submarine") - 2.33 * Math.sqrt(40))).toBeLessThan(1);
-    expect(daysAtSea("submarine")).toBeLessThan(daysAtSea("destroyer"));
-    expect(daysAtSea("submarine")).toBeGreaterThan(daysAtSea("landingCraft"));
+  it("a Submarine's tank is three quarters of what its real endurance would give, at the developer's request, so it lasts longer at full speed than a Destroyer but not as long as a Carrier (01-units §8a)", () => {
+    expect(Math.abs((4 / 3) * daysAtSea("submarine") - 2.33 * Math.sqrt(40))).toBeLessThan(1);
+    expect(daysAtSea("submarine")).toBeGreaterThan(daysAtSea("destroyer"));
+    expect(daysAtSea("submarine")).toBeLessThan(daysAtSea("carrier"));
   });
 
   it("a Torpedo Boat lasts about two days at full speed, a Landing Craft five: coastal craft that had to stay near a base", () => {
