@@ -8,7 +8,7 @@ import type { Point } from "../engine/map";
 import type { GameState, PlayerId, VictoryCondition } from "../engine/state";
 import { tileIndex } from "../engine/movement";
 import { sideOwnsAll } from "../engine/victory";
-import { nextWave } from "../engine/waves";
+import { nextStream, nextWave } from "../engine/waves";
 
 export interface ObjectiveLine {
   /** The first player on the side the objective is for, to color the line. */
@@ -103,12 +103,14 @@ function listed(words: readonly string[]): string {
 
 /**
  * On a map with waves (23-survival §4): the wave reached and the forecast for the next one, e.g.
- * "Wave 4 · Next: day 7, Air raid from the south". Empty on maps without waves.
+ * "Wave 4 · Next: day 7, Air raid from the south", and the next ship of the stream if the map has one
+ * (§4a), e.g. "· Battleship: day 9 from the south". Empty on maps without waves.
  */
 export function waveLines(state: GameState): ObjectiveLine[] {
   const next = nextWave(state);
   const first = next[0];
-  if (state.wave === 0 && !first) return [];
+  const ship = nextStream(state);
+  if (state.wave === 0 && !first && !ship) return [];
   const parts: string[] = [];
   if (state.wave > 0) parts.push(`Wave ${state.wave}`);
   if (first) {
@@ -116,5 +118,6 @@ export function waveLines(state: GameState): ObjectiveLine[] {
     const what = first.name ?? `wave ${first.wave ?? ""}`;
     parts.push(`Next: day ${first.day}, ${what}${edges.length > 0 ? ` from the ${listed(edges)}` : ""}`);
   }
-  return [{ player: first?.player ?? null, text: parts.join(" · ") }];
+  if (ship) parts.push(`${ship.name ?? "Reinforcements"}: day ${ship.day}${ship.from === undefined ? "" : ` from the ${ship.from}`}`);
+  return [{ player: first?.player ?? ship?.player ?? null, text: parts.join(" · ") }];
 }

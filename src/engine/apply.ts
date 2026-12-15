@@ -8,7 +8,7 @@ import { fortTargetProblem, resolveCombat, resolveFortAttack, targetProblem } fr
 import type { ApplyResult, Command, GameEvent, RejectionCode, UnitAction } from "./commands";
 import { UNIT_TYPE_IDS } from "./data/units";
 import { applyBuild, applyCapture, buildProblem, captureProblem, clearAbandonedCaptures } from "./economy";
-import { recordLosses } from "./losses";
+import { destroyedUnits, recordLosses } from "./losses";
 import { inBounds, type Point } from "./map";
 import { ambushOnPath, checkPath } from "./movement";
 import { unitAt, type GameState, type PlayerId, type Unit } from "./state";
@@ -30,6 +30,7 @@ import {
 import { diveProblem, surfaceProblem } from "./submarine";
 import { isHiddenFrom } from "./visibility";
 import { startTurn } from "./turn";
+import { replaceEscorts } from "./waves";
 import { checkAfterCapture, checkAtDayStart, checkAtTurnEnd, checkEvacuations, defeatPlayers } from "./victory";
 
 const reject = (code: RejectionCode, message: string): ApplyResult => ({ ok: false, code, message });
@@ -39,7 +40,9 @@ export function apply(state: GameState, command: Command): ApplyResult {
   if (!result.ok) return result;
   const evacuated = checkEvacuations(result.state, result.events);
   const events = evacuated.events.length > 0 ? [...result.events, ...evacuated.events] : result.events;
-  return { ...result, state: recordLosses(state, evacuated.state, events), events };
+  const dead = destroyedUnits(state, events);
+  // Lost escorts are replaced some days later (23-survival §4b).
+  return { ...result, state: replaceEscorts(recordLosses(evacuated.state, dead), dead), events };
 }
 
 function dispatch(state: GameState, command: Command): ApplyResult {

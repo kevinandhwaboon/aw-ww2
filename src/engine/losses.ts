@@ -17,13 +17,19 @@ function findUnit(units: readonly Unit[], id: UnitId): Unit | undefined {
 /** A unit and everything it carries, since passengers die with their transport (05-supply-transport §4). */
 const withCargo = (unit: Unit): Unit[] => [unit, ...unit.cargo.flatMap(withCargo)];
 
+/** A unit destroyed by a command: its type and owner. */
+export interface Loss {
+  readonly type: UnitTypeId;
+  readonly owner: PlayerId;
+}
+
 /**
- * Adds the units a command destroyed to their owners' tallies: units killed in combat and aircraft
- * that crashed, each with its passengers. Units removed because their player was defeated weren't
+ * The units a command destroyed: units killed in combat and aircraft that crashed or ships that
+ * ran dry, each with its passengers. Units removed because their player was defeated weren't
  * destroyed, and a unit merged into another by a join wasn't either.
  */
-export function recordLosses(before: GameState, after: GameState, events: readonly GameEvent[]): GameState {
-  const dead: { readonly type: UnitTypeId; readonly owner: PlayerId }[] = [];
+export function destroyedUnits(before: GameState, events: readonly GameEvent[]): Loss[] {
+  const dead: Loss[] = [];
   const add = (id: UnitId, type: UnitTypeId, owner: PlayerId) => {
     const unit = findUnit(before.units, id);
     dead.push(...(unit ? withCargo(unit) : [{ type, owner }]));
@@ -36,6 +42,11 @@ export function recordLosses(before: GameState, after: GameState, events: readon
       add(event.unitId, event.unitType, event.owner);
     }
   }
+  return dead;
+}
+
+/** Adds the units a command destroyed to their owners' tallies (04-economy §8a). */
+export function recordLosses(after: GameState, dead: readonly Loss[]): GameState {
   if (dead.length === 0) return after;
   return {
     ...after,
