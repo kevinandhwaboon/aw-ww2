@@ -176,10 +176,12 @@ describe("Railway Gun shells and rearming (01-units §2b, 05-supply-transport §
     expect(unitOf(run(state, fire(state, P(11, 0))), "railwayGun").ammo).toBe(2);
   });
 
-  it("a Supply Truck next to it rearms it at the start of its owner's turn", () => {
+  it("a Supply Truck next to it rearms it only with the Supply action, never on its own at the start of the turn", () => {
     const state = game([line, "............"], [gun(P(0, 0), { ammo: 0 }), { type: "supplyTruck", owner: 0, pos: P(0, 1) }, { type: "infantry", owner: 1, pos: P(11, 1) }]);
     const next = run(state, endTurn, endTurn);
-    expect(unitOf(next, "railwayGun").ammo).toBe(3);
+    expect(unitOf(next, "railwayGun").ammo).toBe(0);
+    const truck = unitOf(next, "supplyTruck");
+    expect(unitOf(run(next, { type: "move", unitId: truck.id, path: [], action: { type: "supply" } }), "railwayGun").ammo).toBe(3);
   });
 
   it("without a Supply Truck next to it, it stays empty", () => {

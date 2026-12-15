@@ -248,7 +248,7 @@ On 7 August 1942 the 1st Marine Division landed on Guadalcanal and took the airf
 
 - **The US has no port on the island.** Its ships refuel at Tulagi, one at a time, two days from its base, or at its Supply Ship off Lunga Point.
 - **Japan's ships are four or five days from home.** Its convoy's destroyers have already come down the Slot and start short of fuel (36 of 65), with their Supply Ship a day's sailing away. Rekata Bay is a neutral port half way down the Slot for whoever puts infantry ashore to take it.
-- **Land units need it too.** A Supply Ship next to the shore refuels and rearms the troops on the beach. One US Marine battery starts on the beach at Lunga Point with 2 shells left, next to the US Supply Ship, which refills it at the start of day 1.
+- **Land units need it too.** A Supply Ship next to the shore refuels and rearms the troops on the beach. One US Marine battery starts on the beach at Lunga Point with 2 shells left, next to the US Supply Ship, whose Supply action can refill it on day 1 (since 2026-12-15 nothing refills it on its own at turn start, 05-supply-transport §3).
 
 ### Starting forces (mid-October 1942)
 
@@ -299,7 +299,7 @@ Added 2026-12-05 at the developer's request: Japan stopped sending troops to the
 ### How it's made
 
 - `tools/maps/guadalcanal.mjs` builds the scenario file; `tools/maps/overview.mjs guadalcanal` redraws the picture above.
-- Tests (`tests/scenario.test.ts`, "Guadalcanal"): the nations and order; the objective and its owner; the day-15 rule; no port anywhere on Guadalcanal; Tulagi a day's sailing from Lunga Point; both home ports days away; a Supply Ship each, and both can build them; the US Supply Ship refills the Marine battery on day 1; Japan's convoy destroyers short of fuel within a day of their Supply Ship; the Battleships one day from gun range of the airfield; Japan's attacks from the west and the south; Japan's Fighters and Bombers can reach Henderson Field and get home (air range ×2.5); the Tokyo Express: five convoys, every other day from day 3, each a Landing Craft with two units that leaves when empty, arriving at sea a day's sailing from the island's beaches; the AI keeps landing troops after day 5; Kokumbona Japanese, Rekata Bay and Koli Point neutral; half income; no Heavy Tanks. The AI tests play it AI vs AI to a finish.
+- Tests (`tests/scenario.test.ts`, "Guadalcanal"): the nations and order; the objective and its owner; the day-15 rule; no port anywhere on Guadalcanal; Tulagi a day's sailing from Lunga Point; both home ports days away; a Supply Ship each, and both can build them; the US Supply Ship's Supply action refills the Marine battery on day 1; Japan's convoy destroyers short of fuel within a day of their Supply Ship; the Battleships one day from gun range of the airfield; Japan's attacks from the west and the south; Japan's Fighters and Bombers can reach Henderson Field and get home (air range ×2.5); the Tokyo Express: five convoys, every other day from day 3, each a Landing Craft with two units that leaves when empty, arriving at sea a day's sailing from the island's beaches; the AI keeps landing troops after day 5; Kokumbona Japanese, Rekata Bay and Koli Point neutral; half income; no Heavy Tanks. The AI tests play it AI vs AI to a finish.
 
 ### Known gaps
 

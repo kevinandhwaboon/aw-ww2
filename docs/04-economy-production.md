@@ -27,7 +27,7 @@ This includes the first player's first turn, so they collect income on day 1, as
 
 1. **Daily fuel use** for that player's air and naval units; aircraft that run out crash, ships that run out are stranded (05-supply-transport §5, §7). None on day 1, or for units on a property that services them.
 2. **Income:** add income for every property the player owns.
-3. **Repair and resupply** on owned properties (section 5), then Supply Truck and Supply Ship automatic resupply (05-supply-transport §3, §3a, §3b).
+3. **Repair and resupply** on owned properties (section 5), and Supply Ships' repair of the ships next to them (05-supply-transport §3a). Supply Trucks and Supply Ships don't refuel or rearm anyone here: only their `Supply` action does (05-supply-transport §3, since 2026-12-15).
 4. All of the player's units become ready to act.
 
 Each event in this sequence is emitted as an engine event so the UI can show it (funds ticking up, "+2" heals).

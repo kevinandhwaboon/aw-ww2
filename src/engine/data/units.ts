@@ -142,7 +142,7 @@ export const UNITS = {
     ...BASE, name: "Halftrack", category: "land", cost: 5000, movePoints: 7, movementType: "tracks",
     vision: 1, maxFuel: 45, range: null, transport: { capacity: 1, carries: FOOT_UNITS },
   },
-  // Refuels and rearms land units next to it (05-supply-transport §3). Unarmed. Each resupply spends
+  // Its Supply action refuels and rearms land units next to it (05-supply-transport §3). Unarmed. Each resupply spends
   // one of its loads, refilled on an owned land property (§3b).
   supplyTruck: {
     ...BASE, phase: 2, name: "Supply Truck", category: "land", cost: 4000, movePoints: 6, movementType: "wheels",
@@ -237,7 +237,7 @@ export const UNITS = {
   },
   submarine: {
     ...BASE, phase: 2, name: "Submarine", category: "naval", cost: 20000, movePoints: 5, movementType: "sea",
-    vision: 5, maxFuel: 45, fuelPerDay: 1, fuelPerDaySubmerged: 10, primaryWeapon: { name: "Torpedoes", maxAmmo: 6 },
+    vision: 5, maxFuel: 68, fuelPerDay: 1, fuelPerDaySubmerged: 10, primaryWeapon: { name: "Torpedoes", maxAmmo: 6 },
     attacksSubmerged: true, specialActions: ["dive"],
   },
   landingCraft: {
@@ -255,7 +255,7 @@ export const UNITS = {
     vision: 2, maxFuel: 85, fuelPerDay: 1, range: null, returnFireAA: { name: "AA guns" },
     transport: { capacity: 2, carries: CARRIER_AIRCRAFT }, specialActions: ["launch"],
   },
-  // Fleet supply at sea (05-supply-transport §3a): refuels and rearms neighbors like a Supply Truck,
+  // Fleet supply at sea (05-supply-transport §3a): its Supply action refuels and rearms neighbors like a Supply Truck,
   // and repairs its own player's ships next to it 1 HP a day. Unarmed. Each resupply spends one of
   // its loads, refilled only at a port (§3b).
   supplyShip: {

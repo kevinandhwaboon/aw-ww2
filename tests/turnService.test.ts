@@ -66,16 +66,13 @@ describe("turn-start repair and resupply play one unit at a time (04-economy §2
     expect(service.steps[0]).toMatchObject({ repairedHp: 2, resupplied: true });
   });
 
-  it("units next to a Supply Truck are resupplied after the property repairs (05-supply-transport §3)", () => {
+  it("units next to a Supply Truck aren't resupplied at turn start: only the property repair shows (05-supply-transport §3)", () => {
     const { service } = startOfTurn("C..", [
       { type: "supplyTruck", pos: P(1, 0) },
       { type: "lightTank", pos: P(2, 0), fuel: 3 },
       { type: "mediumTank", pos: P(0, 0), hp: 50 },
     ]);
-    expect(service.steps.map((s) => [s.pos, s.repairedHp, s.resupplied])).toEqual([
-      [P(0, 0), 2, false],
-      [P(2, 0), 0, true],
-    ]);
+    expect(service.steps.map((s) => [s.pos, s.repairedHp, s.resupplied])).toEqual([[P(0, 0), 2, false]]);
   });
 
   it("nothing to show when no unit needed anything", () => {

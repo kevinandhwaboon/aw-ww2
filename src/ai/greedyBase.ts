@@ -200,8 +200,9 @@ export abstract class BrainBase {
   }
 
   /**
-   * For a ship: the free squares next to our Supply Ships with supplies left, where it's refuelled,
-   * rearmed and repaired at the start of our turn (05-supply-transport §3a, §3b, 09-ai §4f). None for
+   * For a ship: the free squares next to our Supply Ships with supplies left, where it's repaired at
+   * the start of our turn and refuelled and rearmed by the Supply Ship's Supply action
+   * (05-supply-transport §3, §3a, §3b, 09-ai §4f). None for
    * other units, nor for a Supply Ship: only a port refills its supplies.
    */
   protected besideSupplyShips(unit: Unit): Point[] {

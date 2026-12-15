@@ -71,7 +71,7 @@ function tooFarFromHome(state: GameState, unit: Unit): boolean {
   if (home.size === 0) return false;
   const moves = Math.max(1, stats.movePoints(state, unit));
   const distance = costToNearest(state, unit, home);
-  // Home already (refuelled at the start of its turn), or no way there at all: nothing to measure.
+  // Home already (refuelled there at the start of its turn, or beside a Supply Ship by its Supply action), or no way there at all: nothing to measure.
   if (distance === null || distance === 0) return false;
   const far = distance + moves;
   // Out one more full move, burn a night, then back from that far: a night's burn for each turn but the last.

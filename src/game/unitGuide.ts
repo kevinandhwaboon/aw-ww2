@@ -15,7 +15,7 @@ export const UNIT_GUIDE: Readonly<Record<UnitTypeId, UnitGuide>> = {
   mortar: { role: "Indirect fire at range 2. Crosses rough ground", strongVs: ["infantry", "assaultInfantry"], weakVs: ["recon", "lightTank", "mediumTank"] },
   recon: { role: "Fast scout", strongVs: ["infantry", "mortar"], weakVs: ["lightTank", "mediumTank", "tankDestroyer"] },
   halftrack: { role: "Unarmed. Carries one foot unit", strongVs: [], weakVs: ["assaultInfantry", "lightTank", "mediumTank"] },
-  supplyTruck: { role: "Unarmed. Refuels and rearms land units next to it; 5 supplies, refilled in a city", strongVs: [], weakVs: ["assaultInfantry", "lightTank", "mediumTank"] },
+  supplyTruck: { role: "Unarmed. Its Supply action refuels and rearms land units next to it; 5 supplies, refilled in a city", strongVs: [], weakVs: ["assaultInfantry", "lightTank", "mediumTank"] },
   lightTank: { role: "Cheap, fast armor", strongVs: ["infantry", "recon"], weakVs: ["assaultInfantry", "mediumTank", "tankDestroyer"] },
   mediumTank: { role: "Main battle tank", strongVs: ["infantry", "recon", "lightTank"], weakVs: ["assaultInfantry", "heavyTank", "tankDestroyer"] },
   heavyTank: { role: "Breakthrough armor. Slow and thirsty", strongVs: ["lightTank", "mediumTank", "artillery"], weakVs: ["tankDestroyer", "bomber"] },
@@ -37,5 +37,5 @@ export const UNIT_GUIDE: Readonly<Record<UnitTypeId, UnitGuide>> = {
   landingCraft: { role: "Unarmed. Carries land units to the beach", strongVs: [], weakVs: ["submarine", "torpedoBoat", "diveBomber"] },
   torpedoBoat: { role: "Cheap ship killer", strongVs: ["landingCraft"], weakVs: ["destroyer", "diveBomber"] },
   carrier: { role: "Carries 2 Fighters, Dive or Torpedo Bombers, which take off and strike the same turn. Light AA only fires back", strongVs: [], weakVs: ["submarine", "torpedoBomber"] },
-  supplyShip: { role: "Unarmed. Refuels and rearms units next to it, and repairs your ships 1 HP a day", strongVs: [], weakVs: ["submarine", "torpedoBoat", "diveBomber"] },
+  supplyShip: { role: "Unarmed. Its Supply action refuels and rearms units next to it; repairs your ships 1 HP a day", strongVs: [], weakVs: ["submarine", "torpedoBoat", "diveBomber"] },
 };

@@ -1274,15 +1274,20 @@ describe("built-in scenarios (00-master-design §8)", () => {
       for (const p of players) expect(p.buildable).toContain("supplyShip");
     });
 
-    it("the US Supply Ship lies off Lunga Point next to a Marine battery short of shells, so it refills them on day 1", () => {
+    it("the US Supply Ship lies off Lunga Point next to a Marine battery short of shells, so its Supply action can refill them on day 1", () => {
       const [ship] = ofSide(US, "supplyShip");
       const guns = ofSide(US, "artillery").filter((a) => ship && Math.abs(a.pos.x - ship.pos.x) + Math.abs(a.pos.y - ship.pos.y) === 1);
       expect(guns).toHaveLength(1);
       const state = createGame({ ...guadalcanal.setup, seed: 1 });
       const gun = guns[0];
-      if (!gun) throw new Error("no battery by the Supply Ship");
-      const refilled = state.units.find((u) => u.type === "artillery" && u.pos.x === gun.pos.x && u.pos.y === gun.pos.y);
-      expect(refilled?.ammo).toBe(9); // a full load of shells (01-units §8)
+      if (!gun || !ship) throw new Error("no battery by the Supply Ship");
+      const at = (s: GameState, p: Point, type: string) => s.units.find((u) => u.type === type && u.pos.x === p.x && u.pos.y === p.y);
+      expect(at(state, gun.pos, "artillery")?.ammo).toBe(2); // nothing refills it on its own (05-supply-transport §3)
+      const supplier = at(state, ship.pos, "supplyShip");
+      if (!supplier) throw new Error("no Supply Ship");
+      const result = apply(state, { type: "move", unitId: supplier.id, path: [], action: { type: "supply" } });
+      if (!result.ok) throw new Error(result.message);
+      expect(at(result.state, gun.pos, "artillery")?.ammo).toBe(9); // a full load of shells (01-units §8)
     });
 
     it("Japan's convoy destroyers have come down the Slot and are short of fuel, with their Supply Ship a day's sailing away", () => {

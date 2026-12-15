@@ -113,10 +113,14 @@ describe("daily fuel for ships (05-supply-transport §7, 04-economy §2)", () =>
     expect(after.players[0]?.unitsLost).toEqual({ landingCraft: 1, infantry: 1 });
   });
 
-  it("a dry ship refuelled that morning by its own Supply Ship next to it loses no HP (05-supply-transport §3a, §7)", () => {
-    const state = makeGame(["SS"], [u("destroyer", 0, 0, { fuel: 0 }), u("supplyShip", 0, 1)]);
-    const { state: after, events } = nextRound(state);
-    expect(byId(after, 0)).toMatchObject({ hp: 100, fuel: 65 });
+  it("a dry ship next to its own Supply Ship keeps losing HP until the Supply action refuels it, and then loses no more (05-supply-transport §3, §7)", () => {
+    const state = makeGame(["SS"], [u("destroyer", 0, 0, { fuel: 0 }), u("supplyShip", 0, 1)], { settings: { incomePerProperty: 0 } });
+    const adrift = nextRound(state).state;
+    expect(byId(adrift, 0)).toMatchObject({ hp: 90, fuel: 0 });
+    const refuelled = must(adrift, order(1, [], { type: "supply" })).state;
+    expect(byId(refuelled, 0)?.fuel).toBe(65);
+    const { state: after, events } = nextRound(refuelled);
+    expect(byId(after, 0)?.fuel).toBe(63);
     expect(ofType(events, "unitAdrift")).toEqual([]);
   });
 
@@ -239,9 +243,9 @@ describe("submarines (05-supply-transport §9)", () => {
     expect(byId(nextRound(run(state, dive(0))).state, 0)?.fuel).toBe(30);
   });
 
-  it("a submarine's tank holds 45 fuel, 4 days dived without moving (01-units §8a)", () => {
-    expect(UNITS.submarine.maxFuel).toBe(45);
-    expect(Math.floor(UNITS.submarine.maxFuel / UNITS.submarine.fuelPerDaySubmerged)).toBe(4);
+  it("a submarine's tank holds 68 fuel, 6 days dived without moving (01-units §8a)", () => {
+    expect(UNITS.submarine.maxFuel).toBe(68);
+    expect(Math.floor(UNITS.submarine.maxFuel / UNITS.submarine.fuelPerDaySubmerged)).toBe(6);
   });
 
   it("a submerged submarine that runs out of fuel surfaces instead of sinking, so it can't lurk unseen forever (05-supply-transport §7)", () => {

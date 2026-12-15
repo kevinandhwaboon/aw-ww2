@@ -165,7 +165,7 @@ Measured (seeds 1–20), 2026-11-20, with the first wave ashore: sailing earlier
 The sweep round the south end of the line, kept supplied (18-scenarios-north-africa §2).
 
 - **The assault force** (the Axis units south of row 18 and west of the minefield) first heads for a point past the south end of the minefield, south-east of Bir Hakeim (`SWEEP_POINT`), instead of into the line. Once east of the line it drives on Tobruk (§6b).
-- **Supply Trucks** (empty Halftracks until 2026-11-27) follow the tanks in the sweep that are lowest on fuel (below half a tank), the nearest first: the engine refills every land unit next to a Supply Truck at the start of the turn (05-supply-transport §3), so the armour doesn't run dry. One out of supplies goes back to a property to refill (09-ai §4j).
+- **Supply Trucks** (empty Halftracks until 2026-11-27) follow the tanks in the sweep that are lowest on fuel (below half a tank), the nearest first: the truck refills the land units next to it with its Supply action (05-supply-transport §3; automatically at turn start until 2026-12-15), so the armour doesn't run dry. One out of supplies goes back to a property to refill (09-ai §4j).
 - **Loaded Halftracks** carry their Infantry round with the armour and on to Tobruk, since tanks can't capture.
 - The infantry facing the north of the line plays Greedy as before.
 
