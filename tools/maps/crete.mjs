@@ -169,8 +169,11 @@ set(...PRISON, "X");
 // ---------------------------------------------------------------- roads
 
 const ROADS = [
-  // The north coast road, Kastelli to Heraklion, the only way along the island for vehicles.
-  [[4, 10], [5, 10], [5, 9], [12, 9], [12, 10], [15, 10], [15, 13], [22, 13], [22, 12], [30, 12], [30, 13], [35, 13], [35, 14], [37, 14]],
+  // The north coast road, Kastelli to Heraklion, the only way along the island for vehicles. Where the
+  // ground allows, it runs a square back from the shore so the shore can be beach (see below): past
+  // Souda it shares the start of the Vrysses track, it passes behind the Georgioupolis beaches, and from
+  // Rethymno to Heraklion it keeps to row 13.
+  [[4, 10], [5, 10], [5, 9], [12, 9], [12, 10], [14, 10], [14, 13], [16, 13], [16, 14], [20, 14], [20, 13], [34, 13], [34, 14], [37, 14]],
   // Chania to Alikianos through Prison Valley.
   [[10, 9], [10, 12]],
   // The mountain track from Vrysses over the White Mountains to Sphakia.
@@ -203,11 +206,12 @@ for (const [x, y] of BEACHES) {
 }
 // Crete's north coast is mostly open shore. Every other open square on it, facing the sea to the north
 // or east, is a beach too, so a convoy has more than one place to land and doesn't queue offshore
-// until its fuel runs out. Where the coast road runs along the shore, a beach costs the same to cross.
+// until its fuel runs out. The coast road is left whole: a beach square in it would break it into
+// separate stubs, each drawn as a lone square of road.
 const PROPERTY_SQUARES = new Set(Object.values(PLACES).map(({ pos: [x, y] }) => `${x},${y}`));
 for (let y = 0; y < 15; y++) {
   for (let x = 0; x < W; x++) {
-    if (!".F=".includes(at(x, y)) || PROPERTY_SQUARES.has(`${x},${y}`) || (x + y) % 2 !== 0) continue;
+    if (!".F".includes(at(x, y)) || PROPERTY_SQUARES.has(`${x},${y}`) || (x + y) % 2 !== 0) continue;
     if (isSea(x, y - 1) || isSea(x + 1, y)) set(x, y, "_");
   }
 }
