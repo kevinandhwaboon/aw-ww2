@@ -588,7 +588,7 @@ const scenario = {
       name: "Allies",
       nation: "us",
       funds: 10000,
-      buildable: [...LAND, "fighter", "bomber", "transportAircraft", "battleship", "destroyer", "submarine", "landingCraft", "torpedoBoat"],
+      buildable: [...LAND, "fighter", "bomber", "transportAircraft", "battleship", "destroyer", "submarine", "landingCraft", "torpedoBoat", "supplyShip"],
       ...(alliesOnLeft ? {} : { facing: "left" }),
     },
     {
