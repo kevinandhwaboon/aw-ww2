@@ -597,3 +597,11 @@ export const kazahaya = shipUnit({
   parts: [{ t: "tubes", x0: 9, x1: 22, y: 17.4, r: 0.5 }, M(12, 17, 8), M(21, 17, 8), B(14, 18.5, 15.5, 19.5, 4.5, { win: true }), M(16, 11, 2, 2),
     B(2, 9, 15, 19.5, 3.5, { win: true }), F(4, 16, 5, 1.4, 0.4), F(6.8, 16, 5, 1.4, 0.4)],
 });
+// Dithmarschen-class Trossschiff: a bigger, warlike supply ship, the bridge forward of amidships, one
+// broad capped funnel abaft it, a gun on the forecastle and the poop, a splinter camouflage on the side.
+export const dithmarschen = shipUnit({
+  kind: "ship", hull: { top: 14.5, bottom: 20.5, keel: 24.5, bow: 7, base: 0.7, sheer: 0.8, camo: [[7, 10], [15, 17], [24, 26]] },
+  parts: [{ t: "tubes", x0: 6, x1: 18, y: 17.4, r: 0.5 }, M(8.5, 17, 7), M(22, 17, 7), B(17, 22, 15.5, 19.5, 5, { win: true }), M(19.5, 10.5, 3, 2),
+    B(10, 15, 15.5, 19.5, 3), F(12.5, 16, 5.5, 2.2, 0.4), B(1.5, 6, 15, 19.5, 3), { t: "gun", x: 3, y: 15.4, dir: -1, len: 3, up: 1 },
+    { t: "gun", x: 26.5, y: 16.6, len: 3, up: 1 }],
+});

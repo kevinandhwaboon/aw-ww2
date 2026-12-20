@@ -51,7 +51,7 @@ Army green properties are Allied, red German, grey neutral. The inner mark shows
 ### Build lists
 
 - Allies: every land unit except the Heavy Tank, including Rocket Artillery; Fighter, Bomber, Transport Aircraft; Battleship, Destroyer, Submarine, Landing Craft, Torpedo Boat and (since 2026-12-20, at the developer's request) the **Supply Ship**, to refuel, rearm and repair the invasion fleet at sea (05-supply-transport §3a).
-- Germany: every land unit; Fighter, Bomber, Transport Aircraft, Destroyer, Submarine and Torpedo Boat. No Battleship, Landing Craft or Supply Ship (01-units §7a, the availability rule: Germany has no Supply Ship art yet).
+- Germany: every land unit; Fighter, Bomber, Transport Aircraft, Destroyer, Submarine, Torpedo Boat and (since 2026-12-20, with its new Dithmarschen-class art) the **Supply Ship**. No Battleship or Landing Craft (01-units §7a, the availability rule).
 
 ### Victory
 

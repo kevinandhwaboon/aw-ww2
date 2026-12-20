@@ -218,9 +218,8 @@ describe("built-in scenarios (00-master-design §8)", () => {
       expect(normandy.setup.victory).toEqual([{ type: "hqCapture" }]);
     });
 
-    it("the Allies can build Supply Ships to keep the invasion fleet at sea; Germany can't, having no Supply Ship art (10-scenarios-normandy §1, 01-units §1)", () => {
-      expect(normandy.setup.players[0]?.buildable).toContain("supplyShip");
-      expect(normandy.setup.players[1]?.buildable).not.toContain("supplyShip");
+    it("both sides can build Supply Ships to keep their fleets at sea in the Channel (10-scenarios-normandy §1)", () => {
+      for (const player of normandy.setup.players) expect(player.buildable, player.name).toContain("supplyShip");
     });
   });
 

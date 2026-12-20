@@ -95,7 +95,7 @@
       "name": "Axis",
       "nation": "germany",
       "funds": 8000,
-      "buildable": ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "tankDestroyer", "artillery", "rocketArtillery", "mobileAA", "flakGun", "heavyTank", "fighter", "bomber", "transportAircraft", "destroyer", "submarine", "torpedoBoat"],
+      "buildable": ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "tankDestroyer", "artillery", "rocketArtillery", "mobileAA", "flakGun", "heavyTank", "fighter", "bomber", "transportAircraft", "destroyer", "submarine", "torpedoBoat", "supplyShip"],
       "facing": "left"
     }
   ],

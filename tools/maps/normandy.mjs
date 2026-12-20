@@ -595,7 +595,7 @@ const scenario = {
       name: "Axis",
       nation: "germany",
       funds: 8000,
-      buildable: [...LAND, "heavyTank", "fighter", "bomber", "transportAircraft", "destroyer", "submarine", "torpedoBoat"],
+      buildable: [...LAND, "heavyTank", "fighter", "bomber", "transportAircraft", "destroyer", "submarine", "torpedoBoat", "supplyShip"],
       ...(alliesOnLeft ? { facing: "left" } : {}),
     },
   ],

@@ -792,7 +792,9 @@
         "destroyer",
         "submarine",
         "landingCraft",
-        "torpedoBoat"
+        "torpedoBoat",
+        null,
+        "supplyShip"
       ]
     },
     {
@@ -811,7 +813,9 @@
         "destroyer",
         "submarine",
         "landingCraft",
-        "torpedoBoat"
+        "torpedoBoat",
+        null,
+        "supplyShip"
       ]
     },
     {
@@ -830,7 +834,9 @@
         "destroyer",
         "submarine",
         "landingCraft",
-        "torpedoBoat"
+        "torpedoBoat",
+        null,
+        "supplyShip"
       ]
     },
     {
@@ -1232,7 +1238,9 @@
         "destroyer",
         "submarine",
         "landingCraft",
-        "torpedoBoat"
+        "torpedoBoat",
+        null,
+        "supplyShip"
       ]
     },
     {

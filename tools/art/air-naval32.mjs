@@ -11,7 +11,7 @@
 import { balkenkreuz, finish, hinomaru, redStar, roundel, sprite, star } from "./kit32.mjs";
 import { specViews } from "./facings32.mjs";
 import {
-  bronekater, cimarron, daihatsu, dale, eBoat, essex, fletcher, gato, gyoraitei, iBoat, illustrious, kagero, kazahaya, lct, mtb,
+  bronekater, cimarron, daihatsu, dale, dithmarschen, eBoat, essex, fletcher, gato, gyoraitei, iBoat, illustrious, kagero, kazahaya, lct, mtb,
   prahm, ptBoat, shokaku, tClass, texas, tribal, uBoat, ukLct, warspite, yamato, zClass,
 } from "./ships32.mjs";
 
@@ -280,6 +280,7 @@ export const deNaval = [
   { code: "SS", name: "Submarine", real: "Type VII U-boat", frames: uBoat.frames, views: uBoat.views },
   { code: "LC", name: "Landing Craft", real: "Sea Lion barge (Prahm)", frames: prahm.frames, views: prahm.views },
   { code: "TB", name: "Torpedo Boat", real: "S-boot (E-boat)", frames: eBoat.frames, views: eBoat.views },
+  { code: "SP", name: "Supply Ship", real: "Dithmarschen-class Trossschiff", frames: dithmarschen.frames, views: dithmarschen.views },
 ];
 
 export const itAir = [
