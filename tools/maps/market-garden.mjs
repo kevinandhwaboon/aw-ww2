@@ -440,7 +440,8 @@ const scenario = {
   id: "market-garden",
   name: "Market Garden",
   description:
-    "September 1944. Paratroopers drop to seize the bridges over a chain of canals and rivers, and British tanks race up one road from Belgium to cross them, all the way to the Rhine at Arnhem. The US and the UK are both Allied players; drop the paratroopers on turn 1. German sappers can blow the big bridges, and Assault Infantry can rebuild them. The Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days; Germany wins by holding out to the start of day 12.",
+    "September 1944. Paratroopers drop to seize the bridges over a chain of canals and rivers, and British tanks race up one road from Belgium to cross them, all the way to the Rhine at Arnhem. The US and the UK are both Allied players; drop the paratroopers on turn 1. German sappers can blow the big bridges, and Assault Infantry can rebuild them. The Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days; Germany wins by holding out to the start of day 18.",
+  landscape: "veluwe",
   map: grid.map((row) => row.join("")),
   players: [
     { name: "US", nation: "us", funds: 2000, buildable: ["infantry", "assaultInfantry", "mortar", "recon", "fighter", "transportAircraft"] },
@@ -458,7 +459,7 @@ const scenario = {
     { type: "hqCapture" },
     { type: "rout" },
     { type: "holdProperties", side: "allies", properties: ["Eindhoven", "Nijmegen", "Arnhem"].map((n) => placed.get(n)), days: 2 },
-    { type: "surviveDays", side: "axis", days: 12 },
+    { type: "surviveDays", side: "axis", days: 18 },
   ],
 };
 
