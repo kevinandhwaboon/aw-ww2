@@ -1,7 +1,7 @@
 # Topic Doc 17: Market Garden Scenarios
 
 **Status:** built (v0) on 2026-11-15. Balance untested.
-**Last updated:** 2026-11-15
+**Last updated:** 2026-12-20 (deadline moved from day 12 to day 18)
 **Depends on:** 00-master-design.md §8, 01-units.md (availability rule), 02-terrain.md §4a (Major Bridges), 04-economy-production.md §8 (victory conditions), 05-supply-transport.md §6 (Transport Aircraft drops).
 
 ---
@@ -137,7 +137,7 @@ The first-lift Transport Aircraft start loaded, short of the drop zones and out 
 ### Victory
 
 - **Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days in a row** (`holdProperties`). That's Montgomery's carpet from the border to the Rhine. Holding, not just capturing, gives Germany a chance to counterattack. Without it the paratroopers alone could take the three towns before XXX Corps arrives.
-- **Germany wins by holding out to the start of day 12** (`surviveDays`). The real battle lasted 9 days.
+- **Germany wins by holding out to the start of day 18** (`surviveDays`). The real battle lasted 9 days. Until 2026-12-20 it was day 12; the developer found the mission too hard and asked for more time. Day 18 was chosen over day 24 (double): it gives 50% more time but still makes a blown bridge (about 2 days for the tanks) costly, so the race up the road still matters.
 - **Both sides** also win by capturing the enemy HQ or destroying every enemy unit (`hqCapture`, `rout`).
 - The Allies don't need the bridges intact to win. Paratroopers can take Arnhem from the north bank, as the 1st Airborne tried to. But without the bridges, tanks, artillery and supply can't reach them, so the towns are hard to hold for 2 days.
 
@@ -148,7 +148,7 @@ The first-lift Transport Aircraft start loaded, short of the drop zones and out 
   - **Blow** a Major Bridge if an enemy land unit could cross it next turn and none of our land units needs it within the next two turns.
   - **Rebuild** a Blown Bridge if one of our land units that can't cross is waiting within a turn of it.
   - Weights live in `src/ai/weights.ts` like every other AI score.
-- AI vs AI must end within the day limit on every game (day 12 at the latest), with no AI bug, as on Iwo Jima and Midway (09-ai §7).
+- AI vs AI must end within the day limit on every game (day 18 at the latest), with no AI bug, as on Iwo Jima and Midway (09-ai §7).
 
 ### How it's made
 
@@ -190,7 +190,7 @@ Scenario tests ("Market Garden"):
 - "The US moves first, then the UK, then Germany"
 - "A British tank in a US-held town is repaired at the UK's cost" (04-economy §5)
 - "The computer plays only Germany by default" (09-ai §5)
-- "Germany wins at the start of day 12"
+- "Germany wins at the start of day 18"
 - "Every crossing on the road from Neerpelt to Arnhem is a Major Bridge"
 - "Germany's reinforcement crossings at Venlo, Doesburg and Zutphen can't be blown"
 - "Every first-lift Transport Aircraft starts out of German flak range"
@@ -199,8 +199,8 @@ Scenario tests ("Market Garden"):
 
 ## 2. Known gaps
 
-- **AI vs AI, Germany always wins** (seeds 1 to 4, all on day 12, 09-ai §4e): the Allied AI doesn't coordinate the drops with XXX Corps yet.
-- Balance is a first guess: starting funds, the 2-day hold, the day 12 limit, Germany's 12 starting properties and the size of the first lift all need playtesting.
+- **AI vs AI, Germany always wins** (seeds 1 to 4, all on day 12 with the old deadline, 09-ai §4e): the Allied AI doesn't coordinate the drops with XXX Corps yet.
+- Balance is a first guess: starting funds, the 2-day hold, the day 18 limit (day 12 until 2026-12-20), Germany's 12 starting properties and the size of the first lift all need playtesting.
 - **No gliders** (deferred, 01-units §7), so the airborne divisions' jeeps and anti-tank guns aren't on the map.
 - **No dyke terrain:** the Island's raised roads, where tanks were easy targets, play as ordinary road and plain.
 - **No weather that grounds aircraft:** the fog that delayed the later lifts isn't modeled.

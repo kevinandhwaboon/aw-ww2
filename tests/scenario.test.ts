@@ -1757,9 +1757,11 @@ describe("Market Garden (17-scenarios-market-garden)", () => {
     expect(after.result?.reason).toBe("holdProperties");
   });
 
-  it("Germany wins at the start of day 12", () => {
-    const after = run(start(), ...endTurns(33));
-    expect(after.day).toBe(12);
+  it("Germany wins at the start of day 18 (17-scenarios-market-garden §1)", () => {
+    const before = run(start(), ...endTurns(50)); // Germany's turn on day 17
+    expect(before.result).toBeNull();
+    const after = run(start(), ...endTurns(51));
+    expect(after.day).toBe(18);
     expect(after.result?.winningSide).toBe("axis");
     expect(after.result?.reason).toBe("surviveDays");
   });
