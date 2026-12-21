@@ -354,14 +354,14 @@ function besideBridge(type, owner, name) {
   add(type, owner, spot);
 }
 
-// The US: the 101st and 82nd Airborne in their aircraft, short of the drop zones, plus the glider lift.
+// The US: the 101st and 82nd Airborne in their aircraft, short of the drop zones. The later lifts
+// arrive during the game (below).
 lift(US, "Son", -3, 2, ["infantry", "infantry"]);
 lift(US, "Son", -4, 0, ["infantry", "mortar"]);
 lift(US, "Grave", -3, 2, ["infantry", "infantry"]);
 lift(US, "Grave", -4, 0, ["infantry", "assaultInfantry"]);
-lift(US, "US airfield", 0, 0, ["infantry", "infantry"]);
 
-// The UK: XXX Corps in the Neerpelt bridgehead, the 1st Airborne west of Oosterbeek, the Polish lift and fighter cover.
+// The UK: XXX Corps in the Neerpelt bridgehead, the 1st Airborne west of Oosterbeek and fighter cover.
 for (const type of ["mediumTank", "mediumTank", "mediumTank", "mediumTank", "lightTank", "recon", "artillery", "artillery", "infantry", "infantry", "assaultInfantry", "assaultInfantry", "mobileAA"]) {
   outside(type, UK, "Neerpelt");
 }
@@ -369,7 +369,6 @@ outside("halftrack", UK, "Neerpelt", { cargo: [{ type: "infantry" }] });
 outside("halftrack", UK, "Neerpelt", { cargo: [{ type: "infantry" }] });
 lift(UK, "Arnhem", -8, 1, ["infantry", "assaultInfantry"]);
 lift(UK, "Arnhem", -8, 3, ["infantry", "mortar"]);
-lift(UK, "UK airfield", 0, 0, ["infantry", "infantry"]);
 add("fighter", UK, airNear("UK airfield", 1, 0));
 add("fighter", UK, airNear("UK airfield", 0, 1));
 
@@ -430,6 +429,41 @@ for (const plane of units.filter((u) => u.type === "transportAircraft")) {
   }
 }
 
+// The later lifts (17-scenarios-market-garden §1 "The airlift"): loaded Transport Aircraft that
+// arrive at the start of their player's turn, short of the drop zones and out of flak range like the
+// first lift. Arriving units can't act that turn, so each lift drops the day after it arrives.
+const flakGuns = units.filter((u) => u.type === "flakGun");
+/** Up to six free squares around an offset from a place, out of every German Flak Gun's reach. */
+function airZone(name, dx, dy) {
+  const p = placed.get(name);
+  const want = { x: p.x + dx, y: p.y + dy };
+  const zone = [];
+  for (let r = 0; r < 4 && zone.length < 6; r++) {
+    for (let oy = -r; oy <= r; oy++) {
+      for (let ox = -r; ox <= r; ox++) {
+        const x = want.x + ox;
+        const y = want.y + oy;
+        if (Math.max(Math.abs(ox), Math.abs(oy)) !== r || at(x, y) === undefined || used.has(`${x},${y}`)) continue;
+        if (flakGuns.some((f) => Math.abs(f.pos.x - x) + Math.abs(f.pos.y - y) <= FLAK_RANGE)) continue;
+        if (zone.length < 6) zone.push({ x, y });
+      }
+    }
+  }
+  if (zone.length === 0) throw new Error(`No room for a lift near ${name}`);
+  return zone;
+}
+const plane = (...cargo) => ({ type: "transportAircraft", cargo: cargo.map((type) => ({ type })) });
+const arrivals = [
+  // 18 September: the second lift. The 101st's and 82nd's glider infantry, and the 1st Airborne's 4th Parachute Brigade.
+  { day: 1, player: US, name: "The second lift (101st Airborne)", from: "west", zone: airZone("Son", -4, 2), units: [plane("infantry", "infantry")] },
+  { day: 1, player: US, name: "The second lift (82nd Airborne)", from: "west", zone: airZone("Grave", -4, 2), units: [plane("infantry", "mortar")] },
+  { day: 1, player: UK, name: "The second lift (4th Parachute Brigade)", from: "west", zone: airZone("Arnhem", -8, 2), units: [plane("infantry", "infantry"), plane("infantry", "mortar")] },
+  // 19 September: the third lift, more of the 82nd, for the fight for the Nijmegen bridge.
+  { day: 2, player: US, name: "The third lift (82nd Airborne)", from: "west", zone: airZone("Grave", -4, 2), units: [plane("infantry", "assaultInfantry")] },
+  // 21 September: the Polish brigade, held up by fog, dropped at Driel on the south bank.
+  { day: 4, player: UK, name: "The Polish brigade", from: "west", zone: airZone("Driel", -5, 2), units: [plane("infantry", "infantry"), plane("infantry", "assaultInfantry")] },
+];
+
 // ---------------------------------------------------------------- write
 
 const LAND = [
@@ -440,7 +474,8 @@ const scenario = {
   id: "market-garden",
   name: "Market Garden",
   description:
-    "September 1944. Paratroopers drop to seize the bridges over a chain of canals and rivers, and British tanks race up one road from Belgium to cross them, all the way to the Rhine at Arnhem. The US and the UK are both Allied players; drop the paratroopers on turn 1. German sappers can blow the big bridges, and Assault Infantry can rebuild them. The Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days; Germany wins by holding out to the start of day 12.",
+    "September 1944. Paratroopers drop to seize the bridges over a chain of canals and rivers, and British tanks race up one road from Belgium to cross them, all the way to the Rhine at Arnhem. The US and the UK are both Allied players; drop the paratroopers on turn 1, and more lifts arrive on days 1, 2 and 4. German sappers can blow the big bridges, and Assault Infantry can rebuild them. The Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days; Germany wins by holding out to the start of day 14.",
+  landscape: "veluwe",
   map: grid.map((row) => row.join("")),
   players: [
     { name: "US", nation: "us", funds: 2000, buildable: ["infantry", "assaultInfantry", "mortar", "recon", "fighter", "transportAircraft"] },
@@ -454,11 +489,12 @@ const scenario = {
   ],
   propertyOwners: PLACES.filter(([, , , , owner]) => owner !== null).map(([name, , , , owner]) => ({ pos: placed.get(name), owner })),
   units,
+  arrivals,
   victory: [
     { type: "hqCapture" },
     { type: "rout" },
     { type: "holdProperties", side: "allies", properties: ["Eindhoven", "Nijmegen", "Arnhem"].map((n) => placed.get(n)), days: 2 },
-    { type: "surviveDays", side: "axis", days: 12 },
+    { type: "surviveDays", side: "axis", days: 14 },
   ],
 };
 

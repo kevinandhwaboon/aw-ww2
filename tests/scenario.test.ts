@@ -1761,9 +1761,11 @@ describe("Market Garden (17-scenarios-market-garden)", () => {
     expect(after.result?.reason).toBe("holdProperties");
   });
 
-  it("Germany wins at the start of day 12", () => {
-    const after = run(start(), ...endTurns(33));
-    expect(after.day).toBe(12);
+  it("Germany wins at the start of day 14 (17-scenarios-market-garden §1)", () => {
+    const before = run(start(), ...endTurns(38)); // Germany's turn on day 13
+    expect(before.result).toBeNull();
+    const after = run(start(), ...endTurns(39));
+    expect(after.day).toBe(14);
     expect(after.result?.winningSide).toBe("axis");
     expect(after.result?.reason).toBe("surviveDays");
   });
@@ -1810,6 +1812,53 @@ describe("Market Garden (17-scenarios-market-garden)", () => {
     for (const plane of lift) {
       expect(plane.cargo?.length, `plane at ${plane.pos.x},${plane.pos.y}`).toBe(2);
       for (const gun of flak) expect(Math.abs(plane.pos.x - gun.pos.x) + Math.abs(plane.pos.y - gun.pos.y)).toBeGreaterThan(flakRange);
+    }
+  });
+
+  it("later lifts arrive as loaded Transport Aircraft: the second lift on day 1, the 82nd's third lift on day 2 and the Polish brigade on day 4 (17-scenarios-market-garden §1)", () => {
+    const lifts = scenario.setup.arrivals ?? [];
+    const planes = (player: number, day: number) =>
+      lifts.filter((a) => a.player === player && a.day === day).flatMap((a) => a.units);
+    expect(planes(US, 1)).toHaveLength(2);
+    expect(planes(UK, 1)).toHaveLength(2);
+    expect(planes(US, 2)).toHaveLength(1);
+    expect(planes(UK, 4)).toHaveLength(2);
+    expect(lifts.flatMap((a) => a.units)).toHaveLength(7);
+    for (const plane of lifts.flatMap((a) => a.units)) {
+      expect(plane.type).toBe("transportAircraft");
+      expect(plane.cargo).toHaveLength(2);
+    }
+  });
+
+  it("a lift can't drop on the day it arrives: the US second lift is in the air from the start, ready on day 2", () => {
+    const state = start();
+    const second = state.units.filter((u) => u.owner === US && u.type === "transportAircraft" && u.hasActed);
+    expect(second).toHaveLength(2);
+    const day2 = run(state, ...endTurns(3));
+    expect(day2.day).toBe(2);
+    for (const plane of second) expect(day2.units.find((u) => u.id === plane.id)?.hasActed).toBe(false);
+  });
+
+  it("every later lift arrives out of German flak range, one flight from its drop zone", () => {
+    const units = scenario.setup.units ?? [];
+    const flakRange = UNITS.flakGun.range.max;
+    const flak = units.filter((u) => u.type === "flakGun" && u.owner === GERMANY);
+    // The drop zone each lift makes for: a plane drops onto a square next to it, so one flight plus one.
+    const son = P(6, 26);
+    const grave = P(14, 18);
+    const oosterbeek = P(15, 8);
+    const driel = P(15, 10); // the south end of the Oosterbeek railway bridge
+    const target = (name: string) =>
+      name.includes("101st") ? son : name.includes("82nd") ? grave : name.includes("4th Parachute") ? oosterbeek : driel;
+    const reach = UNITS.transportAircraft.movePoints + 1;
+    const lifts = scenario.setup.arrivals ?? [];
+    expect(lifts).toHaveLength(5);
+    for (const lift of lifts) {
+      const goal = target(lift.name ?? "");
+      for (const square of lift.zone) {
+        for (const gun of flak) expect(Math.abs(square.x - gun.pos.x) + Math.abs(square.y - gun.pos.y)).toBeGreaterThan(flakRange);
+        expect(Math.abs(square.x - goal.x) + Math.abs(square.y - goal.y), `${lift.name} at ${square.x},${square.y}`).toBeLessThanOrEqual(reach);
+      }
     }
   });
 

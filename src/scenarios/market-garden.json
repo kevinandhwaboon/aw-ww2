@@ -1,7 +1,7 @@
 {
   "id": "market-garden",
   "name": "Market Garden",
-  "description": "September 1944. Paratroopers drop to seize the bridges over a chain of canals and rivers, and British tanks race up one road from Belgium to cross them, all the way to the Rhine at Arnhem. The US and the UK are both Allied players; drop the paratroopers on turn 1. German sappers can blow the big bridges, and Assault Infantry can rebuild them. The Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days; Germany wins by holding out to the start of day 12.",
+  "description": "September 1944. Paratroopers drop to seize the bridges over a chain of canals and rivers, and British tanks race up one road from Belgium to cross them, all the way to the Rhine at Arnhem. The US and the UK are both Allied players; drop the paratroopers on turn 1, and more lifts arrive on days 1, 2 and 4. German sappers can blow the big bridges, and Assault Infantry can rebuild them. The Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days; Germany wins by holding out to the start of day 14.",
   "landscape": "veluwe",
   "map": [
     "..............F.FFFFC===.~......",
@@ -94,7 +94,6 @@
     { "type": "transportAircraft", "owner": 0, "pos": { "x": 2, "y": 26 }, "cargo": [{ "type": "infantry" }, { "type": "mortar" }] },
     { "type": "transportAircraft", "owner": 0, "pos": { "x": 11, "y": 20 }, "cargo": [{ "type": "infantry" }, { "type": "infantry" }] },
     { "type": "transportAircraft", "owner": 0, "pos": { "x": 10, "y": 18 }, "cargo": [{ "type": "infantry" }, { "type": "assaultInfantry" }] },
-    { "type": "transportAircraft", "owner": 0, "pos": { "x": 0, "y": 37 }, "cargo": [{ "type": "infantry" }, { "type": "infantry" }] },
     { "type": "mediumTank", "owner": 1, "pos": { "x": 5, "y": 37 } },
     { "type": "mediumTank", "owner": 1, "pos": { "x": 6, "y": 37 } },
     { "type": "mediumTank", "owner": 1, "pos": { "x": 7, "y": 37 } },
@@ -112,7 +111,6 @@
     { "type": "halftrack", "owner": 1, "pos": { "x": 4, "y": 40 }, "cargo": [{ "type": "infantry" }] },
     { "type": "transportAircraft", "owner": 1, "pos": { "x": 10, "y": 9 }, "cargo": [{ "type": "infantry" }, { "type": "assaultInfantry" }] },
     { "type": "transportAircraft", "owner": 1, "pos": { "x": 10, "y": 11 }, "cargo": [{ "type": "infantry" }, { "type": "mortar" }] },
-    { "type": "transportAircraft", "owner": 1, "pos": { "x": 0, "y": 41 }, "cargo": [{ "type": "infantry" }, { "type": "infantry" }] },
     { "type": "fighter", "owner": 1, "pos": { "x": 1, "y": 41 } },
     { "type": "fighter", "owner": 1, "pos": { "x": 0, "y": 42 } },
     { "type": "infantry", "owner": 2, "pos": { "x": 6, "y": 34 } },
@@ -151,6 +149,116 @@
     { "type": "infantry", "owner": 2, "pos": { "x": 0, "y": 19 } },
     { "type": "infantry", "owner": 2, "pos": { "x": 2, "y": 19 } }
   ],
+  "arrivals": [
+    {
+      "day": 1,
+      "player": 0,
+      "name": "The second lift (101st Airborne)",
+      "from": "west",
+      "zone": [
+        { "x": 2, "y": 28 },
+        { "x": 1, "y": 27 },
+        { "x": 2, "y": 27 },
+        { "x": 3, "y": 27 },
+        { "x": 1, "y": 28 },
+        { "x": 1, "y": 29 }
+      ],
+      "units": [
+        {
+          "type": "transportAircraft",
+          "cargo": [{ "type": "infantry" }, { "type": "infantry" }]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "player": 0,
+      "name": "The second lift (82nd Airborne)",
+      "from": "west",
+      "zone": [
+        { "x": 10, "y": 20 },
+        { "x": 9, "y": 19 },
+        { "x": 10, "y": 19 },
+        { "x": 11, "y": 19 },
+        { "x": 9, "y": 20 },
+        { "x": 9, "y": 21 }
+      ],
+      "units": [
+        {
+          "type": "transportAircraft",
+          "cargo": [{ "type": "infantry" }, { "type": "mortar" }]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "player": 1,
+      "name": "The second lift (4th Parachute Brigade)",
+      "from": "west",
+      "zone": [
+        { "x": 10, "y": 10 },
+        { "x": 9, "y": 9 },
+        { "x": 11, "y": 9 },
+        { "x": 9, "y": 10 },
+        { "x": 11, "y": 10 },
+        { "x": 9, "y": 11 }
+      ],
+      "units": [
+        {
+          "type": "transportAircraft",
+          "cargo": [{ "type": "infantry" }, { "type": "infantry" }]
+        },
+        {
+          "type": "transportAircraft",
+          "cargo": [{ "type": "infantry" }, { "type": "mortar" }]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "player": 0,
+      "name": "The third lift (82nd Airborne)",
+      "from": "west",
+      "zone": [
+        { "x": 10, "y": 20 },
+        { "x": 9, "y": 19 },
+        { "x": 10, "y": 19 },
+        { "x": 11, "y": 19 },
+        { "x": 9, "y": 20 },
+        { "x": 9, "y": 21 }
+      ],
+      "units": [
+        {
+          "type": "transportAircraft",
+          "cargo": [{ "type": "infantry" }, { "type": "assaultInfantry" }]
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "player": 1,
+      "name": "The Polish brigade",
+      "from": "west",
+      "zone": [
+        { "x": 10, "y": 12 },
+        { "x": 9, "y": 11 },
+        { "x": 11, "y": 11 },
+        { "x": 9, "y": 12 },
+        { "x": 11, "y": 12 },
+        { "x": 9, "y": 13 }
+      ],
+      "units": [
+        {
+          "type": "transportAircraft",
+          "cargo": [{ "type": "infantry" }, { "type": "infantry" }]
+        },
+        {
+          "type": "transportAircraft",
+          "cargo": [{ "type": "infantry" }, { "type": "assaultInfantry" }]
+        }
+      ]
+    }
+  ],
   "victory": [
     { "type": "hqCapture" },
     { "type": "rout" },
@@ -167,7 +275,7 @@
     {
       "type": "surviveDays",
       "side": "axis",
-      "days": 12
+      "days": 14
     }
   ]
 }
