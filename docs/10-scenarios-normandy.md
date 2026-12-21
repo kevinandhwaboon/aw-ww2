@@ -1,7 +1,7 @@
 # Topic Doc 10: Normandy Scenarios
 
 **Status:** first theater map built (v0), ahead of phase 4 at the developer's request. Balance untested.
-**Last updated:** 2026-11-07
+**Last updated:** 2026-12-20
 **Depends on:** 00-master-design.md §8, 01-units.md, 04-economy-production.md, 05-supply-transport.md.
 
 ---
@@ -50,8 +50,8 @@ Army green properties are Allied, red German, grey neutral. The inner mark shows
 
 ### Build lists
 
-- Allies: every land unit except the Heavy Tank, including Rocket Artillery; all air and naval units.
-- Germany: every land unit; Fighter, Bomber, Transport Aircraft, Destroyer, Submarine and Torpedo Boat. No Battleship or Landing Craft (01-units §7a, the availability rule).
+- Allies: every land unit except the Heavy Tank, including Rocket Artillery; Fighter, Bomber, Transport Aircraft; Battleship, Destroyer, Submarine, Landing Craft, Torpedo Boat and (since 2026-12-20, at the developer's request) the **Supply Ship**, to refuel, rearm and repair the invasion fleet at sea (05-supply-transport §3a).
+- Germany: every land unit; Fighter, Bomber, Transport Aircraft, Destroyer, Submarine, Torpedo Boat and (since 2026-12-20, with its new Dithmarschen-class art) the **Supply Ship**. No Battleship or Landing Craft (01-units §7a, the availability rule).
 
 ### Victory
 

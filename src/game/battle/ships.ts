@@ -332,7 +332,7 @@ export const carrierRig: Rig = shipRig({
 
 function supplyShip(look: Look): ShipModel {
   const kit = kitOf(look);
-  return memo(`sp|${team(look)}`, () => oiler(look.team, kit === "jp" ? "jp" : kit === "uk" ? "uk" : "us"));
+  return memo(`sp|${team(look)}`, () => oiler(look.team, kit === "jp" ? "jp" : kit === "uk" ? "uk" : kit === "de" ? "de" : "us"));
 }
 
 export const supplyShipRig: Rig = shipRig({

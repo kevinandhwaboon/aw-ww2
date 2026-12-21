@@ -186,6 +186,12 @@ describe("the packs that ship with the game", () => {
     }
   });
 
+  it("the US, the UK, Japan and Germany all have Supply Ship art; Germany's is a Dithmarschen-class Trossschiff (01-units §1, §4)", () => {
+    const pack = parseArtPack(defaultPack);
+    const drawn = (nation: string) => new Set(pack.unitSheets.filter((s) => s.nation === nation).flatMap((s) => s.rows));
+    for (const nation of ["us", "uk", "japan", "germany"]) expect(drawn(nation).has("supplyShip"), nation).toBe(true);
+  });
+
   it("the US and Japan have Carrier art and Germany has none (01-units §4)", () => {
     const pack = parseArtPack(defaultPack);
     const drawn = (nation: string) => new Set(pack.unitSheets.filter((s) => s.nation === nation).flatMap((s) => s.rows));

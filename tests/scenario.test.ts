@@ -217,6 +217,10 @@ describe("built-in scenarios (00-master-design §8)", () => {
     it("the game ends by capturing the enemy HQ, not by wiping out units", () => {
       expect(normandy.setup.victory).toEqual([{ type: "hqCapture" }]);
     });
+
+    it("both sides can build Supply Ships to keep their fleets at sea in the Channel (10-scenarios-normandy §1)", () => {
+      for (const player of normandy.setup.players) expect(player.buildable, player.name).toContain("supplyShip");
+    });
   });
 
   describe("Bastogne (13-scenarios-ardennes)", () => {
