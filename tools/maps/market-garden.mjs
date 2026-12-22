@@ -137,21 +137,31 @@ const PLACES = [
   ["Leopoldsburg", 5.257, 51.117, "Q", UK],
   ["Lommel", 5.31, 51.23, "f", UK],
   ["Neerpelt", 5.43, 51.23, "C", UK],
-  ["UK airfield", 5.24, 51.15, "A", UK],
-  // The US: an airfield standing for the bases in England.
-  ["US airfield", 5.24, 51.25, "A", US],
-  // Germany: its HQ and factories, Deelen airfield, and the towns it held.
+  // The airborne bases, standing for England: each Allied player has an airfield with two factories
+  // two squares from it (the UK's second is Lommel), so the two Infantry for a Transport Aircraft can
+  // be built on the same day and board it the next (17-scenarios-market-garden §1 "The airlift").
+  // Placed by square, not by a real town.
+  ["UK airfield", ...tileCenter(3, 37), "A", UK],
+  ["UK depot", ...tileCenter(4, 36), "f", UK],
+  ["US airfield", ...tileCenter(0, 37), "A", US],
+  ["US depot", ...tileCenter(1, 36), "f", US],
+  ["US depot 2", ...tileCenter(0, 35), "f", US],
+  // Germany: its HQ, and its factories and airfield on the far edges of the map, as far from the drop
+  // zones as the Allied airlift is (17-scenarios-market-garden §1 "Places").
   ["Doetinchem", 6.29, 51.965, "Q", GERMANY],
-  ["Kleve", 6.14, 51.79, "f", GERMANY],
-  ["Ede", 5.66, 52.04, "f", GERMANY],
-  ["'s-Hertogenbosch", 5.3, 51.69, "f", GERMANY],
-  ["Deelen", 5.87, 52.06, "A", GERMANY],
+  ["Zutphen", 6.23, 52.13, "f", GERMANY],
+  // Bocholt lies just beyond the east edge; the projection puts it on the edge square.
+  ["Bocholt", 6.61, 51.84, "f", GERMANY],
+  ["German airfield", ...tileCenter(31, 6), "A", GERMANY],
+  ["Kleve", 6.14, 51.79, "C", GERMANY],
+  ["Ede", 5.66, 52.04, "C", GERMANY],
+  ["'s-Hertogenbosch", 5.3, 51.69, "C", GERMANY],
   ["Arnhem", 5.925, 51.99, "C", GERMANY],
   ["Nijmegen", 5.87, 51.815, "C", GERMANY],
   ["Valkenswaard", 5.46, 51.35, "C", GERMANY],
   ["Best", 5.39, 51.505, "C", GERMANY],
   ["Elst", 5.85, 51.92, "C", GERMANY],
-  ["Venlo", 6.17, 51.4, "C", GERMANY],
+  ["Venlo", 6.17, 51.4, "f", GERMANY],
   ["Apeldoorn", 5.97, 52.2, "C", GERMANY],
   // Between the lines: the Dutch towns under the drop zones.
   ["Eindhoven", 5.48, 51.44, "f", null],
@@ -197,8 +207,8 @@ for (const [name, , , kind] of PLACES) {
 
 // Driel, on the south bank opposite Oosterbeek: not a property, just where the railway bridge lands.
 placed.set("Driel", toGrid([5.77, 51.95]));
-// Zutphen, on the east bank of the IJssel, where Germany's road from Apeldoorn crosses.
-placed.set("Zutphen", toGrid([6.23, 52.13]));
+// Deelen airfield, out of use: not a property, just a waypoint on the road north from Arnhem.
+placed.set("Deelen", toGrid([5.87, 52.06]));
 
 /** Cheapest route between two places: follows existing roads, avoids woods and ridges, crosses rivers only when it must. */
 const ROAD_COST = { ".": 1, "=": 0.4, "#": 0.4, "%": 0.4, F: 2.2, H: 5, "~": 10 };
@@ -247,7 +257,7 @@ const MAJOR_ROADS = [
 const ROADS = [
   ["Driel", "Elst"],
   ["Leopoldsburg", "Neerpelt"],
-  ["Leopoldsburg", "UK airfield"],
+  ["Lommel", "UK airfield"],
   ["Leopoldsburg", "Lommel", "Neerpelt"],
   ["US airfield", "Lommel"],
   ["Eindhoven", "Best"],
@@ -257,6 +267,7 @@ const ROADS = [
   ["Nijmegen", "Groesbeek", "Kleve"],
   ["Kleve", "Venlo"],
   ["Kleve", "Doetinchem"],
+  ["Bocholt", "Doetinchem"],
   ["Arnhem", "Oosterbeek", "Wageningen", "Ede"],
   ["Ede", "Deelen"],
   ["Arnhem", "Deelen", "Apeldoorn"],
@@ -394,10 +405,10 @@ inTown("infantry", GERMANY, "Arnhem");
 outside("flakGun", GERMANY, "Arnhem");
 outside("infantry", GERMANY, "Oosterbeek");
 outside("mortar", GERMANY, "Oosterbeek");
-// Deelen airfield.
+// Deelen's flak, and the fighters, on the German airfield.
 outside("flakGun", GERMANY, "Deelen");
-add("fighter", GERMANY, placed.get("Deelen"));
-add("fighter", GERMANY, airNear("Deelen", 0, -1));
+add("fighter", GERMANY, placed.get("German airfield"));
+add("fighter", GERMANY, airNear("German airfield", 0, -1));
 // The 9th SS Hohenstaufen, north-east of Arnhem.
 outside("recon", GERMANY, "Apeldoorn");
 outside("halftrack", GERMANY, "Apeldoorn", { cargo: [{ type: "assaultInfantry" }] });
@@ -429,39 +440,17 @@ for (const plane of units.filter((u) => u.type === "transportAircraft")) {
   }
 }
 
-// The later lifts (17-scenarios-market-garden §1 "The airlift"): loaded Transport Aircraft that
-// arrive at the start of their player's turn, short of the drop zones and out of flak range like the
-// first lift. Arriving units can't act that turn, so each lift drops the day after it arrives.
-const flakGuns = units.filter((u) => u.type === "flakGun");
-/** Up to six free squares around an offset from a place, out of every German Flak Gun's reach. */
-function airZone(name, dx, dy) {
-  const p = placed.get(name);
-  const want = { x: p.x + dx, y: p.y + dy };
-  const zone = [];
-  for (let r = 0; r < 4 && zone.length < 6; r++) {
-    for (let oy = -r; oy <= r; oy++) {
-      for (let ox = -r; ox <= r; ox++) {
-        const x = want.x + ox;
-        const y = want.y + oy;
-        if (Math.max(Math.abs(ox), Math.abs(oy)) !== r || at(x, y) === undefined || used.has(`${x},${y}`)) continue;
-        if (flakGuns.some((f) => Math.abs(f.pos.x - x) + Math.abs(f.pos.y - y) <= FLAK_RANGE)) continue;
-        if (zone.length < 6) zone.push({ x, y });
-      }
-    }
-  }
-  if (zone.length === 0) throw new Error(`No room for a lift near ${name}`);
-  return zone;
-}
-const plane = (...cargo) => ({ type: "transportAircraft", cargo: cargo.map((type) => ({ type })) });
-const arrivals = [
-  // 18 September: the second lift. The 101st's and 82nd's glider infantry, and the 1st Airborne's 4th Parachute Brigade.
-  { day: 1, player: US, name: "The second lift (101st Airborne)", from: "west", zone: airZone("Son", -4, 2), units: [plane("infantry", "infantry")] },
-  { day: 1, player: US, name: "The second lift (82nd Airborne)", from: "west", zone: airZone("Grave", -4, 2), units: [plane("infantry", "mortar")] },
-  { day: 1, player: UK, name: "The second lift (4th Parachute Brigade)", from: "west", zone: airZone("Arnhem", -8, 2), units: [plane("infantry", "infantry"), plane("infantry", "mortar")] },
-  // 19 September: the third lift, more of the 82nd, for the fight for the Nijmegen bridge.
-  { day: 2, player: US, name: "The third lift (82nd Airborne)", from: "west", zone: airZone("Grave", -4, 2), units: [plane("infantry", "assaultInfantry")] },
-  // 21 September: the Polish brigade, held up by fog, dropped at Driel on the south bank.
-  { day: 4, player: UK, name: "The Polish brigade", from: "west", zone: airZone("Driel", -5, 2), units: [plane("infantry", "infantry"), plane("infantry", "assaultInfantry")] },
+// The airlift (17-scenarios-market-garden §1 "The airlift"): after the first lift, the Allies build
+// their own. Their Transport Aircraft fly faster on this map and burn less fuel, so a lift reaches
+// every drop zone within three days of being built, and each Allied player gets an allowance of a
+// Transport Aircraft's price every day, on top of its towns.
+const AIRLIFT_MOVE = 16;
+const AIRLIFT_ALLOWANCE = 10000;
+const airlift = { players: [US, UK], unitTypes: ["transportAircraft"] };
+const modifiers = [
+  { source: "scenario:airlift-speed", stat: "movePoints", op: "set", value: AIRLIFT_MOVE, scope: airlift },
+  { source: "scenario:airlift-fuel", stat: "fuelPerMove", op: "set", value: 1, scope: airlift },
+  { source: "scenario:airlift-allowance", stat: "income", op: "add", value: AIRLIFT_ALLOWANCE, scope: { players: [US, UK] } },
 ];
 
 // ---------------------------------------------------------------- write
@@ -474,7 +463,7 @@ const scenario = {
   id: "market-garden",
   name: "Market Garden",
   description:
-    "September 1944. Paratroopers drop to seize the bridges over a chain of canals and rivers, and British tanks race up one road from Belgium to cross them, all the way to the Rhine at Arnhem. The US and the UK are both Allied players; drop the paratroopers on turn 1, and more lifts arrive on days 1, 2 and 4. German sappers can blow the big bridges, and Assault Infantry can rebuild them. The Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days; Germany wins by holding out to the start of day 14.",
+    "September 1944. Paratroopers drop to seize the bridges over a chain of canals and rivers, and British tanks race up one road from Belgium to cross them, all the way to the Rhine at Arnhem. The US and the UK are both Allied players; drop the paratroopers on turn 1, then build Transport Aircraft and Infantry in England to fly in more. German sappers can blow the big bridges, and Assault Infantry can rebuild them. The Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days; Germany wins by holding out to the start of day 14.",
   landscape: "veluwe",
   map: grid.map((row) => row.join("")),
   players: [
@@ -489,7 +478,7 @@ const scenario = {
   ],
   propertyOwners: PLACES.filter(([, , , , owner]) => owner !== null).map(([name, , , , owner]) => ({ pos: placed.get(name), owner })),
   units,
-  arrivals,
+  modifiers,
   victory: [
     { type: "hqCapture" },
     { type: "rout" },

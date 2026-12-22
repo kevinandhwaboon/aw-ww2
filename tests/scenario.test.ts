@@ -1718,7 +1718,7 @@ describe("Market Garden (17-scenarios-market-garden)", () => {
   const endTurns = (n: number): Command[] => Array.from({ length: n }, () => ({ type: "endTurn" }));
   const hold = scenario.setup.victory?.find((v) => v.type === "holdProperties");
   const [ukHq] = properties(scenario, "hq", UK);
-  const [kleve] = properties(scenario, "factory", GERMANY).filter((p) => p.pos.x > map.width * 0.7);
+  const kleve = properties(scenario, "city", GERMANY).find((p) => p.pos.x === 25 && p.pos.y === 16);
   const [eindhoven, nijmegen, arnhem] = hold?.type === "holdProperties" ? hold.properties : [];
   if (!ukHq || !kleve || !eindhoven || !nijmegen || !arnhem) throw new Error("missing places");
 
@@ -1815,51 +1815,81 @@ describe("Market Garden (17-scenarios-market-garden)", () => {
     }
   });
 
-  it("later lifts arrive as loaded Transport Aircraft: the second lift on day 1, the 82nd's third lift on day 2 and the Polish brigade on day 4 (17-scenarios-market-garden §1)", () => {
-    const lifts = scenario.setup.arrivals ?? [];
-    const planes = (player: number, day: number) =>
-      lifts.filter((a) => a.player === player && a.day === day).flatMap((a) => a.units);
-    expect(planes(US, 1)).toHaveLength(2);
-    expect(planes(UK, 1)).toHaveLength(2);
-    expect(planes(US, 2)).toHaveLength(1);
-    expect(planes(UK, 4)).toHaveLength(2);
-    expect(lifts.flatMap((a) => a.units)).toHaveLength(7);
-    for (const plane of lifts.flatMap((a) => a.units)) {
-      expect(plane.type).toBe("transportAircraft");
-      expect(plane.cargo).toHaveLength(2);
-    }
-  });
+  const usAirfield = properties(scenario, "airfield", US)[0]?.pos ?? P(-1, -1);
+  const usDepots = properties(scenario, "factory", US).map((p) => p.pos);
+  /** Day 1: the US builds a Transport Aircraft on its airfield and an Infantry on each depot. */
+  const liftBuilt = () =>
+    run(
+      start(),
+      { type: "build", unitType: "transportAircraft", pos: usAirfield },
+      ...usDepots.map((pos): Command => ({ type: "build", unitType: "infantry", pos })),
+    );
 
-  it("a lift can't drop on the day it arrives: the US second lift is in the air from the start, ready on day 2", () => {
-    const state = start();
-    const second = state.units.filter((u) => u.owner === US && u.type === "transportAircraft" && u.hasActed);
-    expect(second).toHaveLength(2);
-    const day2 = run(state, ...endTurns(3));
+  it("Infantry built at the two US depots board a Transport Aircraft built the same day on the US airfield, the next day (17-scenarios-market-garden §1 \"The airlift\")", () => {
+    expect(usDepots).toHaveLength(2);
+    const built = liftBuilt();
+    const day2 = run(built, ...endTurns(3));
     expect(day2.day).toBe(2);
-    for (const plane of second) expect(day2.units.find((u) => u.id === plane.id)?.hasActed).toBe(false);
+    const infantry = day2.units.filter((u) => u.owner === US && u.type === "infantry");
+    expect(infantry).toHaveLength(2);
+    const boarded = run(
+      day2,
+      ...infantry.map((u): Command => ({ type: "move", unitId: u.id, path: [P(0, 36), usAirfield], action: { type: "load" } })),
+    );
+    const plane = boarded.units.find((u) => u.owner === US && u.type === "transportAircraft" && u.pos.x === usAirfield.x && u.pos.y === usAirfield.y);
+    expect(plane?.cargo).toHaveLength(2);
   });
 
-  it("every later lift arrives out of German flak range, one flight from its drop zone", () => {
-    const units = scenario.setup.units ?? [];
-    const flakRange = UNITS.flakGun.range.max;
-    const flak = units.filter((u) => u.type === "flakGun" && u.owner === GERMANY);
-    // The drop zone each lift makes for: a plane drops onto a square next to it, so one flight plus one.
-    const son = P(6, 26);
-    const grave = P(14, 18);
-    const oosterbeek = P(15, 8);
-    const driel = P(15, 10); // the south end of the Oosterbeek railway bridge
-    const target = (name: string) =>
-      name.includes("101st") ? son : name.includes("82nd") ? grave : name.includes("4th Parachute") ? oosterbeek : driel;
-    const reach = UNITS.transportAircraft.movePoints + 1;
-    const lifts = scenario.setup.arrivals ?? [];
-    expect(lifts).toHaveLength(5);
-    for (const lift of lifts) {
-      const goal = target(lift.name ?? "");
-      for (const square of lift.zone) {
-        for (const gun of flak) expect(Math.abs(square.x - gun.pos.x) + Math.abs(square.y - gun.pos.y)).toBeGreaterThan(flakRange);
-        expect(Math.abs(square.x - goal.x) + Math.abs(square.y - goal.y), `${lift.name} at ${square.x},${square.y}`).toBeLessThanOrEqual(reach);
-      }
+  it("Allied Transport Aircraft fly 16 squares a turn and burn 1 fuel a square on this map (17-scenarios-market-garden §1 \"The airlift\")", () => {
+    const state = liftBuilt();
+    const plane = state.units.find((u) => u.owner === US && u.type === "transportAircraft" && u.pos.x === usAirfield.x && u.pos.y === usAirfield.y);
+    if (!plane) throw new Error("no plane");
+    expect(stats.movePoints(state, plane)).toBe(16);
+    expect(stats.fuelPerMove(state, plane)).toBe(1);
+    // Enough fuel to fly to Arnhem and back to England.
+    expect(stats.maxFuel(state, plane)).toBeGreaterThanOrEqual(2 * (Math.abs(arnhem.x - usAirfield.x) + Math.abs(arnhem.y - usAirfield.y)));
+  });
+
+  it("each Allied player earns a Transport Aircraft's price every day on top of its towns, enough for a lift of a Transport Aircraft and two Infantry (17-scenarios-market-garden §1 \"The airlift\")", () => {
+    const state = start();
+    const lift = UNITS.transportAircraft.cost + 2 * UNITS.infantry.cost;
+    for (const player of [US, UK]) {
+      const towns = state.properties.filter((p) => p.owner === player).length;
+      expect(stats.propertyIncome(state, player)).toBe(towns * 1000 + UNITS.transportAircraft.cost);
+      expect(stats.propertyIncome(state, player)).toBeGreaterThanOrEqual(lift);
     }
+    const germanTowns = state.properties.filter((p) => p.owner === GERMANY).length;
+    expect(stats.propertyIncome(state, GERMANY)).toBe(germanTowns * 1000);
+  });
+
+  it("Germany builds only on the far edges of the map: Ede, Kleve and 's-Hertogenbosch are towns, not factories, and its airfield is on the east edge (17-scenarios-market-garden §1 \"Places\")", () => {
+    for (const town of [P(12, 7), P(25, 16), P(1, 19)]) {
+      expect(terrainAt(map, town)).toBe("city");
+      expect(scenario.setup.propertyOwners?.find((p) => p.pos.x === town.x && p.pos.y === town.y)?.owner).toBe(GERMANY);
+    }
+    const factories = properties(scenario, "factory", GERMANY).map((p) => p.pos);
+    expect(factories).toHaveLength(3);
+    for (const f of factories) expect(f.x).toBeGreaterThanOrEqual(map.width * 0.75);
+    for (const a of properties(scenario, "airfield", GERMANY)) expect(a.pos.x).toBe(map.width - 1);
+  });
+
+  it("a German tank built the same day as an Allied lift reaches Arnhem or Nijmegen no sooner than the lift does (17-scenarios-market-garden §1 \"Places\")", () => {
+    const state = liftBuilt();
+    const plane = state.units.find((u) => u.owner === US && u.type === "transportAircraft");
+    if (!plane) throw new Error("no plane");
+    const flight = stats.movePoints(state, plane);
+    const airfields = [...properties(scenario, "airfield", US), ...properties(scenario, "airfield", UK)].map((p) => p.pos);
+    const factories = properties(scenario, "factory", GERMANY).map((p) => p.pos);
+    for (const target of [arnhem, nijmegen]) {
+      // A lift drops onto a square next to the target, so it flies one square less.
+      const liftDays = Math.min(...airfields.map((a) => Math.ceil((Math.abs(a.x - target.x) + Math.abs(a.y - target.y) - 1) / flight)));
+      const tankDays = Math.min(...factories.map((f) => Math.ceil(tankRoute(f, target) / UNITS.mediumTank.movePoints)));
+      expect(tankDays, `${target.x},${target.y}`).toBeGreaterThanOrEqual(liftDays);
+    }
+  });
+
+  it("there are no scheduled lifts: the Allies build every lift after the first (17-scenarios-market-garden §1 \"The airlift\")", () => {
+    expect(scenario.setup.arrivals ?? []).toEqual([]);
   });
 
   it("Germany has sappers next to the Son and Nijmegen bridges, ready to blow them", () => {
