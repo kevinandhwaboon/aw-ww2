@@ -1761,11 +1761,11 @@ describe("Market Garden (17-scenarios-market-garden)", () => {
     expect(after.result?.reason).toBe("holdProperties");
   });
 
-  it("Germany wins at the start of day 14 (17-scenarios-market-garden §1)", () => {
-    const before = run(start(), ...endTurns(38)); // Germany's turn on day 13
+  it("Germany wins at the start of day 15 (17-scenarios-market-garden §1)", () => {
+    const before = run(start(), ...endTurns(41)); // Germany's turn on day 14
     expect(before.result).toBeNull();
-    const after = run(start(), ...endTurns(39));
-    expect(after.day).toBe(14);
+    const after = run(start(), ...endTurns(42));
+    expect(after.day).toBe(15);
     expect(after.result?.winningSide).toBe("axis");
     expect(after.result?.reason).toBe("surviveDays");
   });
