@@ -1,7 +1,7 @@
 # Topic Doc 17: Market Garden Scenarios
 
 **Status:** built (v0) on 2026-11-15. Balance untested.
-**Last updated:** 2026-12-21 (later lifts arrive during the game; deadline day 14)
+**Last updated:** 2026-12-22 (the Allies build their own lifts; Germany builds only on the far edges)
 **Depends on:** 00-master-design.md §8, 01-units.md (availability rule), 02-terrain.md §4a (Major Bridges), 04-economy-production.md §8 (victory conditions), 05-supply-transport.md §6 (Transport Aircraft drops).
 
 ---
@@ -52,13 +52,14 @@ Three players, in this turn order:
 | | US | UK | Germany | Neutral |
 |---|---|---|---|---|
 | HQ | none | Leopoldsburg (XXX Corps' assembly area) | Doetinchem (II SS Panzer Corps) | |
-| Factories | | Lommel | Kleve, Ede, 's-Hertogenbosch | **Eindhoven** (the Philips works) |
-| Airfield | US airfield, south-west corner | UK airfield, south-west corner | Deelen | |
-| Cities | | Neerpelt ("Joe's bridge" bridgehead) | **Arnhem**, **Nijmegen**, Valkenswaard, Best, Elst, Venlo, Apeldoorn | Son, Veghel, Uden, Grave, Oss, Groesbeek, Oosterbeek, Wageningen, Helmond |
+| Factories | Two US depots, beside the US airfield | Lommel, and a UK depot beside the UK airfield | Zutphen (north-east), Bocholt (east edge), Venlo (south-east) | **Eindhoven** (the Philips works) |
+| Airfield | US airfield, south-west corner | UK airfield, south-west corner | German airfield, east edge | |
+| Cities | | Neerpelt ("Joe's bridge" bridgehead) | **Arnhem**, **Nijmegen**, Valkenswaard, Best, Elst, Apeldoorn, Ede, Kleve, 's-Hertogenbosch | Son, Veghel, Uden, Grave, Oss, Groesbeek, Oosterbeek, Wageningen, Helmond |
 
-Objectives are in **bold**. The two Allied airfields stand for the bases in England, like Iwo Jima's Marianas airfield.
+Objectives are in **bold**. The Allied airfields and depots in the south-west corner stand for the bases in England, like Iwo Jima's Marianas airfield, and the German airfield for the Luftwaffe's bases in Germany. Bocholt lies just beyond the east edge; the map puts it on the edge square.
 
-- **Income:** the US starts with 1 property and the UK with 4, against Germany's 12, so the Allies start far poorer. The neutral Dutch towns lie under the drop zones, though. Paratroopers who capture them swing the income within a few days, mostly to the US. Eindhoven is a neutral Factory, so whoever takes it can build halfway up the road. If the US takes it, US paratroopers get a place to build on the ground.
+- **Germany builds only on the far edges** (decided 2026-12-22, at the developer's request). Until then its factories were Ede, Kleve and 's-Hertogenbosch, and its airfield Deelen, each a day or two from a drop zone: the computer built tanks and fighters next to the paratroopers faster than the Allies could fly in infantry, and wiped them out before XXX Corps arrived. Now those four are ordinary towns (Deelen is no property at all) and Germany builds at Zutphen, Bocholt and Venlo, and flies from an airfield on the east edge. It's a fair race to the drop zones: a German Medium Tank built at Zutphen or Bocholt needs 3 days to reach Arnhem or Nijmegen, the same as an Allied lift built that day (§1 "The airlift"), and German Infantry 5 or 6. In the south the Allies are faster: Venlo is 4 days from Son and Eindhoven by tank, a lift 1 or 2. Historically Germany built nothing during the battle; it sent units it already had, from the north and east.
+- **Income:** the US starts with 3 properties and the UK with 5, against Germany's 14, and each Allied player also gets an airlift allowance (§1 "The airlift"). The neutral Dutch towns lie under the drop zones, though. Paratroopers who capture them swing the income within a few days, mostly to the US. Eindhoven is a neutral Factory, so whoever takes it can build halfway up the road. If the US takes it, US paratroopers get a place to build on the ground.
 - Germany starts owning Arnhem and Nijmegen, as it did, with small garrisons and flak.
 
 ### Rivers and bridges
@@ -104,11 +105,11 @@ The first-lift Transport Aircraft start loaded, short of the drop zones and out 
 - **US** (2,000 funds):
   - **101st Airborne:** two Transport Aircraft south-west of Son, carrying three Infantry and a Mortar Team.
   - **82nd Airborne:** two Transport Aircraft south-west of Grave, carrying three Infantry and an Assault Infantry.
-  - Later lifts arrive during the game (see "The airlift").
+  - Later lifts are the player's to build (see "The airlift").
 - **UK** (6,000 funds):
   - **XXX Corps** in the Neerpelt bridgehead: four Medium Tanks (Guards Armoured Shermans), a Light Tank, a Recon (Household Cavalry), two Artillery, two Halftracks each carrying Infantry, two Infantry, two Assault Infantry (Royal Engineers with bridging gear) and a Mobile AA.
   - **1st Airborne:** two Transport Aircraft over the heath west of Oosterbeek, carrying two Infantry, an Assault Infantry (1st Parachute Squadron RE) and a Mortar Team. They start about 8 squares from the Arnhem bridge. That's in reach, but dropping next to it leaves the aircraft inside the Arnhem flak's range for Germany's turn: the planners' real dilemma.
-  - Later lifts, including the Polish brigade, arrive during the game (see "The airlift").
+  - Later lifts, such as the 4th Parachute Brigade and the Poles, are the player's to build (see "The airlift").
   - Two Fighters on the UK airfield (Spitfires and Typhoons).
 - **Germany** (3,000 funds):
   - **Kampfgruppe Walther** across the road at Valkenswaard: two Infantry, an Assault Infantry, a Tank Destroyer and an Artillery.
@@ -116,7 +117,7 @@ The first-lift Transport Aircraft start loaded, short of the drop zones and out 
   - **Son:** an Assault Infantry next to the Son bridge, ready to blow it.
   - **Nijmegen** (Kampfgruppe Henke): an Infantry, an Assault Infantry by the road bridge and a Flak Gun.
   - **Arnhem and Oosterbeek:** an Infantry and a Flak Gun in Arnhem. An SS training battalion, an Infantry and a Mortar Team, near Oosterbeek, where Krafft's battalion stopped the 1st Airborne's march.
-  - **Deelen:** a Flak Gun and two Fighters.
+  - **Deelen:** a Flak Gun. Two Fighters on the German airfield on the east edge.
   - **9th SS Hohenstaufen**, north-east of Arnhem: a Recon (Gräbner's battalion, which drove south over the Arnhem bridge and came back), two Halftracks carrying Assault Infantry, a Medium Tank, an Artillery and a Mobile AA.
   - **10th SS Frundsberg**, toward Doetinchem: a Medium Tank, two Infantry, an Assault Infantry and an Artillery.
   - **The Reichswald** (Corps Feldt) at Kleve: two Infantry and a Light Tank.
@@ -124,23 +125,15 @@ The first-lift Transport Aircraft start loaded, short of the drop zones and out 
 
 ### The airlift
 
-Added 2026-12-21 at the developer's request, to put the paratroopers at the centre of the mission. The real operation didn't have enough aircraft to drop everyone at once: the airborne divisions came in lifts over several days. Until then the second lift sat on the Allied airfields in the south-west corner, three or four days' flight from the battle, and with the day 18 deadline the best play was to grind XXX Corps up the road while the paratroopers did little after turn 1.
+Decided 2026-12-22, at the developer's request, so the mission is about the paratroopers: they take a spot and hold it until the ground forces relieve them, and the player keeps flying in more. The real operation dropped its divisions in lifts over several days. A first version (2026-12-21) brought the later lifts as scheduled arrivals; the developer preferred the player to build them, so those were removed.
 
-- **Later lifts arrive as reinforcements** (arrivals, 23-survival §5a): loaded Transport Aircraft that appear at the start of their player's turn, short of their drop zones and out of German flak range, like the first lift. Arriving units can't act that turn, so **each lift drops the day after it arrives**, and Germany gets one turn to see it coming.
+- **The first lift starts on the map**, as before (§1 "Starting forces"). Every later lift is the player's own: a Transport Aircraft built on the player's airfield and two Infantry (or Assault Infantry or Mortar Teams) built on the factories beside it.
+- **The rhythm:** build the aircraft and its two soldiers on day N. On day N+1 the soldiers walk two squares onto the airfield and board, and the aircraft flies at once. Each Allied player has two factories two squares from its airfield (the US two depots; the UK a depot and Lommel), because a new unit stays on the factory square for the day, so one factory builds one soldier a day.
+- **Transport Aircraft are the fastest way in.** On this map Allied Transport Aircraft move **16** squares a turn and burn **1** fuel a square (scenario modifiers on `movePoints` and `fuelPerMove`, 00-master-design §7). That's the hour's flight from England. A lift reaches Son or Eindhoven the day after it's built, Veghel and Grave in 2 days, Nijmegen and Arnhem in 3: as fast as a German tank from the edge factories, and twice as fast as XXX Corps' road. A full tank (99) takes it to Arnhem and back. Germany has no Transport Aircraft, and its units are unchanged.
+- **The airlift allowance:** each Allied player gets **10,000 a day, a Transport Aircraft's price**, on top of 1,000 for each property (a scenario modifier on `income`). So from day 1 the US earns 13,000 and the UK 15,000: one lift a day each (a Transport Aircraft and two Infantry cost 12,000), with a little over. Towns taken add to it. The UK also pays for XXX Corps from the same funds, so it chooses between lifts and tanks.
+- **Aircraft are kept.** After dropping, a Transport Aircraft can fly back to its airfield to take on more soldiers, so the fleet grows. Fighters on both sides can shoot them down; Allied Fighters can escort.
 
-| Arrives | Drops | Player | Lift | Aircraft | Where it arrives |
-|---|---|---|---|---|---|
-| Day 1 (in the air from the start) | Day 2 | US | The second lift (101st Airborne), the glider infantry | 1: two Infantry | West of Son |
-| Day 1 (in the air from the start) | Day 2 | US | The second lift (82nd Airborne) | 1: Infantry and Mortar Team | West of Grave |
-| Day 1 | Day 2 | UK | The second lift (4th Parachute Brigade) | 2: two Infantry; Infantry and Mortar Team | West of Oosterbeek |
-| Day 2 | Day 3 | US | The third lift (82nd Airborne), for the fight for the Nijmegen bridge | 1: Infantry and Assault Infantry | West of Grave |
-| Day 4 | Day 5 | UK | The Polish brigade, held up by fog, dropped at Driel on the south bank | 2: two Infantry; Infantry and Assault Infantry | West of Driel |
-
-- The real second lift came on day 2 (18 September), the third on day 3 and the Poles on day 5 (21 September): the drops match.
-- In all, the airborne force grows from 16 soldiers (the first lift plus the two airfield lifts) to 26: 14 for the US and 12 for the UK.
-- The aircraft stay after they drop. They can fly back to an Allied airfield, where foot units can board them, and both Allied players can build more.
-- The arrival squares are listed per lift; if every square is taken, the lift waits for the next turn, as any arrival does.
-
+### Weather
 ### Weather
 
 - Clear all game. In reality, fog over England held up the later lifts and air support, but the game has no weather that grounds aircraft yet (12-weather).
@@ -155,7 +148,7 @@ Added 2026-12-21 at the developer's request, to put the paratroopers at the cent
 ### Victory
 
 - **Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days in a row** (`holdProperties`). That's Montgomery's carpet from the border to the Rhine. Holding, not just capturing, gives Germany a chance to counterattack. Without it the paratroopers alone could take the three towns before XXX Corps arrives.
-- **Germany wins by holding out to the start of day 14** (`surviveDays`). The real battle lasted 9 days. History of the deadline: day 12 at first; the developer found the mission too hard, and on 2026-12-20 it moved to day 18 (day 24, double, was turned down because a blown bridge would barely cost anything). That made the paratroopers matter less: with time to spare, XXX Corps could grind up the road alone. On 2026-12-21 the later lifts became arrivals ("The airlift") and the deadline came back to day 14, so the mission gets easier through more paratroopers rather than more time.
+- **Germany wins by holding out to the start of day 14** (`surviveDays`). The real battle lasted 9 days. History of the deadline: day 12 at first; the developer found the mission too hard, and on 2026-12-20 it moved to day 18 (day 24, double, was turned down because a blown bridge would barely cost anything). That made the paratroopers matter less: with time to spare, XXX Corps could grind up the road alone. On 2026-12-21 the deadline came back to day 14, so the mission gets easier through more paratroopers rather than more time ("The airlift").
 - **Both sides** also win by capturing the enemy HQ or destroying every enemy unit (`hqCapture`, `rout`).
 - The Allies don't need the bridges intact to win. Paratroopers can take Arnhem from the north bank, as the 1st Airborne tried to. But without the bridges, tanks, artillery and supply can't reach them, so the towns are hard to hold for 2 days.
 
@@ -171,7 +164,7 @@ Added 2026-12-21 at the developer's request, to put the paratroopers at the cent
 ### How it's made
 
 - `tools/maps/market-garden.mjs` generates the scenario file from real longitude and latitude for towns, rivers, canals and forests, the same way as `bastogne.mjs`. It checks that no first-lift aircraft starts in flak range. `tools/maps/overview.mjs market-garden` draws `docs/maps/market-garden.png`.
-- Tests (`tests/scenario.test.ts`, "Market Garden") check the turn order, who the computer plays, both victory conditions, the US playing on without an HQ, the Major Bridges on the road north, Germany's route to Nijmegen, the first lift out of flak range and the German sappers by the bridges.
+- Tests (`tests/scenario.test.ts`, "Market Garden") check the turn order, who the computer plays, both victory conditions, the US playing on without an HQ, the Major Bridges on the road north, Germany's route to Nijmegen, the first lift out of flak range, the German sappers by the bridges, and the airlift: building and boarding a lift, its speed and fuel, the allowance, and the race from Germany's edge factories.
 - **Art needed:**
   - A Major Bridge (a steel truss bridge, visibly different from the ordinary Bridge, in the same road and river pieces) and a Blown Bridge (fallen spans in the river), each in summer and winter sheets (08-art-pipeline §14, §21).
   - **UK art**, for every unit type the UK can field (the availability rule, 01-units §1), as the US, Germany, Japan and the Soviet Union have: map sprites with front, back and side views (08-art-pipeline §17, §22) and battle-scene figures and models (§18). Examples: Tommy with a Brodie helmet and Lee-Enfield, red-beret paratroopers (the UK's version of the US paratrooper look), PIAT team, 3-inch mortar, Daimler armoured car, Universal Carrier, Stuart, Sherman Firefly, Achilles tank destroyer, 25-pounder, Crusader AA, Spitfire, Lancaster, Dakota, and the Churchill for maps that offer the Heavy Tank. The UK also needs its own color, so a US player and a UK player don't wear the same one (08-art-pipeline §12). Canada can keep borrowing the UK art.
@@ -212,19 +205,22 @@ Scenario tests ("Market Garden"):
 - "Every crossing on the road from Neerpelt to Arnhem is a Major Bridge"
 - "Germany's reinforcement crossings at Venlo, Doesburg and Zutphen can't be blown"
 - "Every first-lift Transport Aircraft starts out of German flak range"
-- "Later lifts arrive as loaded Transport Aircraft: the second lift on day 1, the 82nd's third lift on day 2 and the Polish brigade on day 4"
-- "A lift can't drop on the day it arrives"
-- "Every later lift arrives out of German flak range, one flight from its drop zone"
+- "Infantry built at the two US depots board a Transport Aircraft built the same day on the US airfield, the next day"
+- "Allied Transport Aircraft fly 16 squares a turn and burn 1 fuel a square on this map"
+- "Each Allied player earns a Transport Aircraft's price every day on top of its towns, enough for a lift of a Transport Aircraft and two Infantry"
+- "Germany builds only on the far edges of the map: Ede, Kleve and 's-Hertogenbosch are towns, not factories, and its airfield is on the east edge"
+- "A German tank built the same day as an Allied lift reaches Arnhem or Nijmegen no sooner than the lift does"
+- "There are no scheduled lifts: the Allies build every lift after the first"
 - "Allied tanks can drive from Neerpelt to Arnhem with every bridge standing"
 - "With the Waal bridge blown, Allied tanks can't reach Arnhem"
 
 ## 2. Known gaps
 
 - **AI vs AI, Germany always wins** (seeds 1 to 4, all on day 12 with the old deadline, 09-ai §4e): the Allied AI doesn't coordinate the drops with XXX Corps yet.
-- Balance is a first guess: starting funds, the 2-day hold, the day 14 limit (day 12, then day 18, before 2026-12-21), the size and timing of the later lifts, Germany's 12 starting properties and the size of the first lift all need playtesting.
+- Balance is a first guess: starting funds, the 2-day hold, the day 14 limit (day 12, then day 18, before 2026-12-21), the airlift allowance and speed, where Germany's factories are, Germany's 14 starting properties and the size of the first lift all need playtesting.
 - **No gliders** (deferred, 01-units §7), so the airborne divisions' jeeps and anti-tank guns aren't on the map.
 - **No dyke terrain:** the Island's raised roads, where tanks were easy targets, play as ordinary road and plain.
-- **No weather that grounds aircraft:** the fog that delayed the later lifts isn't modeled as weather. The Poles simply arrive on their real, delayed day (§1 "The airlift").
+- **No weather that grounds aircraft:** the fog that delayed the later lifts isn't modeled.
 - **The Polish brigade** is folded into the UK player. There is no Polish nation.
 - **One person playing two Allied players** takes two turns a day. With the pass-the-device screen on, it shows between the US and UK turns too. It can be turned off on the map select.
 - **No ferries:** the Driel ferry and the evacuation across the Rhine aren't possible except by wading the Blown Bridge or a river as foot soldiers.

@@ -1,29 +1,29 @@
 {
   "id": "market-garden",
   "name": "Market Garden",
-  "description": "September 1944. Paratroopers drop to seize the bridges over a chain of canals and rivers, and British tanks race up one road from Belgium to cross them, all the way to the Rhine at Arnhem. The US and the UK are both Allied players; drop the paratroopers on turn 1, and more lifts arrive on days 1, 2 and 4. German sappers can blow the big bridges, and Assault Infantry can rebuild them. The Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days; Germany wins by holding out to the start of day 14.",
+  "description": "September 1944. Paratroopers drop to seize the bridges over a chain of canals and rivers, and British tanks race up one road from Belgium to cross them, all the way to the Rhine at Arnhem. The US and the UK are both Allied players; drop the paratroopers on turn 1, then build Transport Aircraft and Infantry in England to fly in more. German sappers can blow the big bridges, and Assault Infantry can rebuild them. The Allies win by holding Eindhoven, Nijmegen and Arnhem together for 2 days; Germany wins by holding out to the start of day 14.",
   "landscape": "veluwe",
   "map": [
     "..............F.FFFFC===.~......",
     "...........FFF...====FF=.~~.....",
     "............FF.FF=FFFFF=..~.....",
-    "............FF..F=FFFFF===#=....",
+    "............FF..F=FFFFF===#f....",
     "..............F..=..FFF..~~=....",
     "...............FF=..FFF..~.=....",
-    "...........F.FFFFAF...F.~~.=....",
-    "...........Ff=====..F.F~~..=....",
+    "...........F.FFFF=F...F.~~.=...A",
+    "...........FC=====..F.F~~..=....",
     "......F....F===C==CFFF~~...=F...",
     "............C=~%~~%~.~~....=....",
     "~~~~~~~~~~~~~~~=..=~~~.....==Q..",
     "............F..==C=..~~......=..",
     "...~~~~~~........=====#=======..",
     "~~~~...F~~~~~~~~~=~~~~~......=..",
-    "F.......F......~~%~..~~~~~..==..",
+    "F.......F......~~%~..~~~~~..===f",
     "...............=%C.......~~~#~..",
-    "......~~~~~~~~.=~==C=====f===~~~",
+    "......~~~~~~~~.=~==C=====C===~~~",
     "..~~~~~.C....~~%~~HHHFF..=......",
     "~~~.....======C=~~~.FFFFF=......",
-    ".f=======.....=...~~.FFF.=......",
+    ".C=======.....=...~~.FFF.=......",
     ".=~~..........=....~~...F=......",
     ".==~~~~.......=.....~....=......",
     "..=...~~~..C===.....~~...=......",
@@ -35,17 +35,17 @@
     "..===C==...~~C..FF......~=......",
     ".......=====#=...F.....=#=....F.",
     "FF.....f....~==...F...F=~~......",
-    ".......=....~~==========C~......",
+    ".......=....~~==========f~......",
     ".......=.....~....F......~....FF",
     ".......=.....~..F.....F..~......",
     "......C=.....~~.........~~.....F",
-    "......=.......~.......F.~.......",
-    ".F....=.....F.~~.....FF~~.F.F...",
-    "A.....=......F.~FF...F~~.....F.F",
+    "f.....=.......~.......F.~.......",
+    ".f..f.=.....F.~~.....FF~~.F.F...",
+    "A..A..=......F.~FF...F~~.....F.F",
     "==f===C........~.F....~.........",
     ".~#~~~#~~~.....~FF...~~...FF....",
     "~~=...=..~~~~~~~...F~~..........",
-    "A==...=..F.........~~...........",
+    "F==...=..F.........~~...........",
     ".=FF..=.FF.....F..~~FF..........",
     "FQ=====.FF..F....~~FFF.........."
   ],
@@ -74,13 +74,18 @@
     { "pos": { "x": 1, "y": 43 }, "owner": 1 },
     { "pos": { "x": 2, "y": 38 }, "owner": 1 },
     { "pos": { "x": 6, "y": 38 }, "owner": 1 },
-    { "pos": { "x": 0, "y": 41 }, "owner": 1 },
+    { "pos": { "x": 3, "y": 37 }, "owner": 1 },
+    { "pos": { "x": 4, "y": 36 }, "owner": 1 },
     { "pos": { "x": 0, "y": 37 }, "owner": 0 },
+    { "pos": { "x": 1, "y": 36 }, "owner": 0 },
+    { "pos": { "x": 0, "y": 35 }, "owner": 0 },
     { "pos": { "x": 29, "y": 10 }, "owner": 2 },
+    { "pos": { "x": 27, "y": 3 }, "owner": 2 },
+    { "pos": { "x": 31, "y": 14 }, "owner": 2 },
+    { "pos": { "x": 31, "y": 6 }, "owner": 2 },
     { "pos": { "x": 25, "y": 16 }, "owner": 2 },
     { "pos": { "x": 12, "y": 7 }, "owner": 2 },
     { "pos": { "x": 1, "y": 19 }, "owner": 2 },
-    { "pos": { "x": 17, "y": 6 }, "owner": 2 },
     { "pos": { "x": 18, "y": 8 }, "owner": 2 },
     { "pos": { "x": 17, "y": 15 }, "owner": 2 },
     { "pos": { "x": 6, "y": 34 }, "owner": 2 },
@@ -99,20 +104,20 @@
     { "type": "mediumTank", "owner": 1, "pos": { "x": 7, "y": 37 } },
     { "type": "mediumTank", "owner": 1, "pos": { "x": 5, "y": 38 } },
     { "type": "lightTank", "owner": 1, "pos": { "x": 7, "y": 38 } },
-    { "type": "recon", "owner": 1, "pos": { "x": 4, "y": 36 } },
-    { "type": "artillery", "owner": 1, "pos": { "x": 5, "y": 36 } },
+    { "type": "recon", "owner": 1, "pos": { "x": 5, "y": 36 } },
     { "type": "artillery", "owner": 1, "pos": { "x": 6, "y": 36 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 7, "y": 36 } },
+    { "type": "artillery", "owner": 1, "pos": { "x": 7, "y": 36 } },
     { "type": "infantry", "owner": 1, "pos": { "x": 8, "y": 36 } },
-    { "type": "assaultInfantry", "owner": 1, "pos": { "x": 4, "y": 37 } },
+    { "type": "infantry", "owner": 1, "pos": { "x": 4, "y": 37 } },
     { "type": "assaultInfantry", "owner": 1, "pos": { "x": 8, "y": 37 } },
-    { "type": "mobileAA", "owner": 1, "pos": { "x": 4, "y": 38 } },
-    { "type": "halftrack", "owner": 1, "pos": { "x": 8, "y": 38 }, "cargo": [{ "type": "infantry" }] },
+    { "type": "assaultInfantry", "owner": 1, "pos": { "x": 4, "y": 38 } },
+    { "type": "mobileAA", "owner": 1, "pos": { "x": 8, "y": 38 } },
     { "type": "halftrack", "owner": 1, "pos": { "x": 4, "y": 40 }, "cargo": [{ "type": "infantry" }] },
+    { "type": "halftrack", "owner": 1, "pos": { "x": 5, "y": 40 }, "cargo": [{ "type": "infantry" }] },
     { "type": "transportAircraft", "owner": 1, "pos": { "x": 10, "y": 9 }, "cargo": [{ "type": "infantry" }, { "type": "assaultInfantry" }] },
     { "type": "transportAircraft", "owner": 1, "pos": { "x": 10, "y": 11 }, "cargo": [{ "type": "infantry" }, { "type": "mortar" }] },
-    { "type": "fighter", "owner": 1, "pos": { "x": 1, "y": 41 } },
-    { "type": "fighter", "owner": 1, "pos": { "x": 0, "y": 42 } },
+    { "type": "fighter", "owner": 1, "pos": { "x": 3, "y": 36 } },
+    { "type": "fighter", "owner": 1, "pos": { "x": 3, "y": 38 } },
     { "type": "infantry", "owner": 2, "pos": { "x": 6, "y": 34 } },
     { "type": "infantry", "owner": 2, "pos": { "x": 5, "y": 33 } },
     { "type": "assaultInfantry", "owner": 2, "pos": { "x": 6, "y": 33 } },
@@ -130,11 +135,11 @@
     { "type": "infantry", "owner": 2, "pos": { "x": 14, "y": 7 } },
     { "type": "mortar", "owner": 2, "pos": { "x": 15, "y": 7 } },
     { "type": "flakGun", "owner": 2, "pos": { "x": 16, "y": 5 } },
-    { "type": "fighter", "owner": 2, "pos": { "x": 17, "y": 6 } },
-    { "type": "fighter", "owner": 2, "pos": { "x": 17, "y": 5 } },
+    { "type": "fighter", "owner": 2, "pos": { "x": 31, "y": 6 } },
+    { "type": "fighter", "owner": 2, "pos": { "x": 31, "y": 5 } },
     { "type": "recon", "owner": 2, "pos": { "x": 19, "y": 0 } },
     { "type": "halftrack", "owner": 2, "pos": { "x": 21, "y": 0 }, "cargo": [{ "type": "assaultInfantry" }] },
-    { "type": "halftrack", "owner": 2, "pos": { "x": 18, "y": 5 }, "cargo": [{ "type": "assaultInfantry" }] },
+    { "type": "halftrack", "owner": 2, "pos": { "x": 17, "y": 5 }, "cargo": [{ "type": "assaultInfantry" }] },
     { "type": "mediumTank", "owner": 2, "pos": { "x": 19, "y": 1 } },
     { "type": "artillery", "owner": 2, "pos": { "x": 20, "y": 1 } },
     { "type": "mobileAA", "owner": 2, "pos": { "x": 21, "y": 1 } },
@@ -149,114 +154,44 @@
     { "type": "infantry", "owner": 2, "pos": { "x": 0, "y": 19 } },
     { "type": "infantry", "owner": 2, "pos": { "x": 2, "y": 19 } }
   ],
-  "arrivals": [
+  "modifiers": [
     {
-      "day": 1,
-      "player": 0,
-      "name": "The second lift (101st Airborne)",
-      "from": "west",
-      "zone": [
-        { "x": 2, "y": 28 },
-        { "x": 1, "y": 27 },
-        { "x": 2, "y": 27 },
-        { "x": 3, "y": 27 },
-        { "x": 1, "y": 28 },
-        { "x": 1, "y": 29 }
-      ],
-      "units": [
-        {
-          "type": "transportAircraft",
-          "cargo": [{ "type": "infantry" }, { "type": "infantry" }]
-        }
-      ]
+      "source": "scenario:airlift-speed",
+      "stat": "movePoints",
+      "op": "set",
+      "value": 16,
+      "scope": {
+        "players": [
+          0,
+          1
+        ],
+        "unitTypes": ["transportAircraft"]
+      }
     },
     {
-      "day": 1,
-      "player": 0,
-      "name": "The second lift (82nd Airborne)",
-      "from": "west",
-      "zone": [
-        { "x": 10, "y": 20 },
-        { "x": 9, "y": 19 },
-        { "x": 10, "y": 19 },
-        { "x": 11, "y": 19 },
-        { "x": 9, "y": 20 },
-        { "x": 9, "y": 21 }
-      ],
-      "units": [
-        {
-          "type": "transportAircraft",
-          "cargo": [{ "type": "infantry" }, { "type": "mortar" }]
-        }
-      ]
+      "source": "scenario:airlift-fuel",
+      "stat": "fuelPerMove",
+      "op": "set",
+      "value": 1,
+      "scope": {
+        "players": [
+          0,
+          1
+        ],
+        "unitTypes": ["transportAircraft"]
+      }
     },
     {
-      "day": 1,
-      "player": 1,
-      "name": "The second lift (4th Parachute Brigade)",
-      "from": "west",
-      "zone": [
-        { "x": 10, "y": 10 },
-        { "x": 9, "y": 9 },
-        { "x": 11, "y": 9 },
-        { "x": 9, "y": 10 },
-        { "x": 11, "y": 10 },
-        { "x": 9, "y": 11 }
-      ],
-      "units": [
-        {
-          "type": "transportAircraft",
-          "cargo": [{ "type": "infantry" }, { "type": "infantry" }]
-        },
-        {
-          "type": "transportAircraft",
-          "cargo": [{ "type": "infantry" }, { "type": "mortar" }]
-        }
-      ]
-    },
-    {
-      "day": 2,
-      "player": 0,
-      "name": "The third lift (82nd Airborne)",
-      "from": "west",
-      "zone": [
-        { "x": 10, "y": 20 },
-        { "x": 9, "y": 19 },
-        { "x": 10, "y": 19 },
-        { "x": 11, "y": 19 },
-        { "x": 9, "y": 20 },
-        { "x": 9, "y": 21 }
-      ],
-      "units": [
-        {
-          "type": "transportAircraft",
-          "cargo": [{ "type": "infantry" }, { "type": "assaultInfantry" }]
-        }
-      ]
-    },
-    {
-      "day": 4,
-      "player": 1,
-      "name": "The Polish brigade",
-      "from": "west",
-      "zone": [
-        { "x": 10, "y": 12 },
-        { "x": 9, "y": 11 },
-        { "x": 11, "y": 11 },
-        { "x": 9, "y": 12 },
-        { "x": 11, "y": 12 },
-        { "x": 9, "y": 13 }
-      ],
-      "units": [
-        {
-          "type": "transportAircraft",
-          "cargo": [{ "type": "infantry" }, { "type": "infantry" }]
-        },
-        {
-          "type": "transportAircraft",
-          "cargo": [{ "type": "infantry" }, { "type": "assaultInfantry" }]
-        }
-      ]
+      "source": "scenario:airlift-allowance",
+      "stat": "income",
+      "op": "add",
+      "value": 10000,
+      "scope": {
+        "players": [
+          0,
+          1
+        ]
+      }
     }
   ],
   "victory": [
