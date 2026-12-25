@@ -48,6 +48,8 @@ Movement cost is movement points spent to **enter** the tile. `—` = impassable
 | Port | 3 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | Property; builds naval units (phase 2) |
 | HQ | 4 | 1 | 1 | 1 | 1 | 1 | — | — | Property; capturing it wins (04-economy) |
 
+**Every Port opens onto the sea** (2026-12-25, at the developer's request): only Landing Craft can cross a Beach, so a Port with nothing but Beach and land around it shuts every other ship in or out. On every built-in map a warship can sail between each Port and the map's main body of water (`tests/scenario.test.ts` checks).
+
 **Bocage** is the one new terrain in MVP. It exists for the Normandy-flavored test map and has no original equivalent. Infantry are strongest there; tanks crawl and wheeled units can't enter. (Historically, tanks needed hedge cutters to cross; a later CO or doctrine modifier could represent that.)
 
 ## 4. Fortifications and obstacles

@@ -67,10 +67,11 @@ stamp(34, 22, ["_"]);
 // Japan's base in the south-west corner stands for the forward bases at Wake and Saipan, the US
 // base in the south-east corner for Pearl Harbor. Both are far closer than the real ones; they give
 // each side an HQ and somewhere to build. Japan gets no airfield: its carrier air groups were
-// irreplaceable, and it can only fly from Midway's airstrip once it takes it.
+// irreplaceable, and it can only fly from Midway's airstrip once it takes it. Each Port opens onto
+// the sea: warships can't cross a beach.
 stamp(0, 21, [
   "___  ",
-  ".fP_ ",
+  ".fPS ",
   ".Q.__",
   "FC.._",
   "...F_",
@@ -79,7 +80,7 @@ stamp(0, 21, [
 ]);
 stamp(35, 21, [
   "   __",
-  "  _P.",
+  "  SP.",
   " __.f",
   " _.Q.",
   "  _CF",
@@ -191,6 +192,7 @@ const scenario = {
   id: "midway",
   name: "Midway",
   description: "June 1942. Japan's four carriers close on Midway to strike it at dawn and clear the way for an invasion. US codebreakers have read the plan, and three US carriers are waiting somewhere to the north-east. Always in fog of war: each side has to find the other's carriers before it can strike them, and a carrier whose aircraft are away striking Midway is the one caught. Japan wins by taking Midway's command post and airfield; the US wins by holding Midway to the start of day 12.",
+  landscape: "atoll",
   map: rows,
   players: [
     { name: "US", nation: "us", funds: 2000, buildable: buildable(["heavyTank"]), facing: "left" },

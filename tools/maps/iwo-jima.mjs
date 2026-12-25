@@ -142,6 +142,9 @@ const units = [
   // Destroyers.
   us("battleship", 14, 20), us("battleship", 18, 18), us("battleship", 22, 16),
   us("destroyer", 16, 19), us("destroyer", 20, 17),
+  // A Supply Ship behind them: the anchorage's one Port is two days' sailing from the gun line, and the
+  // Battleships and Destroyers empty their magazines on the beach (05-supply-transport §3a).
+  us("supplyShip", 19, 19),
   // Two Carriers, each with two Dive Bombers that can reach a beach bunker on day 1
   // (05-supply-transport §10). Japan has no ships here, so no Torpedo Bombers.
   us("carrier", 26, 15, { cargo: [{ type: "diveBomber" }, { type: "diveBomber" }] }),
@@ -189,6 +192,7 @@ const scenario = {
   id: "iwo-jima",
   name: "Iwo Jima",
   description: "February 1945. The US fleet lies off a small volcanic island with the Marines still aboard their landing craft. Japan's garrison is dug into bunkers and caves from end to end, its guns trained on the black sand beaches: shell and bomb the beach line before going in. The US wins by taking Mount Suribachi and Airfields No. 1 and No. 2, or Japan's HQ. Japan wins by holding out to the start of day 18.",
+  landscape: "iwoJima",
   map: rows,
   players: [
     {
@@ -198,7 +202,7 @@ const scenario = {
       buildable: [
         "infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "tankDestroyer",
         "artillery", "rocketArtillery", "mobileAA", "flakGun", "fighter", "bomber", "transportAircraft", "diveBomber", "torpedoBomber",
-        "battleship", "destroyer", "submarine", "landingCraft", "torpedoBoat", "carrier",
+        "battleship", "destroyer", "submarine", "landingCraft", "torpedoBoat", "carrier", "supplyShip",
       ],
       facing: "left",
     },

@@ -95,9 +95,10 @@ stamp(0, 19, [
 ]);
 
 // ---- The US base, in the south-east corner, standing for Ulithi ----
+// The Port opens west onto the sea: warships can't cross a beach.
 stamp(17, 27, [
   "  ___",
-  " _P.f",
+  " SP.f",
   " _.Q.",
   "  _C.",
   "   __",
@@ -197,6 +198,7 @@ const scenario = {
   id: "ten-go",
   name: "Ten-Go",
   description: "April 1945. The US has landed on Okinawa and taken the Yontan and Kadena airfields. Japan sends the battleship Yamato and its last destroyers, with no air cover and fuel for one way, to shell the beachhead while the 32nd Army counter-attacks. Always in fog of war: US carrier aircraft must find the fleet before it arrives. Japan wins by retaking both airfields; the US wins by holding them to the start of day 12.",
+  landscape: "ryukyu",
   map: rows,
   players: [
     { name: "US", nation: "us", funds: 2000, buildable, facing: "left" },

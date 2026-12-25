@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { ENDING_LENGTH, SHOTS, SIGNERS, shotAt, shotStart, summaryLine } from "../src/game/ending/plan";
+import { carrierFighter, heavyBomber, MUZZLES, navyShades, turretLayers } from "../src/game/ending/models";
 import { MISSIONS } from "../src/campaign/missions";
 import { campaignComplete, missionsWon, NO_PROGRESS, withWin } from "../src/campaign/progress";
 
@@ -38,6 +39,18 @@ describe("the campaign's ending (22-campaign §7a)", () => {
     for (const name of ["MacArthur", "Nimitz", "Halsey", "Fraser", "Shigemitsu", "Umezu", "Hirohito", "Truman", "Wainwright", "Percival"]) {
       expect(words).not.toContain(name);
     }
+  });
+
+  it("the Missouri's turret over the signing has three guns, each running out well past the gunhouse", () => {
+    expect(MUZZLES).toHaveLength(3);
+    const [, house = []] = turretLayers(navyShades());
+    const front = Math.max(...house.flatMap((f) => f.points.map((q) => q[0])));
+    for (const m of MUZZLES) expect(m[0]).toBeGreaterThan(front * 2);
+  });
+
+  it("the flyover's carrier fighters have one propeller and its heavy bombers four", () => {
+    expect(carrierFighter().props).toHaveLength(1);
+    expect(heavyBomber().props).toHaveLength(4);
   });
 
   it("its last line says how much of the campaign was won", () => {

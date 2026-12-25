@@ -60,7 +60,8 @@
         "submarine",
         "landingCraft",
         "torpedoBoat",
-        "carrier"
+        "carrier",
+        "supplyShip"
       ],
       "facing": "left"
     },
@@ -101,6 +102,7 @@
     { "type": "battleship", "owner": 0, "pos": { "x": 22, "y": 16 } },
     { "type": "destroyer", "owner": 0, "pos": { "x": 16, "y": 19 } },
     { "type": "destroyer", "owner": 0, "pos": { "x": 20, "y": 17 } },
+    { "type": "supplyShip", "owner": 0, "pos": { "x": 19, "y": 19 } },
     {
       "type": "carrier",
       "owner": 0,
