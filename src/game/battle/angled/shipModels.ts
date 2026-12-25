@@ -46,7 +46,7 @@ export interface ShipModel {
  * rails and light gun barrels. (The shared `beam` keeps its section level, so it goes paper-thin
  * when it stands upright.)
  */
-function beam(a: V3, b: V3, w: number, h: number, color: string): Face[] {
+export function beam(a: V3, b: V3, w: number, h: number, color: string): Face[] {
   const d: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   const len = Math.hypot(...d) || 1;
   const u0: V3 = [d[0] / len, d[1] / len, d[2] / len];
@@ -165,14 +165,14 @@ function house(s: readonly Station[], x0: number, x1: number, half: number, base
 }
 
 /** A round tube lofted through rings, bow first: a submarine's pressure hull, a hangar. */
-interface Ring {
+export interface Ring {
   readonly x: number;
   readonly ry: number;
   readonly rz: number;
   readonly zc: number;
 }
 
-function tube(rings: readonly Ring[], upper: string, lower: string, sides = 12): Face[] {
+export function tube(rings: readonly Ring[], upper: string, lower: string, sides = 12): Face[] {
   const f: Face[] = [];
   const sec = (r: Ring): V3[] =>
     Array.from({ length: sides }, (_, i) => {
