@@ -943,6 +943,19 @@ describe("built-in scenarios (00-master-design §8)", () => {
       for (const g of guns) expect(dist(g.pos, home.pos)).toBeGreaterThan(UNITS[g.type].range?.max ?? 0);
     });
 
+    it("the US starts with a Supply Ship within a move of every Battleship, and can build more (05-supply-transport §3a)", () => {
+      const state = createGame({ ...iwo.setup, seed: 1 });
+      const ships = state.units.filter((u) => u.type === "supplyShip");
+      expect(ships.map((u) => u.owner)).toEqual([0]);
+      const [ship] = ships;
+      if (!ship) throw new Error("missing Supply Ship");
+      const reach = moveDestinations(state, ship);
+      for (const bb of state.units.filter((u) => u.type === "battleship")) {
+        expect(reach.some((p) => dist(p, bb.pos) === 1), `Battleship at ${bb.pos.x},${bb.pos.y}`).toBe(true);
+      }
+      expect(players[0]?.buildable).toContain("supplyShip");
+    });
+
     it("each Carrier's Dive Bombers and each US Bomber can reach a manned bunker on the first day", () => {
       const strikers = usUnits.filter((u) => u.type === "carrier" || u.type === "bomber");
       expect(strikers.filter((u) => u.type === "bomber")).toHaveLength(2);
