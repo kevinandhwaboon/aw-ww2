@@ -211,6 +211,7 @@ At the developer's request, **the map is always played in fog of war** (`setting
 
 ### Known gaps
 
+- **Both home Ports open onto the sea since 2026-12-25.** Until then a Beach square shut each one in, so no ship but a Landing Craft could leave or enter (02-terrain §3). AI vs AI (seeds 1 to 30, before → after): in Skirmish the US wins 9 → 27, because the computer's Japanese ships now sail home for fuel and repairs instead of pressing on (opening only the US Port changes almost nothing, 10); in the campaign, where Japan plays its map plan, the US wins 11 → 8.
 - **Balance is a first guess**, especially the day-12 limit, half income, and the strength of Midway's air group. AI vs AI (2026-11-20, seeds 1 to 30): without fog the two sides were even (5 and 5 in seeds 1 to 10); with fog alone the US won 9 of 10, since it moves first and knows where to look while Japan searches blind, as in the real battle. With the submarine cordon the US wins 25 of 30 and Japan 5 (days 8 to 12). Playing Japan yourself is the real test: a human who scouts before striking does better than the Greedy AI.
 - **No search aircraft.** The PBY Catalinas and the cruiser floatplanes that did most of the real searching have no unit; Fighters, Submarines and Destroyers search instead. Midway's radar, which saw the Japanese strike coming, isn't shown either: the Radar Station (01-units §2a) has only British art.
 - **The Greedy AI doesn't hold objectives it must defend.** It garrisons only its HQ island (09-ai §4c), so as the US it ships Midway's Marines away in a Landing Craft and Japan walks in. Playing Japan against the computer is easy for now; playing the US against the computer, or hot-seat, is the better test.
@@ -394,6 +395,7 @@ Historically the battle was hopelessly one-sided, and a Japan player who can onl
 
 ### Known gaps
 
+- **The US Port opens onto the sea since 2026-12-25.** Until then Beach and land shut it in, so no ship but a Landing Craft could leave or enter (02-terrain §3). It hardly changes AI vs AI (seeds 1 to 30, before → after): the US wins 29 → 30 in Skirmish and 0 → 0 in the campaign.
 - **Balance is a first guess.** AI vs AI (seeds 1 to 10, 2026-11-19): the US wins 9, by holding to day 12; Japan wins 1, on day 10. The land battle at Shuri is now close (the US is often down to one to three units on the island by day 8). With no bunkers, in a first try, the 32nd Army was wiped out by day 9 every game.
 - **The computer as Japan rarely sails for Okinawa.** The Greedy AI has no pull toward a far-off target for ships (09-ai §4i is for land units), so Yamato mostly waits near the strait or fights the submarines. Playing Japan yourself, against the computer or hot-seat, is the real test.
 - Without a Cruiser, Yahagi is a Destroyer.

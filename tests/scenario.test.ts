@@ -12,7 +12,7 @@ import { createGame } from "../src/engine/setup";
 import type { GameState } from "../src/engine/state";
 import { moveDestinations } from "../src/engine/movement";
 import { isHiddenFrom } from "../src/engine/visibility";
-import { SCENARIOS } from "../src/scenarios";
+import { SCENARIOS, SURVIVAL_SCENARIOS } from "../src/scenarios";
 import { defaultComputerPlayers } from "../src/ui/computerPlayers";
 import { makeGame } from "./helpers";
 import { objectiveLines } from "../src/game/objectives";
@@ -77,6 +77,21 @@ function connected(map: GameMap, type: MovementType, from: Point, to: Point): bo
   return false;
 }
 
+/** The largest stretch of water on the map that a warship can sail, as "x,y" keys. */
+function openSea(map: GameMap): Set<string> {
+  let largest = new Set<string>();
+  const seen = new Set<string>();
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      if (seen.has(`${x},${y}`) || TERRAIN[terrainAt(map, P(x, y))].moveCost.sea === null) continue;
+      const water = reachable(map, ["sea"], P(x, y));
+      for (const key of water) seen.add(key);
+      if (water.size > largest.size) largest = water;
+    }
+  }
+  return largest;
+}
+
 describe("built-in scenarios (00-master-design §8)", () => {
   it("every built-in map is modeled on a WW2 battle: Normandy, Dunkirk, Market Garden, El Alamein, Gazala, Bastogne, the Battle of Britain, Stalingrad, Sevastopol, Kursk, Iwo Jima, The Slot, Midway, Guadalcanal and Ten-Go", () => {
     expect(SCENARIOS.map((s) => s.id)).toEqual(["normandy", "dunkirk", "market-garden", "el-alamein", "gazala", "bastogne", "battle-of-britain", "stalingrad", "sevastopol", "kursk", "iwo-jima", "the-slot", "midway", "guadalcanal", "ten-go"]);
@@ -137,6 +152,17 @@ describe("built-in scenarios (00-master-design §8)", () => {
       for (const id of left) expect(facing[id], `player ${id}`).toBe("right");
       for (const id of right) expect(facing[id], `player ${id}`).toBe("left");
     });
+  });
+
+  it.each([...SCENARIOS, ...SURVIVAL_SCENARIOS].map((s) => [s.name, s] as const))("%s: warships can sail between every port and the open sea, never shut in by beach or land (02-terrain §3)", (_, { setup: { map } }) => {
+    const sea = openSea(map);
+    const shutIn: string[] = [];
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        if (terrainAt(map, P(x, y)) === "port" && !sea.has(`${x},${y}`)) shutIn.push(`port at ${x},${y}`);
+      }
+    }
+    expect(shutIn).toEqual([]);
   });
 
   it("The Slot is a fair mirror: the map and starting units rotate onto each other", () => {
