@@ -20,6 +20,7 @@ import { packFileUrl } from "./loadArtPack";
 import { drawPixelText, GLYPH_HEIGHT, textWidth } from "./pixelFont";
 import { drawPlaceholderTileset, tileIndex, TILE_SIZE } from "./placeholderTiles";
 import { rainDrops, RAIN_STREAK } from "./mapRain";
+import { FLURRY_FLAKES, FLURRY_SIZE, flurryFlakes, snowFlurries } from "./mapSnow";
 import { portOpening, terrainLayers } from "./terrainTiles";
 import { clampScroll, FOLLOW_MARGIN_SQUARES, inLeftHalf, revealScroll, type Scroll, type Size } from "./viewport";
 import { drawAmmoCanBadge, drawFuelCanBadge, drawHpBadge, drawSubmergedBadge, drawUnitMarker, drawVeterancyBadge, playerColors } from "./placeholderUnits";
@@ -83,6 +84,11 @@ const PROPERTY_SHEET_KEY = "pack-properties";
 const LANDSCAPE_SHEET_KEY = "pack-landscape";
 /** Winter and desert versions of the two sheets, same layouts (08-art-pipeline §21). */
 const seasonKey = (key: string, season: Season) => `${key}-${season}`;
+/** The snowed-in version of a sheet, for a winter map's snowy days (08-art-pipeline §21). */
+const snowfallKey = (key: string) => `${key}-snowfall`;
+/** How strongly the grey light of a snowy day lies over the ground. */
+const SNOW_SKY_ALPHA = 0.17;
+const flurryFrame = (picture: number) => `flurry-${picture}`;
 /** How long each frame of moving water shows. */
 const TERRAIN_FRAME_MS = 600;
 const terrainFrameKey = (frame: number) => `terrain-frame-${frame}`;
@@ -115,6 +121,7 @@ export class MapScene extends Phaser.Scene implements MapView {
   private stateLayer?: Phaser.GameObjects.Container;
   /** Who owned each property when the terrain was last painted, since buildings are painted with it. */
   private drawnOwners = "";
+  private drawnSnowing = false;
   private pathLayer?: Phaser.GameObjects.Graphics;
   private unitSprites = new Map<UnitId, Phaser.GameObjects.Container>();
   /** Each unit's sprite inside its container, and the units drawn inside a garrisoned bunker. */
@@ -285,18 +292,24 @@ export class MapScene extends Phaser.Scene implements MapView {
     pack.unitSheets.forEach((sheet, i) => {
       this.load.spritesheet(unitSheetKey(i), packFileUrl(sheet.path), { frameWidth: sheet.frameSize, frameHeight: sheet.frameSize });
     });
+    // The snowed-in sheets are only needed on a winter map that has snow coming.
+    const { season, forecast } = this.state.weather;
+    const snowy = season === "winter" && forecast.some((entry) => entry.weather === "snow");
     if (pack.terrain) {
       this.load.image(TERRAIN_SHEET_KEY, packFileUrl(pack.terrain.path));
       if (pack.terrain.winterPath) this.load.image(seasonKey(TERRAIN_SHEET_KEY, "winter"), packFileUrl(pack.terrain.winterPath));
       if (pack.terrain.desertPath) this.load.image(seasonKey(TERRAIN_SHEET_KEY, "desert"), packFileUrl(pack.terrain.desertPath));
+      if (snowy && pack.terrain.snowfallPath) this.load.image(snowfallKey(TERRAIN_SHEET_KEY), packFileUrl(pack.terrain.snowfallPath));
       // Only this map's landscape: the others aren't needed.
       const landscape = this.landscape();
       if (landscape) this.load.image(LANDSCAPE_SHEET_KEY, packFileUrl(landscape.path));
+      if (snowy && landscape?.snowfallPath) this.load.image(snowfallKey(LANDSCAPE_SHEET_KEY), packFileUrl(landscape.snowfallPath));
     }
     if (pack.properties) {
       this.load.image(PROPERTY_SHEET_KEY, packFileUrl(pack.properties.path));
       if (pack.properties.winterPath) this.load.image(seasonKey(PROPERTY_SHEET_KEY, "winter"), packFileUrl(pack.properties.winterPath));
       if (pack.properties.desertPath) this.load.image(seasonKey(PROPERTY_SHEET_KEY, "desert"), packFileUrl(pack.properties.desertPath));
+      if (snowy && pack.properties.snowfallPath) this.load.image(snowfallKey(PROPERTY_SHEET_KEY), packFileUrl(pack.properties.snowfallPath));
     }
     // Sounds download with the art, before the map shows (16-sound §6).
     for (const id of SOUND_IDS) pack.sounds[id]?.forEach((path, i) => this.load.audio(soundKey(id, i), packFileUrl(path)));
@@ -321,9 +334,17 @@ export class MapScene extends Phaser.Scene implements MapView {
     return landscape !== undefined && all !== undefined && Object.hasOwn(all, landscape) ? (all[landscape] ?? null) : null;
   }
 
-  /** The sheet to draw from: its winter or desert version on such a map, if the pack has one (08-art-pipeline §21). */
+  private snowing(): boolean {
+    return weatherOn(this.state) === "snow";
+  }
+
+  /**
+   * The sheet to draw from: its winter or desert version on such a map, snowed in while it's snowing
+   * on a winter one, if the pack has it (08-art-pipeline §21).
+   */
   private seasonal(key: string): string {
     const { season } = this.state.weather;
+    if (season === "winter" && this.snowing() && this.textures.exists(snowfallKey(key))) return snowfallKey(key);
     const version = seasonKey(key, season);
     return season !== "summer" && this.textures.exists(version) ? version : key;
   }
@@ -340,6 +361,7 @@ export class MapScene extends Phaser.Scene implements MapView {
    */
   private paintTerrain(): void {
     const { map } = this.state;
+    const snowing = this.snowing();
     const placeholders = (this.placeholderTiles ??= drawPlaceholderTileset());
     const pack = activePack();
     const source = pack.terrain ? this.sheetImage(this.seasonal(TERRAIN_SHEET_KEY)) : null;
@@ -349,7 +371,7 @@ export class MapScene extends Phaser.Scene implements MapView {
     const tall = sheet?.tileHeight ?? TILE_SIZE;
     const across = source ? Math.floor(source.width / wide) : 1;
     const tilesPerFrame = source ? across * Math.floor(source.height / tall / frames) : 0;
-    const landscapeImage = sheet ? this.sheetImage(LANDSCAPE_SHEET_KEY) : null;
+    const landscapeImage = sheet ? this.sheetImage(this.seasonal(LANDSCAPE_SHEET_KEY)) : null;
     const landscape = landscapeImage ? this.landscape() : null;
     const landscapeAcross = landscapeImage ? Math.floor(landscapeImage.width / wide) : 1;
     const buildings = pack.properties ? this.sheetImage(this.seasonal(PROPERTY_SHEET_KEY)) : null;
@@ -399,12 +421,20 @@ export class MapScene extends Phaser.Scene implements MapView {
           }
         }
       }
+      if (snowing) {
+        // A snowy day's grey light, painted in once: the units stand out against it, and so do the flakes.
+        ctx.globalAlpha = SNOW_SKY_ALPHA;
+        ctx.fillStyle = packColor("snowfallSky");
+        ctx.fillRect(0, 0, map.width * cell, map.height * cell);
+        ctx.globalAlpha = 1;
+      }
       texture.refresh();
     }
     this.terrainFrames = frames;
     this.terrainResolution = res;
     this.drawnTerrain = map.terrain;
     this.drawnOwners = ownerKey(this.state);
+    this.drawnSnowing = snowing;
   }
 
   create(): void {
@@ -430,7 +460,7 @@ export class MapScene extends Phaser.Scene implements MapView {
     this.rangeLayer = this.add.graphics();
     this.stateLayer = this.add.container(0, 0);
     this.pathLayer = this.add.graphics();
-    this.snowLayer = this.add.graphics();
+    this.snowLayer = this.makeSnowLayer();
     this.rainLayer = this.makeRainLayer();
     this.cursor = this.add.graphics();
     this.renderState();
@@ -458,7 +488,7 @@ export class MapScene extends Phaser.Scene implements MapView {
     this.showCargoPeek(this.pendingPeek);
   }
 
-  private snowLayer?: Phaser.GameObjects.Graphics;
+  private snowLayer?: Phaser.GameObjects.Blitter;
   private rainLayer?: Phaser.GameObjects.Blitter;
   /** The panel listing a transport's passengers while the cursor is on it. */
   private cargoPeek: Phaser.GameObjects.Container | undefined;
@@ -467,39 +497,60 @@ export class MapScene extends Phaser.Scene implements MapView {
   /** The flashing gas and ammo cans on the map, redrawn with the state. */
   private warningBadges: Phaser.GameObjects.Image[] = [];
 
-  /**
-   * Snow falling over the visible part of the map while it snows (12-weather §5). Each flake's place
-   * is a function of the time, so nothing is stored between frames.
-   */
+  /** Blinks the low-supply cans and moves the day's snow or rain (12-weather §5). */
   override update(time: number): void {
     // Low-supply cans blink together: on for most of the beat, off briefly, so they catch the eye.
     const on = time % WARNING_BLINK_MS < WARNING_BLINK_MS * 0.65;
     for (const badge of this.warningBadges) badge.setVisible(on);
     for (const badge of this.peekBadges) badge.setVisible(on);
+    const today = weatherOn(this.state);
+    this.showSnow(today === "snow", time);
+    this.showRain(today === "rain", time);
+  }
+
+  /** The snow's flurry pictures (12-weather §5), drawn together; hidden until it snows. Half a map pixel to a picture's pixel. */
+  private makeSnowLayer(): Phaser.GameObjects.Blitter {
+    const key = "snow-flurries";
+    if (!this.textures.exists(key)) {
+      const side = FLURRY_SIZE * 2;
+      const texture = this.textures.createCanvas(key, side * FLURRY_FLAKES.length, side);
+      if (!texture) throw new Error("Failed to create the snow canvas");
+      const ctx = texture.getContext();
+      FLURRY_FLAKES.forEach((size, picture) => {
+        for (const { x, y } of flurryFlakes(picture)) {
+          // A faint shadow below each flake, so it shows over snowy ground as well as over trees.
+          ctx.globalAlpha = 0.4;
+          ctx.fillStyle = packColor("snowfallShadow");
+          ctx.fillRect(picture * side + x + 1, y + 1, size, size);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = packColor("snowfall");
+          ctx.fillRect(picture * side + x, y, size, size);
+        }
+        texture.add(flurryFrame(picture), 0, picture * side, 0, side, side);
+      });
+      texture.refresh();
+    }
+    // A blitter ignores its own scale but not its container's.
+    const layer = this.add.blitter(0, 0, key).setVisible(false);
+    this.add.container(0, 0, layer).setScale(0.5);
+    return layer;
+  }
+
+  /** A thick snowfall over the visible part of the map while it snows (12-weather §5). */
+  private showSnow(snowing: boolean, time: number): void {
     const layer = this.snowLayer;
     if (!layer) return;
-    layer.clear();
-    const today = weatherOn(this.state);
-    this.showRain(today === "rain", time);
-    if (today !== "snow") return;
-    const view = this.visibleArea();
-    const color = packColorNumber("snowfall");
-    const shadow = packColorNumber("snowfallShadow");
-    const flakes = Math.round((view.width * view.height) / 700);
-    for (let i = 0; i < flakes; i++) {
-      const seedX = ((i * 7919) % 1009) / 1009;
-      const seedY = ((i * 104729) % 997) / 997;
-      const fall = 0.012 + ((i * 31) % 7) * 0.002; // map pixels per millisecond
-      const y = (seedY * view.height + time * fall) % view.height;
-      const sway = Math.sin(time / 900 + i) * 3;
-      const x = (((seedX * view.width + time * 0.004 + sway) % view.width) + view.width) % view.width;
-      const size = i % 4 === 0 ? 1 : 0.5;
-      // A faint shadow below each flake, so it shows over snowy ground as well as over trees.
-      layer.fillStyle(shadow, 0.35);
-      layer.fillRect(view.x + x + size / 2, view.y + y + size, size, size);
-      layer.fillStyle(color, 0.95);
-      layer.fillRect(view.x + x, view.y + y, size, size);
-    }
+    layer.setVisible(snowing);
+    if (!snowing) return;
+    const flurries = snowFlurries(this.visibleArea(), time);
+    const bobs = layer.children.list;
+    // The view can grow when the window does: more flurries then. Each keeps its picture.
+    for (let i = bobs.length; i < flurries.length; i++) layer.create(0, 0, flurryFrame(flurries[i]?.picture ?? 0));
+    bobs.forEach((bob, i) => {
+      const flurry = flurries[i];
+      bob.visible = flurry !== undefined;
+      if (flurry) bob.setPosition(flurry.x * 2, flurry.y * 2);
+    });
   }
 
   /** The rain's streak pictures (12-weather §5), drawn together; hidden until it rains. */
@@ -1176,11 +1227,12 @@ export class MapScene extends Phaser.Scene implements MapView {
     return new Map([...garrisonedBunkers(this.state)].filter(([, owner]) => findPropertyArt(pack, "bunker", owner) !== null));
   }
 
-  /** Terrain can change in play: a destroyed bunker becomes rubble (02-terrain §4). */
+  /** Terrain can change in play: a destroyed bunker becomes rubble (02-terrain §4), and snow covers it or stops falling. */
   private redrawChangedTerrain(): void {
     // A change can alter its neighbors' joins too, so repaint the lot: it's one pass over the map.
     const { terrain } = this.state.map;
-    if (terrain.some((id, i) => id !== this.drawnTerrain[i]) || ownerKey(this.state) !== this.drawnOwners) this.paintTerrain();
+    const changed = terrain.some((id, i) => id !== this.drawnTerrain[i]) || ownerKey(this.state) !== this.drawnOwners || this.snowing() !== this.drawnSnowing;
+    if (changed) this.paintTerrain();
   }
 
   /** Returns a texture key, generating the texture the first time it's needed. */

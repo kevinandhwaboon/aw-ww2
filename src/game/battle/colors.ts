@@ -84,6 +84,14 @@ const WINTER: Partial<Record<ColorKey, ColorKey>> = {
   battleTree: "battleWinterTree",
   battleTreeDark: "battleWinterTreeDark",
 };
+/** While it snows on a winter map, fresh snow lies over the road, the dirt, the trees and the hills too. */
+const SNOWED_IN: Partial<Record<ColorKey, ColorKey>> = {
+  battleDirt: "battleSnowedDirt",
+  battleRoad: "battleSnowedRoad",
+  battleHill: "battleSnowedHill",
+  battleTree: "battleSnowedTree",
+  battleTreeDark: "battleSnowedTreeDark",
+};
 /** On a desert map, sand stands in for the grass, camel thorn for trees, and the sky is pale and hot. */
 const DESERT: Partial<Record<ColorKey, ColorKey>> = {
   battleGrass: "battleDesert",
@@ -119,7 +127,8 @@ export function battleWeather(): BattleWeather {
 export const C = (key: ColorKey): string => {
   const season = weather.season === "winter" ? WINTER[key] : weather.season === "desert" ? DESERT[key] : undefined;
   const sky = weather.snowing || weather.raining ? OVERCAST[key] : undefined;
-  return packColor(sky ?? season ?? key);
+  const snowed = weather.season === "winter" && weather.snowing ? SNOWED_IN[key] : undefined;
+  return packColor(sky ?? snowed ?? season ?? key);
 };
 
 /**
