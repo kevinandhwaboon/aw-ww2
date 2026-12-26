@@ -10,11 +10,12 @@ import {
 import { palette as summer } from "./terrain.mjs";
 import { palette as winter } from "./terrain32-winter.mjs";
 import { palette as desert } from "./terrain32-desert.mjs";
+import { driftGround, palette as snowfall } from "./terrain32-snowfall.mjs";
 
 export const TILE_WIDTH = 32;
 export const TILE_HEIGHT = 64;
 
-const GROUNDS = { summer, winter, desert };
+const GROUNDS = { summer, winter, desert, snowfall };
 const groundFor = (season, salt) => (season === "winter" ? snowGround(salt) : grassGround(salt));
 
 /** Draws trees back to front: those standing further back (higher base) first. */
@@ -315,23 +316,25 @@ function england() {
 
 // =====================================================================================
 // The Ardennes in winter (13-scenarios-ardennes): dark Norway spruce plantations heavy with
-// snow, the odd bare beech, and steep wooded hills with rock breaking through the snow.
+// snow, the odd bare beech, and steep wooded hills with rock breaking through the snow. While it's
+// snowing the spruces are buried to their lower boughs, and drifts cover most of the rock.
 // =====================================================================================
-function ardennes() {
-  const { palette, ramps: R } = makePalette(GROUNDS.winter, {
+function ardennes(snowing) {
+  const ground = snowing ? driftGround : snowGround;
+  const { palette, ramps: R } = makePalette(snowing ? GROUNDS.snowfall : GROUNDS.winter, {
     spruce: ["#0a1a14", "#143024", "#1e4432", "#2a5a40", "#3a6e50"],
-    snowLoad: ["#8ea0bc", "#bccadb", "#e2eaf4", "#f8fbff"],
+    snowLoad: snowing ? ["#a9bad0", "#d6e1ec", "#f2f7fc", "#ffffff"] : ["#8ea0bc", "#bccadb", "#e2eaf4", "#f8fbff"],
     bark: ["#1e1612", "#3a2c22", "#5a4836", "#7a6650"],
     beech: ["#2a2018", "#4a3a2c"],
     snowHill: ["#2e3a50", "#56667e", "#8090aa", "#aebcd0", "#d6e0ec", "#f6f9fc"],
     rock: ["#1e2228", "#363c46", "#525a66"],
   });
-  const spruce = (sc, x, base, height, salt) => conifer(sc, { x, base, height, width: height * 0.55, ramp: R.spruce, bark: R.bark, z: base, salt, tiers: 5, snow: R.snowLoad, trunkShow: 2 });
+  const spruce = (sc, x, base, height, salt) => conifer(sc, { x, base, height, width: height * 0.55, ramp: R.spruce, bark: R.bark, z: base, salt, tiers: 5, snow: R.snowLoad, buried: snowing, trunkShow: snowing ? 1 : 2 });
   const wood = (trees, bare, salt) => {
     const sc = scene();
     for (const [x, base, h] of back2front(trees)) spruce(sc, x, base, h, salt + x * 3 + base);
-    for (const [x, base, h] of bare) bareTree(sc, { x, base, height: h, ramp: R.beech, z: base, salt: salt + x, snow: R.snowLoad });
-    return finish(snowGround(salt), sc);
+    for (const [x, base, h] of bare) bareTree(sc, { x, base, height: h, ramp: R.beech, z: base, salt: salt + x, snow: R.snowLoad, buried: snowing });
+    return finish(ground(salt), sc);
   };
   const hill = (peaks, trees, salt) => {
     const sc = scene();
@@ -339,16 +342,18 @@ function ardennes() {
       peaks, salt, spurs: 5, gully: 0.3, sharp: 0.45, edgeRamp: [R.snowHill[0], R.snowHill[1]],
       paint: ({ x, y, h, v, sx, sy }) => {
         // Rock breaks through where the slope faces away from the light.
-        if (v < 0.55 && fbm(x / 2.5, y / 2.5, salt) > 0.5) return shade(R.rock, v + 0.3, sx, sy);
+        if (v < (snowing ? 0.3 : 0.55) && fbm(x / 2.5, y / 2.5, salt) > (snowing ? 0.62 : 0.5)) return shade(R.rock, v + 0.3, sx, sy);
         // Blue shadow pools round the foot, so the hill stands up out of the snow.
-        return shade(R.snowHill, (v - 0.6) * 1.3 + 0.62 - Math.max(0, 1 - h / 5) * 0.3, sx, sy);
+        const foot = Math.max(0, 1 - h / 5) * 0.3;
+        if (snowing) return shade(R.snowHill, Math.max(0.45, v + 0.24 - foot), sx, sy);
+        return shade(R.snowHill, (v - 0.6) * 1.3 + 0.62 - foot, sx, sy);
       },
     });
     for (const [x, y, h] of [...trees].sort((a, b) => a[1] - b[1])) {
       const b = onHill(height, x, y);
       if (b) spruce(sc, x, b, h, salt + x);
     }
-    return finish(snowGround(salt), sc);
+    return finish(ground(salt), sc);
   };
   return {
     season: "winter",
@@ -368,13 +373,14 @@ function ardennes() {
 // =====================================================================================
 // Stalingrad in winter (15-scenarios-eastern-front §2): the open steppe under snow, with bare
 // poplars, willows and birch along the balkas and the Volga, and Mamayev Kurgan, a snow-covered
-// burial mound pitted with shell craters and cut by trenches.
+// burial mound pitted with shell craters and cut by trenches. While it's snowing the craters fill in.
 // =====================================================================================
-function stalingrad() {
-  const { palette, ramps: R } = makePalette(GROUNDS.winter, {
+function stalingrad(snowing) {
+  const ground = snowing ? driftGround : snowGround;
+  const { palette, ramps: R } = makePalette(snowing ? GROUNDS.snowfall : GROUNDS.winter, {
     twig: ["#241c18", "#4a3c32"],
     birchBark: ["#1e1e1e", "#9a9a92", "#d8d8d0", "#f4f4ee"],
-    snowLoad: ["#8ea0bc", "#bccadb", "#e2eaf4", "#f8fbff"],
+    snowLoad: snowing ? ["#a9bad0", "#d6e1ec", "#f2f7fc", "#ffffff"] : ["#8ea0bc", "#bccadb", "#e2eaf4", "#f8fbff"],
     shrub: ["#3a2e28", "#5a4a3e", "#7a6a5a"],
     snowHill: ["#3e4a5e", "#6a7a92", "#93a3bb", "#bccadb", "#dfe7f1", "#fbfdff"],
     earth: ["#2a201a", "#4a3a2e", "#6a5646"],
@@ -383,19 +389,19 @@ function stalingrad() {
     const sc = scene();
     const all = [...bare.map((t) => ["t", ...t]), ...birches.map((b) => ["b", ...b])].sort((a, b) => a[2] - b[2]);
     for (const [kind, x, base, h] of all) {
-      if (kind === "t") bareTree(sc, { x, base, height: h, ramp: R.twig, z: base, salt: salt + x * 7, snow: R.snowLoad, spread: 0.8, upright: 0.3 });
+      if (kind === "t") bareTree(sc, { x, base, height: h, ramp: R.twig, z: base, salt: salt + x * 7, snow: R.snowLoad, buried: snowing, spread: 0.8, upright: 0.3 });
       else {
         birch(sc, { x, base, height: h, ramp: R.twig, bark: R.birchBark, z: base, salt: salt + x, leaves: false });
-        bareTree(sc, { x, base: base - h * 0.4, height: h * 0.6, ramp: R.twig, z: base - 0.1, salt: salt + x * 5, spread: 0.6, upright: 0.4 });
+        bareTree(sc, { x, base: base - h * 0.4, height: h * 0.6, ramp: R.twig, z: base - 0.1, salt: salt + x * 5, spread: 0.6, upright: 0.4, ...(snowing ? { snow: R.snowLoad, buried: true } : {}) });
       }
     }
     // Dead grass and scrub poking through the snow.
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < (snowing ? 2 : 6); i++) {
       const x = 2 + (hash(i, salt, 1) % 28), y = 36 + (hash(salt, i, 2) % 26);
       line(sc, x, y, x - 1, y - 2, R.shrub[1], y);
       line(sc, x + 1, y, x + 2, y - 3, R.shrub[0], y);
     }
-    return finish(snowGround(salt), sc);
+    return finish(ground(salt), sc);
   };
   const kurgan = (bumps, craters, trench, salt) => {
     const sc = scene();
@@ -405,15 +411,15 @@ function stalingrad() {
       color: ({ x, y, v, sx, sy }) => {
         for (const [cx, cy, r] of craters) {
           const d = Math.hypot(x - cx, (y - cy) * 1.3);
-          if (d < r * 0.6) return shade(R.earth, v - 0.1, sx, sy);
-          if (d < r) return shade(R.earth, v + 0.4, sx, sy);
+          if (d < r * (snowing ? 0.4 : 0.6)) return shade(R.earth, v - 0.1, sx, sy);
+          if (d < r) return snowing ? shade(R.snowHill, v - 0.35, sx, sy) : shade(R.earth, v + 0.4, sx, sy);
         }
         // A zigzag trench along the hill.
         if (trench && Math.abs(y - trench - Math.abs(((x / 3) % 2) - 1) * 2) < 0.8) return R.earth[0];
-        return shade(R.snowHill, v + 0.06 + (fbm(x / 3, y / 3, salt) - 0.5) * 0.12, sx, sy);
+        return shade(R.snowHill, v + (snowing ? 0.18 : 0.06) + (fbm(x / 3, y / 3, salt) - 0.5) * 0.12, sx, sy);
       },
     });
-    return finish(snowGround(salt), sc);
+    return finish(ground(salt), sc);
   };
   return {
     season: "winter",
@@ -926,8 +932,8 @@ export const landscapes = {
   flanders: flanders(),
   veluwe: veluwe(),
   england: england(),
-  ardennes: ardennes(),
-  stalingrad: stalingrad(),
+  ardennes: ardennes(false),
+  stalingrad: stalingrad(false),
   crimea: crimea(),
   steppe: steppe(),
   libya: libya(),
@@ -938,7 +944,10 @@ export const landscapes = {
   crete: crete(),
 };
 
-for (const [id, { palette, forest, hills }] of Object.entries(landscapes)) {
+/** The winter landscapes on a day it's snowing (08-art-pipeline §21), same tiles in the same order. */
+export const snowingLandscapes = { ardennes: ardennes(true), stalingrad: stalingrad(true) };
+
+for (const [id, { palette, forest, hills }] of [...Object.entries(landscapes), ...Object.entries(snowingLandscapes)]) {
   for (const [i, rows] of [...forest, ...hills].entries()) {
     if (rows.length !== TILE_HEIGHT || rows.some((r) => [...r].length !== TILE_WIDTH)) throw new Error(`landscape ${id} tile ${i}: not 32x64`);
     for (const ch of rows.join("")) if (ch !== "." && !palette[ch]) throw new Error(`landscape ${id} tile ${i}: no color for "${ch}"`);

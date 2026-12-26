@@ -12,7 +12,7 @@
 2. **The scenario sets the weather in advance as a forecast**, a list of "from day N, the weather is X". There's no random weather in v0, so a player can plan around what's coming, and history can be followed (snow, then clear skies over Bastogne on 23 December). The original's random weather is a possible later option.
 3. A scenario with no forecast is Clear all game.
 4. Weather works only through the modifier layer: it adds to terrain movement costs, it never changes data tables. A commander or doctrine modifier can later stack on top of it.
-5. **Snow on the ground is art, not a rule.** A scenario can say its map is in winter, and the map and battle scenes are then drawn snowy even under clear skies (§4). Only the day's weather changes movement.
+5. **Snow on the ground is art, not a rule.** A scenario can say its map is in winter, and the map and battle scenes are then drawn snowy even under clear skies (§4). Only the day's weather changes movement. A snowy day is drawn deeper in snow than a clear one, so the day's movement costs can be seen on the map (§5).
 
 ## 2. Weather types
 
@@ -79,7 +79,7 @@ At the developer's request, following the original game's rain:
 - When the weather changes, a short banner names the new weather.
 - Snow falls over the map and in battle scenes while it's snowing. **Rain** falls as short slanted streaks over the map and in battle scenes while it's raining (the art pack's `rainfall` color), and the battle sky is overcast. The HUD shows ☂ Rain, and the banner says "Rain is falling".
 - With fog of war (on, or brought by rain) the tiles out of sight are drawn darker (19-fog-of-war §7).
-- A winter scenario's map uses the art pack's winter terrain and buildings (08-art-pipeline §21), and its battle scenes use snowy ground and trees. Under Snow the battle sky is overcast and snow falls; under Clear the sky is blue over the snow.
+- A winter scenario's map uses the art pack's winter terrain and buildings (08-art-pipeline §21), and its battle scenes use snowy ground and trees. **On a day it snows the map is snowed in** (since 2026-12-26, at the developer's request: snowy days looked like clear ones): drifts, buried roads with two wheel ruts, ice along the rivers, white trees and hills, under a grey light and a thick snowfall. It clears the day the snow stops. Under Snow the battle sky is overcast and snow falls; under Clear the sky is blue over the snow.
 
 ## 6. Scenario format
 

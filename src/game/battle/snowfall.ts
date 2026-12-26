@@ -4,17 +4,18 @@
 import { packColor } from "../artPack";
 import { SCENE } from "./backdrops";
 
-const FLAKES = 140;
+const FLAKES = 700;
 
 export function drawSnowfall(ctx: CanvasRenderingContext2D, t: number): void {
   const flake = packColor("snowfall");
   const shadow = packColor("snowfallShadow");
   for (let i = 0; i < FLAKES; i++) {
-    const fall = 0.02 + ((i * 13) % 5) * 0.006; // pixels per millisecond
+    // Most flakes are small and far; one in five is nearer, and one in fifteen big and close.
+    const size = i % 15 === 0 ? 3 : i % 5 === 0 ? 2 : 1;
+    const fall = 0.016 + size * 0.01 + ((i * 13) % 5) * 0.004; // pixels per millisecond
     const y = ((((i * 104729) % 997) / 997) * SCENE.height + t * fall) % SCENE.height;
-    const drift = (((i * 7919) % 1009) / 1009) * SCENE.width + Math.sin(t / 700 + i) * 4 - t * 0.008;
+    const drift = (((i * 7919) % 1009) / 1009) * SCENE.width + Math.sin(t / 700 + i) * 4 - t * fall * 0.5;
     const x = ((drift % SCENE.width) + SCENE.width) % SCENE.width;
-    const size = i % 5 === 0 ? 2 : 1;
     // A faint shadow below each flake, so it shows over snowy ground as well as over the sky.
     ctx.fillStyle = shadow;
     ctx.globalAlpha = 0.3;
