@@ -767,6 +767,64 @@ describe("Greedy v3: coordination, fuel and difficulty (09-ai §4c)", () => {
   }, 120_000);
 });
 
+describe("Greedy AI: building defenders while the enemy is still across the water (09-ai §4r)", () => {
+  // Our factory on the left shore, the enemy's port and tanks on the right. We can't build ships.
+  const rows = ["f........SSSSSSSSSSSS..P", ".........SSSSSSSSSSSS...", ".........SSSSSSSSSSSS..."];
+  const landUnits: readonly UnitTypeId[] = ["infantry", "assaultInfantry", "lightTank", "mediumTank", "tankDestroyer", "artillery"];
+  const setup = (funds: number, enemyBuilds: readonly UnitTypeId[]) => ({
+    players: [{ name: "Allies", nation: "us" as const, funds, buildable: landUnits }, { name: "Axis", nation: "germany" as const, buildable: enemyBuilds }],
+    propertyOwners: [{ pos: P(0, 0), owner: 0 }, { pos: P(23, 0), owner: 1 }],
+  });
+  const tanks = [1, 2].flatMap((y) => [22, 23].map((x) => ({ type: "mediumTank" as const, owner: 1, pos: P(x, y) })));
+  const units = [...threeInfantry(2), ...tanks];
+
+  it("a factory with nothing to attack builds a strong defender against an army that could land, rather than nothing", () => {
+    const state = waitAll(makeGame(rows, units, setup(30000, ["landingCraft"])));
+    expect(chooseCommand(state, { ...GREEDY_WEIGHTS, buildDefenders: false })).toEqual({ type: "endTurn" });
+    const command = chooseCommand(state);
+    if (command.type !== "build") throw new Error(`built nothing: ${JSON.stringify(command)}`);
+    expect(baseDamage(command.unitType, "mediumTank")?.base ?? 0).toBeGreaterThanOrEqual(50);
+    expect(UNITS[command.unitType].cost).toBeGreaterThanOrEqual(6000);
+  });
+
+  it("an enemy with no way across is no reason to build defenders", () => {
+    expect(chooseCommand(waitAll(makeGame(rows, units, setup(30000, ["infantry"]))))).toEqual({ type: "endTurn" });
+  });
+
+  it("a threatened factory that must build picks the best defender it can afford, not the cheapest unit", () => {
+    // A Destroyer offshore threatens the factory; the tanks aboard the Landing Craft haven't landed yet.
+    const offshore = [
+      ...threeInfantry(2),
+      { type: "destroyer" as const, owner: 1, pos: P(10, 0) },
+      { type: "landingCraft" as const, owner: 1, pos: P(14, 1), cargo: [{ type: "mediumTank" as const }, { type: "mediumTank" as const }] },
+    ];
+    // No Artillery, which could shell the ships from the shore.
+    const base = setup(30000, ["landingCraft"]);
+    const noGuns = { ...base, players: base.players.map((p, i) => (i === 0 ? { ...p, buildable: landUnits.filter((t) => t !== "artillery") } : p)) };
+    const state = waitAll(makeGame(rows, offshore, noGuns));
+    const cost = (command: Command) => (command.type === "build" ? UNITS[command.unitType].cost : 0);
+    expect(cost(chooseCommand(state, { ...GREEDY_WEIGHTS, buildDefenders: false }))).toBeLessThanOrEqual(3000);
+    expect(cost(chooseCommand(state))).toBeGreaterThanOrEqual(6000);
+  });
+
+  it("defenders get only what's left: funds kept back for a Landing Craft stay kept back", () => {
+    // Our own port wants a Landing Craft for troops with no way across, and can't afford it yet.
+    const withPort = ["f...P....SSSSSSSSSSSS..P", "....S....SSSSSSSSSSSS...", "....SSSSSSSSSSSSSSSSS..."];
+    const base = setup(8000, ["landingCraft"]);
+    const state = waitAll(
+      makeGame(withPort, [...[1, 2, 3].map((x) => ({ type: "infantry" as const, owner: 0, pos: P(x, 1) })), { type: "infantry", owner: 0, pos: P(2, 0) }, { type: "infantry", owner: 0, pos: P(3, 0) }, ...tanks], {
+        players: base.players.map((p, i) => (i === 0 ? { ...p, buildable: [...landUnits, "landingCraft"] } : p)),
+        propertyOwners: [...base.propertyOwners, { pos: P(4, 0), owner: 0 }],
+      }),
+    );
+    expect(chooseCommand(state)).toEqual({ type: "endTurn" });
+  });
+
+  it("Easy doesn't build defenders this way", () => {
+    expect(EASY_WEIGHTS.buildDefenders).toBe(false);
+  });
+});
+
 describe("Greedy v4: a mixed army and guarded objectives (09-ai §4d)", () => {
   const wide = Array.from({ length: 3 }, (_, y) => (y === 0 ? "f" : ".") + ".".repeat(23));
   const ownFactory = { propertyOwners: [{ pos: P(0, 0), owner: 0 }] };
@@ -798,6 +856,25 @@ describe("Greedy v4: a mixed army and guarded objectives (09-ai §4d)", () => {
     const state = makeGame(wide, [...army, ...enemyTanks], setup);
     expect(builds(state, { ...GREEDY_WEIGHTS, mixWeight: 0, maxIndirectShare: 1 })).toBe("artillery");
     expect(builds(state, { ...GREEDY_WEIGHTS, mixWeight: 0 })).toBe("lightTank");
+  });
+
+  it("a Flak Gun isn't artillery: with a third of the army artillery, it's still built against Bombers (09-ai §4r)", () => {
+    const setup = { ...players(["infantry", "artillery", "lightTank", "flakGun"]), ...ownFactory };
+    const army = [...own("infantry", 3), ...own("artillery", 3).map((u) => ({ ...u, pos: P(u.pos.x, 2) }))];
+    const bombers = [0, 1].map((y) => ({ type: "bomber" as const, owner: 1, pos: P(23, y) }));
+    expect(builds(makeGame(wide, [...army, ...bombers], setup))).toBe("flakGun");
+  });
+
+  it("Flak Guns don't count towards the artillery cap: an army a third Flak Guns still builds Artillery (09-ai §4r)", () => {
+    const setup = { ...players(["infantry", "artillery", "lightTank"]), ...ownFactory };
+    const army = [...own("infantry", 3), ...own("flakGun", 3).map((u) => ({ ...u, pos: P(u.pos.x, 2) }))];
+    expect(builds(makeGame(wide, [...army, ...enemyTanks], setup), { ...GREEDY_WEIGHTS, mixWeight: 0 })).toBe("artillery");
+  });
+
+  it("the artillery cap never forces a unit that isn't worth building: with only Infantry as the alternative, it builds Artillery (09-ai §4r)", () => {
+    const setup = { ...players(["infantry", "artillery"]), ...ownFactory };
+    const army = [...own("infantry", 3), ...own("artillery", 3).map((u) => ({ ...u, pos: P(u.pos.x, 2) }))];
+    expect(builds(makeGame(wide, [...army, ...enemyTanks], setup))).toBe("artillery");
   });
 
   it("the minimum of capture-capable units grows with the army: a quarter of its land units", () => {

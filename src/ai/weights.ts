@@ -129,8 +129,10 @@ export interface GreedyWeights {
    * nothing once every unit is that type.
    */
   readonly mixWeight: number;
-  /** Indirect-fire units aren't built once they are this share of our land units (09-ai §4d). 1 = no cap. */
+  /** Artillery (indirect fire that can hit ground troops) isn't built once it's this share of our land units (09-ai §4d). 1 = no cap. */
   readonly maxIndirectShare: number;
+  /** Sites where no unit could get at an enemy yet build defenders against the enemies that could come, with what the others leave (09-ai §4r). */
+  readonly buildDefenders: boolean;
   /** The minimum of capture-capable units grows with the army: at least this share of our land units (09-ai §4d). */
   readonly capturerShare: number;
   /** Land units stay on the landmass of an objective of ours the enemy must capture, and one stands on it (09-ai §4d). */
@@ -214,6 +216,7 @@ export const GREEDY_WEIGHTS: GreedyWeights = {
   dangerAttackers: 2,
   mixWeight: 1,
   maxIndirectShare: 0.34,
+  buildDefenders: true,
   capturerShare: 0.25,
   guardObjectives: true,
   landOnObjectives: true,
@@ -256,6 +259,7 @@ export const EASY_WEIGHTS: GreedyWeights = {
   buildRisk: 0.5,
   mixWeight: 0,
   maxIndirectShare: 1,
+  buildDefenders: false,
   capturerShare: 0,
   guardObjectives: false,
   // In fog it forgets an enemy as soon as it can't see it, and keeps no scout (09-ai §4g).
