@@ -11,6 +11,7 @@ import {
   propertyDefAt,
   stats,
   unitAt,
+  type BuildOption,
   type Command,
   type Point,
   type Unit,
@@ -24,12 +25,26 @@ import {
 } from "./greedyBase";
 import { LandingBrain } from "./greedyLandings";
 
-/** An armed land unit that can't move and fire in the same turn: Mortar Team, Artillery, Rocket Artillery, Flak Gun. */
-const isIndirect = (type: UnitTypeId) => defOf(type).category === "land" && defOf(type).range !== null && !defOf(type).canMoveAndFire;
+/**
+ * Artillery for the mixed army's cap (09-ai §4d): a land unit that can't move and fire in the same turn
+ * and can hit ground troops: Mortar Team, Artillery, Rocket Artillery. The Flak Gun only hits aircraft,
+ * so it's anti-air, not artillery (09-ai §4r).
+ */
+const isArtillery = (type: UnitTypeId) =>
+  defOf(type).category === "land" && defOf(type).range !== null && !defOf(type).canMoveAndFire && baseDamage(type, "infantry") !== null;
+
+/** What a build is scored for (09-ai §4r): enemies the unit could go and attack, or ones that could come to it. */
+type BuildPurpose = "attack" | "defend";
+
+interface BuildChoice {
+  readonly type: UnitTypeId;
+  readonly score: number;
+}
 
 export abstract class ProductionBrain extends LandingBrain {
   /** Distances home to repair and resupply, or null when the unit needn't go (in ai/greedy.ts). */
   protected abstract headingHome(unit: Unit, home?: readonly Point[]): Float64Array | null;
+  private invadeCache: boolean | null = null;
 
   /**
    * One build, or null when there's nothing worth building (09-ai §4, §4a): first enough
@@ -63,38 +78,59 @@ export abstract class ProductionBrain extends LandingBrain {
       .filter((s) => s.options.length > 0);
     const funds = Math.max(0, (this.state.players[this.me]?.funds ?? 0) - reserve);
     const share = funds / Math.max(1, sites.length);
-    for (const { pos, options } of sites) {
-      if (this.w.keepSitesForService && this.neededForService(pos)) continue;
-      const threatened = this.enemies.some((e) => this.nearThreat(e, pos));
-      const opponents = this.opponentsFor(pos);
-      const capturers = propertyDefAt(this.state, pos)?.builds === "land" ? this.capturersNeeded() : "enough";
-      const mix = this.armyMix(propertyDefAt(this.state, pos)?.builds ?? "land");
-      // A map plan's preferences (22-campaign §6) and the capturer bonus, in funds; -Infinity rules a type out here.
-      const bonusFor = (type: UnitTypeId) =>
-        (defOf(type).canCapture && capturers !== "enough" ? this.w.capturerBonus : 0) + (this.mapPlan?.buildBonus?.(this.state, type, pos) ?? 0);
-      // Never into the funds kept back for a transport (09-ai §4h): before, every site could still buy one unit.
-      // The share is raised to the cheapest unit worth building here, not just the cheapest unit (09-ai §4n):
-      // otherwise a site whose cheapest unit scores badly builds nothing, however much is in the bank.
-      const floor = this.cheapestWorthBuilding(options, funds, pos, opponents, bonusFor) ?? options[0]?.cost ?? 0;
-      const budget = threatened ? funds : Math.min(funds, Math.max(share, floor));
-      const capturersOnly = capturers === "belowMinimum" && options.some((o) => o.cost <= budget && defOf(o.type).canCapture);
-      // Enough artillery: no more indirect fire while it's already its full share of the land army.
-      const directOnly = mix.indirectShare >= this.w.maxIndirectShare && options.some((o) => o.cost <= budget && !isIndirect(o.type));
-      let best: { type: UnitTypeId; score: number } | null = null;
-      for (const option of options) {
-        const canCapture = defOf(option.type).canCapture;
-        if (option.cost > budget || (capturersOnly && !canCapture) || (directOnly && isIndirect(option.type))) continue;
-        const bonus = bonusFor(option.type);
-        if (bonus === -Infinity) continue;
-        const raw = this.buildScore(option.type, option.cost, budget, pos, opponents, bonus);
-        // A mixed army: the more of this type we already have, the less another one is worth.
-        const keep = Math.max(0.1, 1 - this.w.mixWeight * (mix.shares.get(option.type) ?? 0));
-        const score = raw > 0 ? raw * keep : raw / keep;
-        if ((score > 0 || threatened || capturersOnly) && (!best || score > best.score)) best = { type: option.type, score };
+    // Then defenders with what's left, at the sites where nothing can get at an enemy yet (09-ai §4r).
+    for (const purpose of this.w.buildDefenders ? (["attack", "defend"] as const) : (["attack"] as const)) {
+      for (const { pos, options } of sites) {
+        if (this.w.keepSitesForService && this.neededForService(pos)) continue;
+        const best = this.bestBuild(pos, options, funds, share, purpose);
+        if (best) return { type: "build", unitType: best.type, pos };
       }
-      if (best) return { type: "build", unitType: best.type, pos };
     }
     return null;
+  }
+
+  /**
+   * The unit most worth building at this site, or null when none is. A site an enemy could reach
+   * soon always builds: when nothing can go and attack, the best defender (09-ai §4a, §4r).
+   */
+  private bestBuild(pos: Point, options: readonly BuildOption[], funds: number, share: number, purpose: BuildPurpose): BuildChoice | null {
+    const threatened = this.enemies.some((e) => this.nearThreat(e, pos));
+    const opponents = this.opponentsFor(pos);
+    const capturers = propertyDefAt(this.state, pos)?.builds === "land" ? this.capturersNeeded() : "enough";
+    const mix = this.armyMix(propertyDefAt(this.state, pos)?.builds ?? "land");
+    // A map plan's preferences (22-campaign §6) and the capturer bonus, in funds; -Infinity rules a type out here.
+    const bonusFor = (type: UnitTypeId) =>
+      (defOf(type).canCapture && capturers !== "enough" ? this.w.capturerBonus : 0) + (this.mapPlan?.buildBonus?.(this.state, type, pos) ?? 0);
+    // Never into the funds kept back for a transport (09-ai §4h): before, every site could still buy one unit.
+    // The share is raised to the cheapest unit worth building here, not just the cheapest unit (09-ai §4n):
+    // otherwise a site whose cheapest unit scores badly builds nothing, however much is in the bank.
+    const floor = this.cheapestWorthBuilding(options, funds, pos, opponents, bonusFor, purpose) ?? options[0]?.cost ?? 0;
+    const budget = threatened ? funds : Math.min(funds, Math.max(share, floor));
+    const capturersOnly = capturers === "belowMinimum" && options.some((o) => o.cost <= budget && defOf(o.type).canCapture);
+
+    const choose = (goal: BuildPurpose): { good: BuildChoice | null; any: BuildChoice | null } => {
+      const scored: BuildChoice[] = [];
+      for (const { type, cost } of options) {
+        const bonus = bonusFor(type);
+        if (cost > budget || (capturersOnly && !defOf(type).canCapture) || bonus === -Infinity) continue;
+        const raw = this.buildScore(type, cost, budget, pos, opponents, bonus, goal);
+        // A mixed army: the more of this type we already have, the less another one is worth.
+        const keep = Math.max(0.1, 1 - this.w.mixWeight * (mix.shares.get(type) ?? 0));
+        scored.push({ type, score: raw > 0 ? raw * keep : raw / keep });
+      }
+      // Enough artillery: no more while it's already its full share of the land army and something else is
+      // worth building. Never in favour of a unit that isn't (09-ai §4r).
+      const others = scored.filter((c) => !isArtillery(c.type));
+      const capped = mix.artilleryShare >= this.w.maxIndirectShare && others.some((c) => c.score > 0);
+      const any = (capped ? others : scored).reduce<BuildChoice | null>((best, c) => (!best || c.score > best.score ? c : best), null);
+      return { good: any && any.score > 0 ? any : null, any };
+    };
+
+    const chosen = choose(purpose);
+    if (chosen.good) return chosen.good;
+    if (!threatened && !capturersOnly) return null;
+    // It must build: the best defender, rather than whatever risks the least, which is always the cheapest.
+    return this.w.buildDefenders ? choose("defend").any : chosen.any;
   }
 
   /**
@@ -108,25 +144,26 @@ export abstract class ProductionBrain extends LandingBrain {
     site: Point,
     opponents: readonly Opponent[],
     bonusFor: (type: UnitTypeId) => number,
+    purpose: BuildPurpose,
   ): number | null {
     for (const option of options) {
       if (option.cost > funds) break;
       const bonus = bonusFor(option.type);
-      if (bonus !== -Infinity && this.buildScore(option.type, option.cost, option.cost, site, opponents, bonus) > 0) return option.cost;
+      if (bonus !== -Infinity && this.buildScore(option.type, option.cost, option.cost, site, opponents, bonus, purpose) > 0) return option.cost;
     }
     return null;
   }
 
   /**
    * What our army of this kind (land, air or naval) is made of, passengers included: each type's
-   * share of the units, and the share that is indirect fire (09-ai §4d).
+   * share of the units, and the share that is artillery (09-ai §4d).
    */
-  protected armyMix(category: UnitCategory): { shares: ReadonlyMap<UnitTypeId, number>; indirectShare: number; count: number } {
+  protected armyMix(category: UnitCategory): { shares: ReadonlyMap<UnitTypeId, number>; artilleryShare: number } {
     const mine = this.state.units.flatMap((u) => (u.owner === this.me ? [u, ...u.cargo] : [])).filter((u) => defOf(u.type).category === category);
     const shares = new Map<UnitTypeId, number>();
     for (const u of mine) shares.set(u.type, (shares.get(u.type) ?? 0) + 1 / mine.length);
-    const indirect = mine.filter((u) => isIndirect(u.type)).length;
-    return { shares, indirectShare: mine.length > 0 ? indirect / mine.length : 0, count: mine.length };
+    const artillery = mine.filter((u) => isArtillery(u.type)).length;
+    return { shares, artilleryShare: mine.length > 0 ? artillery / mine.length : 0 };
   }
 
   /**
@@ -282,20 +319,37 @@ export abstract class ProductionBrain extends LandingBrain {
    * for each, the value of the damage it would deal minus the value of the damage it would take,
    * averaged by weight. Then divided by the square root of the larger of its cost and the site's
    * budget: every unit the budget pays for is compared on value alone, since a site builds one unit a
-   * turn whatever it costs, so cheap units only win when money is the limit (09-ai §4a).
+   * turn whatever it costs, so cheap units only win when money is the limit (09-ai §4a). A build to
+   * defend also counts the enemies that could come to it, though it can't get at them yet (09-ai §4r).
    */
-  protected buildScore(type: UnitTypeId, cost: number, budget: number, site: Point, opponents: readonly Opponent[], bonus: number): number {
+  protected buildScore(type: UnitTypeId, cost: number, budget: number, site: Point, opponents: readonly Opponent[], bonus: number, purpose: BuildPurpose): number {
     let total = 0;
     let weights = 0;
     for (const enemy of opponents) {
       // An enemy it could only get at by sea counts for less; one it can't get at, for nothing.
-      const reach = enemy.pos === null || this.canReachFrom(type, site, enemy.pos) ? 1 : this.canShipFrom(type, site) ? this.w.overseasWeight : 0;
+      const reach =
+        enemy.pos === null || this.canReachFrom(type, site, enemy.pos) || (purpose === "defend" && this.couldCome(enemy.type, enemy.pos, site))
+          ? 1
+          : this.canShipFrom(type, site)
+            ? this.w.overseasWeight
+            : 0;
       const dealt = reach * (baseDamage(type, enemy.type)?.base ?? 0);
       const taken = baseDamage(enemy.type, type)?.base ?? 0;
       total += enemy.weight * ((dealt / 100) * enemy.cost - this.w.buildRisk * (taken / 100) * cost);
       weights += enemy.weight;
     }
     return weights > 0 ? (total / weights + bonus) / Math.sqrt(Math.max(cost, budget)) : 0;
+  }
+
+  /**
+   * Whether an enemy unit could come to this site's landmass one day (09-ai §4r): an aircraft always, a land
+   * unit by land or with a Landing Craft or Transport Aircraft its side has or could build. A ship never does.
+   */
+  protected couldCome(type: UnitTypeId, from: Point, site: Point): boolean {
+    const { category } = defOf(type);
+    if (category !== "land") return category === "air";
+    this.invadeCache ??= this.enemyCanInvade();
+    return this.invadeCache || this.connected(type, from, site);
   }
 
   /**

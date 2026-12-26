@@ -111,6 +111,8 @@ Normandy is a production race where the Allies have about twice Germany's income
 
 **Gazala is off target, and was before this change:** the Allied AI wins 8 of 8 against the 4 of 20 measured on 2026-11-20. Something since then (likely the Bombers' change against ships, 2026-11-29, or later AI work) has moved it; not retuned here.
 
+**After the AI started building defenders before the enemy lands (2026-12-26, 09-ai §4r)** the computer is stronger mainly on Iwo Jima and Normandy. At the developer's request the advantages are left as they are, so the campaign gets harder; the results above are from before that change.
+
 Seeds 1–20 (1–12 or 1–8 where marked), standard AI at Normal as the Allies: a 40-day limit for wins, and day 20 for who is ahead on the big maps (§5b).
 
 ### 5a. What tuning found
