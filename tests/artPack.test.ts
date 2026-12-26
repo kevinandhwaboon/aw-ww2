@@ -449,6 +449,43 @@ describe("art packs: winter sheets (08-art-pipeline §21)", () => {
   });
 });
 
+describe("art packs: snowed-in sheets for snowy days (08-art-pipeline §21)", () => {
+  it("terrain, building and landscape sheets can each name a snowed-in version with the same layout", () => {
+    const pack = parseArtPack({
+      name: "x",
+      terrain: {
+        path: "t.png", snowfallPath: "t-snowfall.png", tiles: { plains: 0 },
+        landscapes: { ardennes: { path: "l.png", snowfallPath: "l-snowfall.png", tiles: { forest: [0] } } },
+      },
+      properties: { path: "b.png", snowfallPath: "b-snowfall.png", columns: ["neutral"], rows: ["city"] },
+    });
+    expect(pack.terrain?.snowfallPath).toBe("t-snowfall.png");
+    expect(pack.terrain?.landscapes?.ardennes?.snowfallPath).toBe("l-snowfall.png");
+    expect(pack.properties?.snowfallPath).toBe("b-snowfall.png");
+  });
+
+  it("a pack without snowed-in sheets has none, so snowy days fall back to its winter art", () => {
+    const pack = parseArtPack({ name: "x", terrain: { path: "t.png", winterPath: "t-winter.png", tiles: { plains: 0 } } });
+    expect(pack.terrain?.snowfallPath).toBeUndefined();
+  });
+
+  it("rejects a snowed-in sheet outside the pack", () => {
+    const outside = "https://example.com/t.png";
+    expect(() => parseArtPack({ name: "x", terrain: { path: "t.png", snowfallPath: outside, tiles: {} } })).toThrow(/snowfallPath/);
+    expect(() => parseArtPack({ name: "x", properties: { path: "b.png", snowfallPath: outside, columns: ["neutral"], rows: [] } })).toThrow(/snowfallPath/);
+    expect(() => parseArtPack({ name: "x", terrain: { path: "t.png", tiles: {}, landscapes: { ardennes: { path: "l.png", snowfallPath: outside, tiles: {} } } } })).toThrow(/snowfallPath/);
+  });
+
+  it("the default pack ships snowed-in art for every winter sheet, and for the landscape of every map where it snows", () => {
+    const pack = parseArtPack(defaultPack);
+    expect(pack.terrain?.snowfallPath).toMatch(/terrain-32-snowfall\.png$/);
+    expect(pack.properties?.snowfallPath).toMatch(/buildings-32-snowfall\.png$/);
+    const snowy = SCENARIOS.filter((s) => s.setup.weather?.season === "winter" && s.setup.weather.forecast.some((f) => f.weather === "snow"));
+    expect(snowy.map((s) => s.id)).toEqual(expect.arrayContaining(["bastogne", "stalingrad"]));
+    for (const { landscape } of snowy) expect(pack.terrain?.landscapes?.[landscape ?? ""]?.snowfallPath).toMatch(/-snowfall\.png$/);
+  });
+});
+
 describe("art packs: desert sheets (08-art-pipeline §21)", () => {
   it("terrain and building sheets can name a desert version with the same layout", () => {
     const pack = parseArtPack({

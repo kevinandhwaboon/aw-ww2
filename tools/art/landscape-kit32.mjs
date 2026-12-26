@@ -232,9 +232,11 @@ export function bush(sc, x, base, size, ramp, z, salt) {
 
 /**
  * A conifer of drooping branch tiers, dark and lit from the left, needles in small jagged tips.
- * `snow` lays snow along each tier's upper side. `slim` narrows it, as for spruce or cypress.
+ * `snow` lays snow along each tier's upper side, and `buried` most of the way down it, for a tree
+ * in the middle of a snowfall. `slim` narrows it, as for spruce or cypress.
  */
-export function conifer(sc, { x, base, height, width, ramp, bark, z, salt = 0, tiers = 5, snow, trunkShow = 3 }) {
+export function conifer(sc, { x, base, height, width, ramp, bark, z, salt = 0, tiers = 5, snow, buried = false, trunkShow = 3 }) {
+  const load = buried ? { reach: 0.74, side: 0.8, cover: 1.3 } : { reach: 0.42, side: 0.55, cover: 0.75 };
   const top = base - height;
   trunk(sc, { x: x + 0.5, base, top: base - trunkShow - 1, w: 2, ramp: bark, z: z - 0.1, flare: false });
   const half = width / 2;
@@ -254,7 +256,7 @@ export function conifer(sc, { x, base, height, width, ramp, bark, z, salt = 0, t
         const edge = Math.abs(d) > 0.82 || f > 0.92;
         let v = 0.62 - d * 0.42 - f * 0.25 + (rand(xx, y, salt) - 0.5) * 0.18;
         let ch = edge ? ramp[0] : shade(ramp.slice(1), v, xx, y, 0.5);
-        if (snow && f < 0.42 && d < 0.55 && !(edge && d > 0) && rand(xx, y, salt + 9) < 0.75 - f) ch = shade(snow, 0.9 - Math.max(0, d) * 0.6 - f, xx, y, 0.4);
+        if (snow && f < load.reach && d < load.side && !(edge && d > 0) && rand(xx, y, salt + 9) < load.cover - f) ch = shade(snow, 0.9 - Math.max(0, d) * 0.6 - f, xx, y, 0.4);
         plot(sc, xx, y, ch, z + t * 0.01 + f * 0.001);
       }
     }
@@ -263,14 +265,17 @@ export function conifer(sc, { x, base, height, width, ramp, bark, z, salt = 0, t
   if (snow) plot(sc, x, top - 1, snow[snow.length - 2], z);
 }
 
-/** A bare tree: a trunk forking into branches and twigs, for winter. `snow` lays snow on top of the boughs. */
-export function bareTree(sc, { x, base, height, ramp, z, salt = 0, snow, spread = 1, upright = 0 }) {
+/**
+ * A bare tree: a trunk forking into branches and twigs, for winter. `snow` lays snow on top of the
+ * boughs, and `buried` on the twigs too.
+ */
+export function bareTree(sc, { x, base, height, ramp, z, salt = 0, snow, buried = false, spread = 1, upright = 0 }) {
   trunk(sc, { x, base, top: base - height * 0.45, w: 2, ramp, z });
   const branch = (bx, by, angle, len, depth) => {
     const ex = bx + Math.sin(angle) * len, ey = by - Math.cos(angle) * len;
     const ch = depth < 2 ? ramp[1] : ramp[0];
     line(sc, bx, by, ex, ey, ch, z + 0.01 * depth);
-    if (snow && depth < 3 && Math.abs(angle) > 0.35) line(sc, bx, by - 1, ex, ey - 1, (t) => (t > 0.2 && t < 0.9 ? snow[snow.length - 1] : null), z + 0.02);
+    if (snow && (buried || (depth < 3 && Math.abs(angle) > 0.35))) line(sc, bx, by - 1, ex, ey - 1, (t) => (buried || (t > 0.2 && t < 0.9) ? snow[snow.length - 1] : null), z + 0.02);
     if (depth >= 3 || len < 2.2) return;
     const k = 2 + (hash(Math.round(bx * 3), Math.round(by * 3), salt + depth) % 2);
     for (let i = 0; i < k; i++) {

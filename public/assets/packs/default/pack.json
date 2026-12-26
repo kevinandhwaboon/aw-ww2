@@ -1916,14 +1916,15 @@
   "terrain": {
     "path": "../../terrain/terrain-32.png",
     "winterPath": "../../terrain/terrain-32-winter.png",
+    "snowfallPath": "../../terrain/terrain-32-snowfall.png",
     "desertPath": "../../terrain/terrain-32-desert.png",
     "landscapes": {
       "normandy": { "path": "../../terrain/landscape-normandy.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
       "flanders": { "path": "../../terrain/landscape-flanders.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
       "veluwe": { "path": "../../terrain/landscape-veluwe.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
       "england": { "path": "../../terrain/landscape-england.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
-      "ardennes": { "path": "../../terrain/landscape-ardennes.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
-      "stalingrad": { "path": "../../terrain/landscape-stalingrad.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "ardennes": { "path": "../../terrain/landscape-ardennes.png", "snowfallPath": "../../terrain/landscape-ardennes-snowfall.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
+      "stalingrad": { "path": "../../terrain/landscape-stalingrad.png", "snowfallPath": "../../terrain/landscape-stalingrad-snowfall.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
       "crimea": { "path": "../../terrain/landscape-crimea.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
       "steppe": { "path": "../../terrain/landscape-steppe.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
       "libya": { "path": "../../terrain/landscape-libya.png", "tiles": { "forest": [0, 1, 2], "hills": [3, 4] } },
@@ -2013,6 +2014,7 @@
   "properties": {
     "path": "../../terrain/buildings-32.png",
     "winterPath": "../../terrain/buildings-32-winter.png",
+    "snowfallPath": "../../terrain/buildings-32-snowfall.png",
     "desertPath": "../../terrain/buildings-32-desert.png",
     "tileWidth": 32,
     "tileHeight": 64,

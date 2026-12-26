@@ -63,6 +63,8 @@ const BUILT_IN_COLORS = {
   // Snow falling over the map and battle scenes while it snows (12-weather §5)
   snowfall: "#ffffff",
   snowfallShadow: "#4a5a78",
+  // The grey light over the map on a snowy day: laid thinly over the ground, under the units
+  snowfallSky: "#586070",
   // Rain falling over the map and battle scenes while it rains (12-weather §5)
   rainfall: "#b8cce0",
   labelGold: "#f0d040",
@@ -107,6 +109,12 @@ const BUILT_IN_COLORS = {
   battleSnowHill: "#c8d2de",
   battleWinterTree: "#24483a",
   battleWinterTreeDark: "#14302a",
+  // The same while it's snowing: the road and dirt drifted over, and snow heavy on trees and hills
+  battleSnowedDirt: "#a9aab0",
+  battleSnowedRoad: "#ccd1d9",
+  battleSnowedHill: "#dce4ee",
+  battleSnowedTree: "#a3b4c0",
+  battleSnowedTreeDark: "#3c5452",
   battleOvercastTop: "#7e8898",
   battleOvercastLow: "#c2c8d2",
   // Battle scenes on desert maps (08-art-pipeline §21): sand and gravel for the grass, camel thorn for
@@ -270,6 +278,8 @@ export interface TerrainSheet {
   readonly beachFlares?: number;
   /** The same layout drawn in snow, for winter maps (08-art-pipeline §21). Relative to the pack's folder. */
   readonly winterPath?: string;
+  /** The winter sheet snowed in, for a winter map's snowy days (08-art-pipeline §21). Relative to the pack's folder. */
+  readonly snowfallPath?: string;
   /** The same layout drawn as desert, for desert maps (08-art-pipeline §21). Relative to the pack's folder. */
   readonly desertPath?: string;
   /**
@@ -287,6 +297,8 @@ export interface TerrainSheet {
 export interface LandscapeSheet {
   /** Relative to the pack's folder. One panel: these tiles don't move. */
   readonly path: string;
+  /** The same tiles snowed in, for a winter map's snowy days (08-art-pipeline §21). Relative to the pack's folder. */
+  readonly snowfallPath?: string;
   /** Tile numbers per terrain, with variants picked by map position. Only terrain drawn as variants. */
   readonly tiles: Readonly<Partial<Record<TerrainId, readonly number[]>>>;
 }
@@ -318,6 +330,8 @@ export interface PropertySheet {
   readonly tileHeight: number;
   /** The same layout standing on snow, for winter maps (08-art-pipeline §21). Relative to the pack's folder. */
   readonly winterPath?: string;
+  /** The winter sheet snowed in, for a winter map's snowy days (08-art-pipeline §21). Relative to the pack's folder. */
+  readonly snowfallPath?: string;
   /** The same layout drawn as desert buildings on sand, for desert maps (08-art-pipeline §21). Relative to the pack's folder. */
   readonly desertPath?: string;
 }
@@ -505,14 +519,16 @@ function parseLandscapes(raw: unknown): Record<string, LandscapeSheet> {
     const tiles = parseTileLists(entry.tiles, where);
     const joined = NOT_IN_LANDSCAPES.find((terrain) => tiles[terrain] !== undefined);
     if (joined) return fail(`${where}: "${joined}" joins its neighbors, so a landscape can't redraw it`);
-    out[id] = { path: entry.path, tiles };
+    const { snowfallPath } = entry;
+    if (snowfallPath !== undefined && !isRelativePath(snowfallPath)) return fail(`${where}: "snowfallPath" must be a file in the pack`);
+    out[id] = { path: entry.path, ...(snowfallPath === undefined ? {} : { snowfallPath }), tiles };
   }
   return out;
 }
 
 function parseTerrainSheet(raw: unknown): TerrainSheet {
   if (!isObject(raw)) return fail(`"terrain" must be an object`);
-  const { path, tiles, frames = 1, tileWidth = 16, connected = {}, bridges, majorBridges, blownBridges, railBridges, shore, beach, beachFlares, winterPath, desertPath, landscapes } = raw;
+  const { path, tiles, frames = 1, tileWidth = 16, connected = {}, bridges, majorBridges, blownBridges, railBridges, shore, beach, beachFlares, winterPath, snowfallPath, desertPath, landscapes } = raw;
   const { tileHeight = tileWidth } = raw;
   if (!isRelativePath(path)) return fail(`terrain: "path" must be a file in the pack`);
   if (!isObject(tiles)) return fail(`terrain: "tiles" must be an object`);
@@ -540,6 +556,7 @@ function parseTerrainSheet(raw: unknown): TerrainSheet {
   if (beach !== undefined && !isTileNumber(beach)) return fail(`terrain: "beach" must be a whole number`);
   if (beachFlares !== undefined && !isTileNumber(beachFlares)) return fail(`terrain: "beachFlares" must be a whole number`);
   if (winterPath !== undefined && !isRelativePath(winterPath)) return fail(`terrain: "winterPath" must be a file in the pack`);
+  if (snowfallPath !== undefined && !isRelativePath(snowfallPath)) return fail(`terrain: "snowfallPath" must be a file in the pack`);
   if (desertPath !== undefined && !isRelativePath(desertPath)) return fail(`terrain: "desertPath" must be a file in the pack`);
   const parsedLandscapes = landscapes === undefined ? undefined : parseLandscapes(landscapes);
   return {
@@ -557,6 +574,7 @@ function parseTerrainSheet(raw: unknown): TerrainSheet {
     ...(beach === undefined ? {} : { beach }),
     ...(beachFlares === undefined ? {} : { beachFlares }),
     ...(winterPath === undefined ? {} : { winterPath }),
+    ...(snowfallPath === undefined ? {} : { snowfallPath }),
     ...(desertPath === undefined ? {} : { desertPath }),
     ...(parsedLandscapes === undefined ? {} : { landscapes: parsedLandscapes }),
   };
@@ -564,7 +582,7 @@ function parseTerrainSheet(raw: unknown): TerrainSheet {
 
 function parsePropertySheet(raw: unknown): PropertySheet {
   if (!isObject(raw)) return fail(`"properties" must be an object`);
-  const { path, columns, rows, tileWidth = 16, winterPath, desertPath } = raw;
+  const { path, columns, rows, tileWidth = 16, winterPath, snowfallPath, desertPath } = raw;
   const { tileHeight = tileWidth } = raw;
   if (!isRelativePath(path)) return fail(`properties: "path" must be a file in the pack`);
   if (!Array.isArray(columns) || columns.length === 0 || !columns.every((c) => typeof c === "string" && c !== "")) {
@@ -583,6 +601,7 @@ function parsePropertySheet(raw: unknown): PropertySheet {
   const bad: unknown = rows.find((row: unknown) => !isRow(row));
   if (bad !== undefined) return fail(`properties: ${JSON.stringify(bad)} isn't a property or "bunker"`);
   if (winterPath !== undefined && !isRelativePath(winterPath)) return fail(`properties: "winterPath" must be a file in the pack`);
+  if (snowfallPath !== undefined && !isRelativePath(snowfallPath)) return fail(`properties: "snowfallPath" must be a file in the pack`);
   if (desertPath !== undefined && !isRelativePath(desertPath)) return fail(`properties: "desertPath" must be a file in the pack`);
   return {
     path,
@@ -591,6 +610,7 @@ function parsePropertySheet(raw: unknown): PropertySheet {
     tileWidth: tileWidth as 16 | 32,
     tileHeight: tileHeight as number,
     ...(winterPath === undefined ? {} : { winterPath }),
+    ...(snowfallPath === undefined ? {} : { snowfallPath }),
     ...(desertPath === undefined ? {} : { desertPath }),
   };
 }
