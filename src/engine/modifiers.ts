@@ -15,6 +15,8 @@ export const MODIFIABLE_STATS = [
   /** How far a unit sees enemy aircraft beyond its vision (19-fog-of-war §2a); 0 for most units. */
   "airVision",
   "cost", "maxFuel", "maxAmmo", "fuelPerDay",
+  /** Cities a Supply Truck can fill up before reloading (05-supply-transport §3c). */
+  "maxCityLoads",
   /** Fuel per movement point spent (05-supply-transport §1). */
   "fuelPerMove",
   /** Movement points to enter a tile; the context's terrain is the tile being entered. */

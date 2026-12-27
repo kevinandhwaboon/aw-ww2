@@ -190,3 +190,7 @@ export function checkPath(
   if (!options.throughOnly && !canEndOn(state, unit, from)) return { ok: false, reason: `can't end the move on an occupied tile` };
   return { ok: true, cost };
 }
+
+/** The squares orthogonally next to p, on the map. */
+export const neighborsOf = (state: GameState, p: Point): Point[] =>
+  STEPS.map((n) => ({ x: p.x + n.x, y: p.y + n.y })).filter((q) => inBounds(state.map, q));

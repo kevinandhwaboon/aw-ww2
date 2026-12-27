@@ -10,6 +10,7 @@ import {
   displayHp,
   distance,
   fogToday,
+  hasLimitedSupplies,
   launchable,
   launchProblem,
   launchState,
@@ -26,6 +27,7 @@ import {
   type Unit,
 } from "../engine";
 import {
+  CITY_WORTH_FILLING,
   HOLD,
   IDLE,
   type LaunchCommand,
@@ -379,24 +381,50 @@ class Brain extends ProductionBrain {
    * fuel at or below the share a Supply Ship goes by, or a main weapon short of ammo. With nobody in
    * need it keeps company with our armed land units, so it's at hand when they are. Out of supplies,
    * it goes back to one of our land properties to refill them (05-supply-transport §3b).
+   *
+   * Where cities run out of supplies (05-supply-transport §3c), our side's cities that are running low
+   * count as in need too while it has city supplies aboard, and it reloads only at an HQ or factory:
+   * out of either kind when it's wanted.
    */
   private planSupplyTruck(unit: Unit): Plan {
-    if (unit.ammo <= 0) {
-      const home = this.repairTiles(unit);
+    const lowCities = this.lowCities();
+    if (unit.ammo <= 0 || (unit.cityLoads === 0 && lowCities.length > 0)) {
+      const home = this.repairTiles(unit).filter((p) => !hasLimitedSupplies(this.state, p));
       return home.length > 0 ? { kind: "retreat", dist: this.distances(unit, home, "repair") } : IDLE;
     }
     const land = this.state.units.filter((u) => u.owner === this.me && u.id !== unit.id && defOf(u.type).category === "land" && !isSupplyTruck(u.type));
     const needs = (u: Unit) =>
       u.fuel <= stats.maxFuel(this.state, u) * this.w.supplyFuelShare || (defOf(u.type).primaryWeapon !== null && u.ammo < stats.maxAmmo(this.state, u));
-    const wanting = land.filter(needs).flatMap((u) => this.freeBeside(unit, u));
+    const cities = (unit.cityLoads ?? 0) > 0 ? lowCities.flatMap((p) => this.squaresFrom(unit, p)) : [];
+    const wanting = [...land.filter(needs).flatMap((u) => this.freeBeside(unit, u)), ...cities];
     if (wanting.length > 0) return this.advance(unit, wanting, `supply${unit.id}`);
     const army = land.filter((u) => defOf(u.type).range !== null).flatMap((u) => this.freeBeside(unit, u));
     return army.length > 0 ? this.advance(unit, army, `army${unit.id}`) : IDLE;
   }
 
+  /** Our side's cities low enough on supplies to be worth a truck's load (05-supply-transport §3c). */
+  private lowCities(): Point[] {
+    const most = this.state.settings.citySupplies;
+    if (most === undefined) return [];
+    const side = this.state.players[this.me]?.side;
+    return this.state.properties
+      .filter((p) => p.owner !== null && this.state.players[p.owner]?.side === side && hasLimitedSupplies(this.state, p.pos))
+      .filter((p) => most - this.citySuppliesAt(p.pos) >= CITY_WORTH_FILLING)
+      .map((p) => p.pos);
+  }
+
+  /** The squares a truck could fill this city from: on it or next to it. */
+  private squaresFrom(unit: Unit, city: Point): Point[] {
+    return this.standable(unit, [city, ...this.neighbors(city)]);
+  }
+
   /** The squares next to `other` that this unit could stand on: empty (or its own) and passable for it. */
   private freeBeside(unit: Unit, other: Unit): Point[] {
-    return this.neighbors(other.pos).filter((p) => {
+    return this.standable(unit, this.neighbors(other.pos));
+  }
+
+  private standable(unit: Unit, squares: readonly Point[]): Point[] {
+    return squares.filter((p) => {
       const occupant = unitAt(this.state, p);
       return (!occupant || occupant.id === unit.id) && stats.moveCost(this.state, unit, terrainAt(this.state.map, p)) !== null;
     });

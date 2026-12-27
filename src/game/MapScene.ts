@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { suppliesLeft } from "../engine/citySupply";
 import type { GameEvent } from "../engine/commands";
 import { terrainAt, type Point } from "../engine/map";
 import { displayHp, unitAt, type GameState, type PlayerId, type Unit, type UnitId } from "../engine/state";
@@ -23,7 +24,7 @@ import { rainDrops, RAIN_STREAK } from "./mapRain";
 import { FLURRY_FLAKES, FLURRY_SIZE, flurryFlakes, snowFlurries } from "./mapSnow";
 import { portOpening, terrainLayers } from "./terrainTiles";
 import { clampScroll, FOLLOW_MARGIN_SQUARES, inLeftHalf, revealScroll, type Scroll, type Size } from "./viewport";
-import { drawAmmoCanBadge, drawFuelCanBadge, drawHpBadge, drawSubmergedBadge, drawUnitMarker, drawVeterancyBadge, playerColors } from "./placeholderUnits";
+import { drawAmmoCanBadge, drawCitySuppliesBadge, drawFuelCanBadge, drawHpBadge, drawSubmergedBadge, drawUnitMarker, drawVeterancyBadge, playerColors } from "./placeholderUnits";
 import { supplyWarnings } from "./tileInfo";
 import { sounds, soundKey } from "./sound/player";
 import { SOUND_IDS, type SoundId } from "./sound/sounds";
@@ -1083,6 +1084,15 @@ export class MapScene extends Phaser.Scene implements MapView {
     }
 
     for (const unit of this.state.units) this.addUnitSprite(unit);
+
+    // Where cities run out of supplies (05-supply-transport §3c), each shows what it has left in its
+    // top-left corner, over any unit in it.
+    for (const property of this.state.properties) {
+      const left = suppliesLeft(this.state, property);
+      if (left === null) continue;
+      const badge = this.texture(`city-supplies-${left}`, () => drawCitySuppliesBadge(left));
+      layer.add(this.add.image(property.pos.x * TILE_SIZE, property.pos.y * TILE_SIZE, badge).setOrigin(0));
+    }
   }
 
   /** A unit's sprite with its badges, added to the state layer. */

@@ -42,6 +42,7 @@ export {
   type Reach,
 } from "./movement";
 export { buildOptions, buildProblem, captureProblem, propertyDefAt, servicesUnit, type BuildOption } from "./economy";
+export { citySupplyTargets, hasLimitedSupplies, suppliesLeft } from "./citySupply";
 export { buildCommands, launchCommands, legalCommands, unitCommands } from "./legal";
 export { blowProblem, bridgeWorkAt, rebuildProblem } from "./bridges";
 export { loadGame, saveGame } from "./save";

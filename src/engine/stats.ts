@@ -172,6 +172,12 @@ export function maxAmmo(state: GameState, unit: Unit): number {
   return unitStat(state, unit, "maxAmmo", baseMaxAmmo(unit.type));
 }
 
+/** Cities the unit can fill up before reloading (05-supply-transport §3c): 0 for anything but a Supply Truck, and wherever cities don't run out. */
+export function maxCityLoads(state: GameState, unit: Unit): number {
+  const base = UNITS[unit.type].cityLoads;
+  return base === null || state.settings.citySupplies === undefined ? 0 : unitStat(state, unit, "maxCityLoads", base);
+}
+
 /** Fuel burned at the start of the owner's turn. A submerged submarine burns more (05-supply-transport §9). */
 export function fuelPerDay(state: GameState, unit: Unit): number {
   const def = UNITS[unit.type];

@@ -27,6 +27,7 @@ import {
   type UnitTypeId,
 } from "../engine";
 import {
+  CITY_WORTH_FILLING,
   HOLD,
   IDLE,
   type MoveCommand,
@@ -686,6 +687,11 @@ export abstract class LandingBrain extends BrainBase {
       }
       case "supply":
         return position + this.w.supplyPerUnit * supplyTargets(afterMove, moved).length;
+      case "supplyCity": {
+        // Worth it for a city that's running low; a top-up would waste most of the load (05-supply-transport §3c).
+        const missing = (this.state.settings.citySupplies ?? 0) - this.citySuppliesAt(action.target);
+        return missing >= CITY_WORTH_FILLING ? position + this.w.supplyPerUnit * missing : -Infinity;
+      }
       case "join":
         return this.joinScore(unit, dest);
       case "dive":

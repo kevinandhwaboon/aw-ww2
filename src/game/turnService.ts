@@ -79,7 +79,7 @@ export function turnServiceSteps(before: GameState, after: GameState, events: re
     start = updateUnit(start, id, (u) => ({
       ...u,
       ...(repair ? { hp: u.hp - repair.hp * 10 } : {}),
-      ...(old ? { fuel: old.fuel, ammo: old.ammo } : {}),
+      ...(old ? { fuel: old.fuel, ammo: old.ammo, ...(old.cityLoads === undefined ? {} : { cityLoads: old.cityLoads }) } : {}),
     }));
     if (repair) start = addFunds(start, repair.cost);
   }

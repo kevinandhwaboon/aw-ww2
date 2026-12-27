@@ -31,6 +31,8 @@ export type UnitAction =
     }
   /** Refill the fuel and ammo of adjacent friendly units. */
   | { readonly type: "supply" }
+  /** A Supply Truck fills up the city it stands on or next to (05-supply-transport §3c). */
+  | { readonly type: "supplyCity"; readonly target: Point }
   /** A submarine goes below the surface, or comes back up (05-supply-transport §9). */
   | { readonly type: "dive" }
   | { readonly type: "surface" }
@@ -153,6 +155,10 @@ export type GameEvent =
   /** `hp` is displayed HP restored. The unit may be an aircraft aboard a Carrier (05-supply-transport §10). */
   | { readonly type: "unitRepaired"; readonly unitId: UnitId; readonly hp: number; readonly cost: number }
   | { readonly type: "unitResupplied"; readonly unitId: UnitId }
+  /** A Supply Truck filled this city's supplies, now `supplies` (05-supply-transport §3c). */
+  | { readonly type: "citySupplied"; readonly unitId: UnitId; readonly pos: Point; readonly supplies: number }
+  /** A city served units with its last supplies: it helps nobody until a truck fills it (05-supply-transport §3c). */
+  | { readonly type: "cityOutOfSupplies"; readonly pos: Point }
   | { readonly type: "unitDived"; readonly unitId: UnitId }
   | { readonly type: "unitSurfaced"; readonly unitId: UnitId }
   /**

@@ -192,6 +192,7 @@ function soleSubject(event: GameEvent): UnitId | null {
     case "unitWaited":
     case "unitRepaired":
     case "unitResupplied":
+    case "citySupplied":
     case "unitOutOfFuel":
     case "unitStranded":
     case "unitAdrift":

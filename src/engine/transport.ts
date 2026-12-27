@@ -6,21 +6,11 @@
 
 import type { GameEvent } from "./commands";
 import { unitDef } from "./data/units";
-import { inBounds, terrainAt, type Point } from "./map";
-import { tileIndex } from "./movement";
+import { terrainAt, type Point } from "./map";
+import { neighborsOf, tileIndex } from "./movement";
 import { displayHp, propertyAt, unitAt, type GameState, type Unit } from "./state";
 import * as stats from "./stats";
 import { isHiddenFrom } from "./visibility";
-
-const NEIGHBORS: readonly Point[] = [
-  { x: 0, y: -1 },
-  { x: 1, y: 0 },
-  { x: 0, y: 1 },
-  { x: -1, y: 0 },
-];
-
-const neighborsOf = (state: GameState, p: Point): Point[] =>
-  NEIGHBORS.map((n) => ({ x: p.x + n.x, y: p.y + n.y })).filter((q) => inBounds(state.map, q));
 
 function replaceUnits(state: GameState, remove: Unit, keep: Unit): GameState {
   return { ...state, units: state.units.filter((u) => u.id !== remove.id).map((u) => (u.id === keep.id ? keep : u)) };
@@ -186,6 +176,9 @@ export function applyJoin(state: GameState, unit: Unit, target: Unit): { state: 
     ammo: Math.min(stats.maxAmmo(state, target), unit.ammo + target.ammo),
     kills,
     hasActed: true,
+    ...(unit.cityLoads === undefined && target.cityLoads === undefined
+      ? {}
+      : { cityLoads: Math.min(stats.maxCityLoads(state, target), (unit.cityLoads ?? 0) + (target.cityLoads ?? 0)) }),
   };
   const joined = replaceUnits(state, unit, merged);
   return {

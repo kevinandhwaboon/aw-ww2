@@ -179,6 +179,12 @@ export class MapPlayback {
         // The hidden unit it ran into comes into view (05-supply-transport §9, 19-fog-of-war §5).
         await this.floatLabel(event.pos, "AMBUSH!", packColor("labelWarning"));
       }
+      // Cities with limited supplies (05-supply-transport §3c).
+      if (event.type === "citySupplied") {
+        sounds.play("supply");
+        await Promise.all([this.supplyCrate(event.pos), this.floatLabel(event.pos, "CITY FILLED", packColor("labelBlue"))]);
+      }
+      if (event.type === "cityOutOfSupplies") await this.floatLabel(event.pos, "NO SUPPLIES", packColor("labelWarning"));
       if (event.type === "unitDived" || event.type === "unitSurfaced") {
         // The sprite has already walked to where the submarine dived or surfaced.
         const sprite = this.unitSprites.get(event.unitId);
@@ -222,6 +228,7 @@ export class MapPlayback {
       case "unitHomeward":
       case "unitLaunched":
       case "unitAmbushed":
+      case "citySupplied":
         return [event.pos];
       case "unitJoined": {
         const target = this.state.units.find((u) => u.id === event.targetId);

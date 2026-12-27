@@ -40,6 +40,8 @@ export const isAirTransport = (type: UnitTypeId) => defOf(type).specialActions.i
 export const isCarrier = (type: UnitTypeId) => defOf(type).specialActions.includes("launch");
 export const isSupplyShip = (type: UnitTypeId) => defOf(type).specialActions.includes("repairShips");
 export const isSupplyTruck = (type: UnitTypeId) => defOf(type).specialActions.includes("resupply") && defOf(type).category === "land";
+/** Resupplies a city must be missing before a truck's city supply is worth spending on it (05-supply-transport §3c). */
+export const CITY_WORTH_FILLING = 3;
 export const samePoint = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
 
 /** What a unit is trying to do this turn, which decides how its destination is scored. */
@@ -218,6 +220,11 @@ export abstract class BrainBase {
       }
     }
     return tiles;
+  }
+
+  /** Resupplies left in the city here, on a map that limits them (05-supply-transport §3c); 0 elsewhere. */
+  protected citySuppliesAt(p: Point): number {
+    return propertyAt(this.state, p)?.supplies ?? 0;
   }
 
   /** The squares orthogonally next to p, on the map. */

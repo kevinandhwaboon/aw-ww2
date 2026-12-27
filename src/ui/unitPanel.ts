@@ -42,6 +42,7 @@ export function createUnitPanel(root: HTMLElement): { show: (state: GameState, u
       row("Ammo", def.primaryWeapon ? `${unit.ammo} / ${ammo}  (${def.primaryWeapon.name})` : "—");
       // A Supply Ship's resupplies left before it has to go back to port (05-supply-transport §3b).
       if (def.supplyLoads !== null) row("Supplies", `${unit.ammo} / ${ammo}`);
+      if (unit.cityLoads !== undefined) row("City supplies", `${unit.cityLoads} / ${stats.maxCityLoads(state, unit)}`);
       if (def.secondaryWeapon) row("Secondary", def.secondaryWeapon.name);
       row("Move", stats.movePoints(state, unit), def.movePoints);
       row("Move type", def.movementType);

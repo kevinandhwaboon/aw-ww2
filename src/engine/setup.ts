@@ -3,6 +3,7 @@
 
 import { arrivalProblem } from "./arrivals";
 import { generatorProblem, mostPerWave } from "./waves";
+import { newCityLoads } from "./citySupply";
 import { commanderDef, type CommanderId } from "./data/commanders";
 import { NATIONS, type NationId } from "./data/nations";
 import { terrainDef } from "./data/terrain";
@@ -213,6 +214,9 @@ export function createGame(setup: GameSetup): GameState {
   const airRange = setup.airRange ?? 1;
   if (!(Number.isFinite(airRange) && airRange > 0)) throw new Error(`airRange must be a number above 0, not ${airRange}`);
 
+  const citySupplies = setup.settings?.citySupplies;
+  if (citySupplies !== undefined && (!Number.isInteger(citySupplies) || citySupplies < 1)) throw new Error(`citySupplies must be 1 or more, not ${citySupplies}`);
+
   const victory = setup.victory ?? DEFAULT_VICTORY;
   checkVictory(victory, properties, setup.players);
 
@@ -240,7 +244,9 @@ export function createGame(setup: GameSetup): GameState {
       ...(p.commander === undefined ? {} : { commander: p.commander }),
     })),
     units,
-    properties,
+    // Cities start full where the scenario limits them (05-supply-transport §3c).
+    properties:
+      citySupplies === undefined ? properties : properties.map((p) => (map.terrain[p.pos.y * map.width + p.pos.x] === "city" ? { ...p, supplies: citySupplies } : p)),
     fortifications,
     bridgeWorks: [],
     day: 1,
@@ -265,6 +271,7 @@ export function createGame(setup: GameSetup): GameState {
     ...u,
     fuel: fit(u.fuel, UNITS[u.type].maxFuel, stats.maxFuel(state, u)),
     ammo: fit(u.ammo, stats.baseMaxAmmo(u.type), stats.maxAmmo(state, u)),
+    ...newCityLoads(state, u),
     cargo: u.cargo.map(fitted),
   });
   // Day 1 is a normal turn: the first player collects income too, as in the original (04-economy §2).
