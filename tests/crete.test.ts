@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { apply } from "../src/engine/apply";
 import type { Command, GameEvent } from "../src/engine/commands";
-import { TERRAIN } from "../src/engine/data/terrain";
+import { TERRAIN, terrainDef } from "../src/engine/data/terrain";
 import { WAVE_PATTERNS } from "../src/engine/data/waves";
 import { buildOptions } from "../src/engine/economy";
 import { terrainAt, type Point } from "../src/engine/map";
@@ -124,6 +124,22 @@ describe("Crete (24-survival-crete)", () => {
 
   it("a tank can drive from Kastelli to Heraklion along the north coast (24-survival-crete §2)", () => {
     expect(tankRoute(KASTELLI, HERAKLION)).toBe(true);
+  });
+
+  it("no beach breaks the coast road into lone squares: every road square joins another road, or sits between two towns (24-survival-crete §2)", () => {
+    const lone: Point[] = [];
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        if (terrainAt(map, P(x, y)) !== "road") continue;
+        const sides = [P(x + 1, y), P(x - 1, y), P(x, y + 1), P(x, y - 1)]
+          .filter((n) => n.x >= 0 && n.y >= 0 && n.x < map.width && n.y < map.height)
+          .map((n) => terrainAt(map, n));
+        const joinsRoad = sides.some((t) => t === "road" || t === "bridge" || t === "majorBridge");
+        const betweenTowns = sides.filter((t) => terrainDef(t).property !== undefined).length >= 2;
+        if (!joinsRoad && !betweenTowns) lone.push(P(x, y));
+      }
+    }
+    expect(lone).toEqual([]);
   });
 
   it("paratroops arrive already aboard Transport Aircraft, which fly home once they've dropped them (24-survival-crete §3)", () => {

@@ -61,7 +61,7 @@ Germany lost about 4,000 dead and more than 200 aircraft, about 150 of them Ju 5
 - **Prison Valley**, south-west of Galatas: Plains, with the Agia prison as a **Bunker**.
 - **The Tavronitis**, a dry riverbed just west of Maleme, is a River; its iron bridge on the coast road is a **Major Bridge** (02-terrain §4a).
 - **Roads:** the north coast road, Kastelli–Maleme–Chania–Souda–Georgioupolis–Rethymno–Heraklion; Chania to Alikianos through Prison Valley; Vrysses to Sphakia.
-- **Beaches** at Kastelli bay, from Maleme to Platanias (where the caiques were meant to land), at Georgioupolis, east of Heraklion, and at Sphakia; and every other open square of the north coast, the coast road included where it runs along the shore. With a handful of beaches, convoys queued offshore for one and ran out of fuel (§7).
+- **Beaches** at Kastelli bay, from Maleme to Platanias (where the caiques were meant to land), at Georgioupolis, east of Heraklion, and at Sphakia; and every other open square of the north coast. With a handful of beaches, convoys queued offshore for one and ran out of fuel (§7). The coast road itself is never made beach: a beach square in it broke the road into lone squares that read as patches of sand. So where the ground allows, the road runs a square back from the shore and the shore in front of it is beach: past Souda (on the start of the Vrysses track), behind the Georgioupolis beaches, and from Rethymno to Heraklion. Between Maleme and Chania it stays on the shore, beside the Platanias beaches.
 
 ### Starting forces (19 May, the day before the drops)
 
@@ -156,6 +156,7 @@ As on Wake (23-survival §4), from the same generator: a new wave every 2 days (
   - With more beaches, cap 90 and budget 260,000 (seeds 1–12): 8 of 12 fell, days 19–29.
   - **Chosen**, adding the UK's half income (seeds 1–12): **all 12 fell, on days 17–27; 6 by day 20** (days 25, 20, 23, 25, 24, 27, 20, 21, 18, 20, 17, 19), at waves 13–15. Close to Wake's 11 of 18 by day 20.
 - **After the island was closed in the east** (2026-12-05, §2; seeds 1–12, same settings): all 12 fell, on **days 9–16** at waves 10–13, against days 14–30 at waves 12–16 on the same build before the change. Likely cause: the east edge is now all sea, two squares from Heraklion, so convoys arriving there land at once. Not yet retuned.
+- **After the coast road was made whole** (2026-12-05, §2; 21 beaches, down from 24; seeds 1–12, 30 days): 11 of 12 fell, on **days 16–22** at waves 12–15. Fewer beaches on the north coast slow the convoys again, back near the measurement before the island was closed. Not retuned.
 - **The computer is a weak guide for the UK here too**, as on Wake: it parks its own units on the Souda depot, so it can't build, and its funds pile up. A person who keeps the depot clear and buys anti-aircraft guns should hold well past history.
 
 ## 8. Decisions (the developer, 2026-11-24)
