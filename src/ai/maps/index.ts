@@ -8,6 +8,7 @@ import { battleOfBritainPlan } from "./battleOfBritain";
 import { gazalaPlan } from "./gazala";
 import { midwayPlan } from "./midway";
 import { objectivePlan } from "./objectives";
+import { sedanPlan } from "./sedan";
 import { survivalDefencePlan, survivalPlan } from "./survival";
 
 /** A fresh plan for each game, since a plan may keep hints such as where it has searched. */
@@ -17,6 +18,8 @@ const PLANS: Readonly<Record<string, () => MapPlan>> = {
   "battle-of-britain": battleOfBritainPlan,
   // Rommel's sweep round Bir Hakeim, kept supplied, then on to Tobruk.
   gazala: gazalaPlan,
+  // Blitzkrieg: over the Meuse at one place, then the panzers race for the Channel.
+  sedan: sedanPlan,
   // The 32nd Army's counterattack on the airfields.
   "ten-go": () => objectivePlan("Okinawa plan"),
 };

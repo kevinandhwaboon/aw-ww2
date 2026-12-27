@@ -88,6 +88,11 @@ export interface Unit {
   readonly fuel: number;
   /** Primary weapon ammo, or a Supply Ship's supply loads (05-supply-transport §3b); 0 for other units. */
   readonly ammo: number;
+  /**
+   * Cities a Supply Truck can still fill up (05-supply-transport §3c). Missing on maps where cities
+   * don't run out, and on every other unit.
+   */
+  readonly cityLoads?: number;
   /** Enemy units destroyed; veterancy level is derived from it (03-combat §6). */
   readonly kills: number;
   /** True once the unit has acted this turn. Reset at the start of its owner's turn. */
@@ -170,6 +175,11 @@ export interface PropertyState {
   readonly capturePoints: number;
   /** The unit partway through capturing this property; progress resets if it leaves or dies. */
   readonly capturingUnit: UnitId | null;
+  /**
+   * Resupplies a city has left (05-supply-transport §3c); they stay with it when it changes hands.
+   * Missing on other properties, and on every map that doesn't limit them.
+   */
+  readonly supplies?: number;
 }
 
 /** A fortification or obstacle still standing; it leaves this list when broken (02-terrain §4). */
@@ -196,6 +206,8 @@ export interface Settings {
   readonly unitCap: number | null;
   /** Each side sees only what its units see (19-fog-of-war). */
   readonly fogOfWar: boolean;
+  /** The most resupplies a city holds, and what it starts with; missing = cities never run out (05-supply-transport §3c). */
+  readonly citySupplies?: number;
 }
 
 /** From `fromDay` on, the weather is `weather` (12-weather §4). */

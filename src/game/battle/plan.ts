@@ -140,10 +140,12 @@ export type SquadWeapon = "rifle" | "smg" | "lmg";
  * line, has a submachine gun (Thompson, MP 40, Type 100, PPSh-41 or Sten); a US or Soviet squad has a
  * second one, and paratroopers, who carried more of them, another. The rest carry rifles (Garand,
  * Kar98k, Arisaka, Mosin or Lee-Enfield; US paratroopers the M1 carbine). A British section, like
- * a German or Japanese squad, has one submachine gun.
+ * a German or Japanese squad, has one submachine gun. A French squad of 1940 had none: riflemen round
+ * one FM 24/29.
  */
 export function squadWeapon(figure: number, nation: NationId | null, paratrooper = false): SquadWeapon {
   if (figure === 4) return "lmg";
+  if (nation === "france") return "rifle";
   if (figure === 1) return "smg";
   const oneSmg = nation === "germany" || nation === "japan" || nation === "uk" || nation === "canada" || nation === "italy";
   if (!oneSmg && figure === 5) return "smg";

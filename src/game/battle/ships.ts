@@ -10,7 +10,13 @@ import {
 } from "./angled/shipModels";
 import { C, mix, type Painter } from "./paint";
 import { FIRE_TIMING } from "./timeline";
-import { justFired, kick, kitOf, type Look, type Muzzle, type Pose, type Rig } from "./rig";
+import { justFired, kick, kitOf, type Kit, type Look, type Muzzle, type Pose, type Rig } from "./rig";
+
+/** Whose ships: France fields none of its own on the map yet and would borrow the UK's (08-art-pipeline §18). */
+const shipKit = (look: Look): Exclude<Kit, "fr"> => {
+  const kit = kitOf(look);
+  return kit === "fr" ? "uk" : kit;
+};
 
 const V = BATTLE_VIEW;
 
@@ -49,7 +55,7 @@ function troops(p: Painter, m: ShipModel, oy: number, look: Look): void {
     const x = Math.round(h.x);
     const y = Math.round(h.y);
     p.rect(x, y - 2, 4, 2, C("battleSkin"));
-    if (kitOf(look) === "jp") {
+    if (shipKit(look) === "jp") {
       p.rect(x - 1, y - 4, 5, 2, mix(look.team.cloth, C("battleKhaki"), 0.5));
       p.px(x - 1, y - 2, mix(look.team.cloth, C("battleSand"), 0.3));
     } else {
@@ -183,7 +189,7 @@ const team = (look: Look) => `${look.nation ?? ""}|${look.team.mid}`;
 const NO_SALVO: Salvo = { firing: -1, recoil: 0 };
 
 function battleship(look: Look, salvo: Salvo): ShipModel {
-  const kit = kitOf(look);
+  const kit = shipKit(look);
   return memo(`bb|${team(look)}|${salvo.firing}|${salvo.recoil}`, () =>
     kit === "jp" ? yamato(look.team, salvo) : kit === "uk" ? warspite(look.team, salvo) : iowa(look.team, salvo),
   );
@@ -216,7 +222,7 @@ export const battleshipRig: Rig = shipRig({
 // ---- Destroyer: the forward guns fire in turn; depth charges roll off the stern ----
 
 function destroyer(look: Look, gun: Salvo): ShipModel {
-  const kit = kitOf(look);
+  const kit = shipKit(look);
   return memo(`dd|${team(look)}|${gun.firing}|${gun.recoil}`, () =>
     kit === "jp" ? kagero(look.team, gun) : kit === "de" ? zerstorer(look.team, gun) : kit === "uk" ? tribal(look.team, gun) : fletcher(look.team, gun),
   );
@@ -245,7 +251,7 @@ export const destroyerRig: Rig = shipRig({
 // ---- Submarine: torpedoes leave the bow under the surface ----
 
 function submarine(look: Look): ShipModel {
-  const kit = kitOf(look);
+  const kit = shipKit(look);
   return memo(`ss|${team(look)}`, () => (kit === "jp" ? iBoat(look.team) : kit === "de" ? typeVII(look.team) : kit === "uk" ? tClass(look.team) : gato(look.team)));
 }
 
@@ -260,7 +266,7 @@ export const submarineRig: Rig = shipRig({
 // ---- Landing Craft: unarmed; run aground, its ramp is down on the sand ----
 
 function landingCraft(look: Look): ShipModel {
-  const kit = kitOf(look);
+  const kit = shipKit(look);
   return memo(`lc|${team(look)}|${look.beached}`, () => (kit === "jp" ? daihatsu(look.team, look.beached) : kit === "su" ? bronekater(look.team, look.beached) : lct(look.team, kit === "de" || kit === "uk" ? kit : "us", look.beached)));
 }
 
@@ -282,7 +288,7 @@ function launchOf(pose: Pose): Launch {
 }
 
 function torpedoBoat(look: Look, launch: Launch, shake: number): ShipModel {
-  const kit = kitOf(look);
+  const kit = shipKit(look);
   return memo(`tb|${team(look)}|${launch.slide}|${launch.launched}|${shake}`, () =>
     kit === "jp"
       ? gyoraitei(look.team, launch, shake)
@@ -316,7 +322,7 @@ export const torpedoBoatRig: Rig = shipRig({
 // ---- Carrier: unarmed; aircraft parked aft on the flight deck ----
 
 function carrier(look: Look): ShipModel {
-  const kit = kitOf(look);
+  const kit = shipKit(look);
   return memo(`cv|${team(look)}`, () => (kit === "jp" ? shokaku(look.team) : kit === "uk" ? illustrious(look.team) : essex(look.team)));
 }
 
@@ -331,7 +337,7 @@ export const carrierRig: Rig = shipRig({
 // ---- Supply Ship: unarmed; a fleet oiler with its fuelling booms out ----
 
 function supplyShip(look: Look): ShipModel {
-  const kit = kitOf(look);
+  const kit = shipKit(look);
   return memo(`sp|${team(look)}`, () => oiler(look.team, kit === "jp" ? "jp" : kit === "uk" ? "uk" : kit === "de" ? "de" : "us"));
 }
 

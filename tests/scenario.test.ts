@@ -93,8 +93,8 @@ function openSea(map: GameMap): Set<string> {
 }
 
 describe("built-in scenarios (00-master-design §8)", () => {
-  it("every built-in map is modeled on a WW2 battle: Normandy, Dunkirk, Market Garden, El Alamein, Gazala, Bastogne, the Battle of Britain, Stalingrad, Sevastopol, Kursk, Iwo Jima, The Slot, Midway, Guadalcanal and Ten-Go", () => {
-    expect(SCENARIOS.map((s) => s.id)).toEqual(["normandy", "dunkirk", "market-garden", "el-alamein", "gazala", "bastogne", "battle-of-britain", "stalingrad", "sevastopol", "kursk", "iwo-jima", "the-slot", "midway", "guadalcanal", "ten-go"]);
+  it("every built-in map is modeled on a WW2 battle: Normandy, Sedan, Dunkirk, Market Garden, El Alamein, Gazala, Bastogne, the Battle of Britain, Stalingrad, Sevastopol, Kursk, Iwo Jima, The Slot, Midway, Guadalcanal and Ten-Go", () => {
+    expect(SCENARIOS.map((s) => s.id)).toEqual(["normandy", "sedan", "dunkirk", "market-garden", "el-alamein", "gazala", "bastogne", "battle-of-britain", "stalingrad", "sevastopol", "kursk", "iwo-jima", "the-slot", "midway", "guadalcanal", "ten-go"]);
   });
 
   it("have unique ids", () => {

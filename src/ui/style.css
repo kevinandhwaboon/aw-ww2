@@ -442,7 +442,7 @@ body {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: min(340px, calc(100vw - 32px));
+  width: min(400px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   overflow: auto;
   text-align: center;
@@ -904,7 +904,8 @@ body {
   white-space: nowrap;
 }
 
-.campaign-row.won .campaign-mark {
+.campaign-row.won .campaign-mark,
+.campaign-row.lost .campaign-mark {
   font-weight: bold;
   opacity: 1;
 }

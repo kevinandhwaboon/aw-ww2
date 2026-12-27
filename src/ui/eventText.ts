@@ -79,6 +79,10 @@ export function describeEvent(state: GameState, previous: GameState, e: GameEven
       return `${unitName(e.unitId)} repaired +${e.hp} HP for ${e.cost.toLocaleString("en-US")}`;
     case "unitResupplied":
       return `${unitName(e.unitId)} resupplied`;
+    case "citySupplied":
+      return `${unitName(e.unitId)} filled the city at (${e.pos.x}, ${e.pos.y}): ${e.supplies} supplies`;
+    case "cityOutOfSupplies":
+      return `The city at (${e.pos.x}, ${e.pos.y}) has run out of supplies`;
     case "unitDived":
       return `${unitName(e.unitId)} dived`;
     case "unitSurfaced":

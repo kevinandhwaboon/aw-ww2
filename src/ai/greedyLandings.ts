@@ -27,6 +27,7 @@ import {
   type UnitTypeId,
 } from "../engine";
 import {
+  CITY_WORTH_FILLING,
   HOLD,
   IDLE,
   type MoveCommand,
@@ -571,9 +572,11 @@ export abstract class LandingBrain extends BrainBase {
    * would sit on the beach for good once the nearest goal was more than a few days' walk away.
    */
   protected unloadScore(transport: Unit, passenger: Unit, to: Point): number {
-    const goals = this.goalsFor(passenger);
+    // A map plan's orders for a Halftrack's passenger say where it gets off (22-campaign §6e).
+    const ordered = defOf(transport.type).category === "land" ? this.mapPlan?.goals?.(this.state, { ...passenger, pos: transport.pos }) : null;
+    const goals = ordered ?? this.goalsFor(passenger);
     if (goals.length === 0) return this.w.unloadValue / 2;
-    const steps = this.distances(passenger, goals, `goals${passenger.id}`)[this.index(to)] ?? Infinity;
+    const steps = this.distances(passenger, goals, `${ordered ? "plan" : ""}goals${passenger.id}`)[this.index(to)] ?? Infinity;
     if (!Number.isFinite(steps)) return -Infinity;
     if (isAirTransport(transport.type) && steps > this.w.dropWithinTurns * stats.movePoints(this.state, passenger)) return -Infinity;
     const score = this.w.unloadValue - this.w.unloadPerStep * steps;
@@ -686,6 +689,11 @@ export abstract class LandingBrain extends BrainBase {
       }
       case "supply":
         return position + this.w.supplyPerUnit * supplyTargets(afterMove, moved).length;
+      case "supplyCity": {
+        // Worth it for a city that's running low; a top-up would waste most of the load (05-supply-transport §3c).
+        const missing = (this.state.settings.citySupplies ?? 0) - this.citySuppliesAt(action.target);
+        return missing >= CITY_WORTH_FILLING ? position + this.w.supplyPerUnit * missing : -Infinity;
+      }
       case "join":
         return this.joinScore(unit, dest);
       case "dive":

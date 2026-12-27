@@ -7,6 +7,7 @@
 
 import { blowProblem, rebuildProblem } from "./bridges";
 import { attackTargets, fortTargets } from "./combat";
+import { citySupplyTargets } from "./citySupply";
 import type { Command } from "./commands";
 import { buildOptions, buildProblem, captureProblem } from "./economy";
 import { canEndOn, cheapestPath, reachableTiles, tilePoint } from "./movement";
@@ -60,6 +61,7 @@ export function unitCommands(state: GameState, unit: Unit): Command[] {
     if (blowProblem(afterMove, moved) === null) move(path, { type: "blowBridge" });
     if (rebuildProblem(afterMove, moved) === null) move(path, { type: "rebuildBridge" });
     if (supplyTargets(afterMove, moved).length > 0) move(path, { type: "supply" });
+    for (const target of citySupplyTargets(afterMove, moved)) move(path, { type: "supplyCity", target });
     for (const passenger of moved.cargo) {
       for (const to of unloadTiles(afterMove, moved, passenger, state)) move(path, { type: "unload", passenger: passenger.id, to });
     }

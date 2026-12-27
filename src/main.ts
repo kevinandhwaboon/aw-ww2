@@ -8,7 +8,7 @@ import { startSession } from "./session";
 import { defaultComputerPlayers, showMapSelect, showTitleScreen, type GameOptions, type ResumeChoice, type TitleChoices } from "./ui/screens";
 import { campaignAi, survivalAi, survivalDefenderAi } from "./ai/maps";
 import { MISSIONS } from "./campaign/missions";
-import { alliesWon, campaignComplete, missionStatus, missionsWon, readProgress, withWin, writeProgress } from "./campaign/progress";
+import { alliesWon, campaignComplete, heldNote, missionStatus, missionsWon, readProgress, withResult, writeProgress } from "./campaign/progress";
 import { missionScenario } from "./campaign/setup";
 import { showCampaign, type CampaignEntry } from "./ui/campaign";
 import { showEnding } from "./ui/ending";
@@ -76,8 +76,11 @@ const survivalMaps: readonly SurvivalEntry[] = SURVIVAL_MAPS.flatMap((survival) 
 
 /** What the results screen says after a campaign mission (22-campaign §7). */
 function missionNote(entry: CampaignEntry, state: GameState): string {
-  if (!alliesWon(state)) return "Mission lost. Try it again from the Campaign.";
   const next = campaign[campaign.indexOf(entry) + 1];
+  // A mission the player was expected to lose: how long they held is the score, and the campaign goes on (22-campaign §2a).
+  const held = heldNote(entry.mission, state);
+  if (held) return next ? `${held} ${next.scenario.name} is open.` : held;
+  if (!alliesWon(state)) return "Mission lost. Try it again from the Campaign.";
   return next ? `Mission won. ${next.scenario.name} is open.` : "Mission won. The campaign is complete.";
 }
 
@@ -255,7 +258,7 @@ function start(
         autosaveWarned = true;
         console.warn("Couldn't autosave the game: browser storage is blocked or full");
       }
-      if (mission && alliesWon(state)) writeProgress(store, withWin(readProgress(store), mission.mission.map));
+      if (mission && state.result) writeProgress(store, withResult(readProgress(store), mission.mission, state));
       // The run joins the map's high scores once the game is over, once (23-survival §5e).
       if (survival && state.result && !recorded) {
         recorded = true;

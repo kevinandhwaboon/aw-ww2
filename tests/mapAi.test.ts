@@ -63,9 +63,10 @@ function carrierFound(state: GameState): GameState {
 }
 
 describe("Midway's map AI for Japan (22-campaign §6a)", () => {
-  it("the campaign has map AIs on the Battle of Britain, Gazala, Midway and Ten-Go, and plain Greedy elsewhere", () => {
-    for (const map of ["battle-of-britain", "gazala", "midway", "ten-go"]) expect(hasMapPlan(map), map).toBe(true);
+  it("the campaign has map AIs on Sedan, the Battle of Britain, Gazala, Midway and Ten-Go, and plain Greedy elsewhere", () => {
+    for (const map of ["sedan", "battle-of-britain", "gazala", "midway", "ten-go"]) expect(hasMapPlan(map), map).toBe(true);
     expect(hasMapPlan("normandy")).toBe(false);
+    expect(campaignAi("sedan").name).toMatch(/Blitzkrieg/);
     expect(campaignAi("battle-of-britain").name).toMatch(/Sea Lion plan/);
     expect(campaignAi("gazala").name).toMatch(/Rommel's sweep/);
     expect(campaignAi("ten-go").name).toMatch(/Okinawa plan/);

@@ -26,10 +26,31 @@ export interface CampaignMission {
   /** The computer's commander for each Axis player, by player id (22-campaign §3). */
   readonly commanders: Readonly<Record<number, CommanderId>>;
   readonly advantage: Advantage;
+  /**
+   * The player is expected to lose this one, as the Allies did: finishing it, won or lost, opens the
+   * next mission, and the results compare how long they held with what happened (22-campaign §2a).
+   */
+  readonly expectedLoss?: ExpectedLoss;
+}
+
+/** What a mission the player is expected to lose is measured against (22-campaign §2a). */
+export interface ExpectedLoss {
+  /** The day of the game on which the enemy had won in history. */
+  readonly day: number;
+  /** What happened then, as the results say it: "Boulogne fell". */
+  readonly event: string;
+  readonly date: string;
 }
 
 /** Every mission, in the order they unlock: the order they were fought (22-campaign §2). The dates are the map select's (ui/theaters.ts). */
 export const MISSIONS: readonly CampaignMission[] = [
+  {
+    map: "sedan",
+    // Wendt, not Falk: with Falk's 20% less fuel the panzers ran dry halfway to the Channel (26-scenarios-sedan §2).
+    commanders: { 2: "wendt" },
+    advantage: { funds: { 2: 10000 }, incomePercent: 100 },
+    expectedLoss: { day: 10, event: "Germany had held Abbeville for three days", date: "23 May 1940" },
+  },
   {
     map: "dunkirk",
     // Falk, the panzer commander: Army Group A's armour on the Aa (21-scenarios-dunkirk §1).

@@ -410,6 +410,44 @@ export function m33Helmet(s, cx = 15.5, top = 2, rim = 10, half = 6.2) {
   s.dot(cx, top - 1, "team", 1);
 }
 
+/**
+ * The French Adrian helmet: a round dome with the comb crest along its top, front to back, and a
+ * narrow brim that slopes down over the eyes and the neck. Faces right.
+ */
+export function adrian(s, cx = 15.5, top = 3, rim = 10, half = 5.8) {
+  s.shape();
+  for (let y = top; y < rim; y++) {
+    for (let x = Math.floor(cx - half - 1); x <= Math.ceil(cx + half + 1); x++) {
+      const dx = (x - cx) / half, dy = (y - (rim - 0.5)) / (rim - top);
+      if (dx * dx + dy * dy > 1) continue;
+      const lit = dx * 0.7 + dy * 0.7;
+      s.dot(x, y, "team", lit < -0.55 ? 0 : lit < 0 ? 1 : 2);
+    }
+  }
+  // The brim, sloping down at both ends.
+  for (let x = Math.round(cx - half - 1); x <= Math.round(cx + half + 1); x++) s.dot(x, rim, "team", 3);
+  s.dot(cx - half - 2, rim + 1, "team", 3).dot(cx + half + 2, rim + 1, "team", 3);
+  // The comb: a raised ridge that stands clear of the crown.
+  s.shape();
+  for (let x = Math.round(cx - half * 0.55); x <= Math.round(cx + half * 0.55); x++) s.dot(x, top - 1, "team", 0);
+  s.dot(cx - half * 0.8, top, "team", 1);
+}
+
+/** The Berthier rifle: long and slim, the wood running nearly to the muzzle, with its little curved magazine. */
+export function berthier(dy = 3) {
+  const r = sprite();
+  r.rect(0, 18 + dy, 0, 21 + dy, "metal", 2);
+  r.rect(1, 18 + dy, 8, 20 + dy, "wood", 0, true);
+  r.rect(9, 18 + dy, 11, 19 + dy, "wood", 0);
+  r.rect(12, 17 + dy, 16, 18 + dy, "metal", 2);
+  r.rect(13, 19 + dy, 15, 21 + dy, "wood", 1);
+  r.dot(12, 20 + dy, "metal", 0);
+  r.rect(17, 17 + dy, 27, 18 + dy, "wood", 1);
+  r.rect(28, 17 + dy, 31, 17 + dy, "metal", 1);
+  r.rect(30, 16 + dy, 30, 16 + dy, "metal", 1);
+  return finish(r, false);
+}
+
 /** The Airborne's maroon beret, pulled down over the right ear, the cap badge over the left eye. */
 export function redBeret(s, cx = 15.5, top = 6, rim = 10) {
   s.shape();

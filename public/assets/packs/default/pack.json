@@ -1868,6 +1868,180 @@
       ]
     },
     {
+      "nation": "france",
+      "team": "blue",
+      "path": "../../units/fr-land-32-blue.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "infantry",
+        "assaultInfantry",
+        "mortar",
+        "recon",
+        "halftrack",
+        "lightTank",
+        "mediumTank",
+        "heavyTank",
+        null,
+        "artillery",
+        null,
+        null,
+        "flakGun"
+      ]
+    },
+    {
+      "nation": "france",
+      "team": "olive",
+      "path": "../../units/fr-land-32-olive.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "infantry",
+        "assaultInfantry",
+        "mortar",
+        "recon",
+        "halftrack",
+        "lightTank",
+        "mediumTank",
+        "heavyTank",
+        null,
+        "artillery",
+        null,
+        null,
+        "flakGun"
+      ]
+    },
+    {
+      "nation": "france",
+      "team": "red",
+      "path": "../../units/fr-land-32-red.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "infantry",
+        "assaultInfantry",
+        "mortar",
+        "recon",
+        "halftrack",
+        "lightTank",
+        "mediumTank",
+        "heavyTank",
+        null,
+        "artillery",
+        null,
+        null,
+        "flakGun"
+      ]
+    },
+    {
+      "nation": "france",
+      "team": "blue",
+      "path": "../../units/fr-air-32-blue.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "fighter",
+        "bomber"
+      ]
+    },
+    {
+      "nation": "france",
+      "team": "olive",
+      "path": "../../units/fr-air-32-olive.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "fighter",
+        "bomber"
+      ]
+    },
+    {
+      "nation": "france",
+      "team": "red",
+      "path": "../../units/fr-air-32-red.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "fighter",
+        "bomber"
+      ]
+    },
+    {
+      "nation": "france",
+      "team": "blue",
+      "path": "../../units/fr-truck-32-blue.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "supplyTruck"
+      ]
+    },
+    {
+      "nation": "france",
+      "team": "olive",
+      "path": "../../units/fr-truck-32-olive.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "supplyTruck"
+      ]
+    },
+    {
+      "nation": "france",
+      "team": "red",
+      "path": "../../units/fr-truck-32-red.png",
+      "frameSize": 32,
+      "facings": [
+        "side",
+        "down",
+        "up"
+      ],
+      "frames": 2,
+      "rows": [
+        "supplyTruck"
+      ]
+    },
+    {
       "nation": "freeFrance",
       "team": "olive",
       "path": "../../units/ff-recon-32-olive.png",

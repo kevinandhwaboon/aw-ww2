@@ -4,10 +4,12 @@ import { arriveUnits, sendRaidersHome } from "./arrivals";
 import { generateWaves } from "./waves";
 import type { GameEvent } from "./commands";
 import { unitDef } from "./data/units";
+import { citiesBeside, hasLimitedSupplies } from "./citySupply";
 import { clearAbandonedCaptures, servicesUnit } from "./economy";
+import type { Point } from "./map";
 import { displayHp, MAX_HP, type GameState, type Unit } from "./state";
 import * as stats from "./stats";
-import { besideSupplyShip } from "./transport";
+import { besideSupplyShip, usesSupplyLoads } from "./transport";
 
 /** Displayed HP repaired per turn on a property (04-economy §5). */
 export const REPAIR_HP = 2;
@@ -131,12 +133,20 @@ const carries = (unit: Unit) => unitDef(unit.type).specialActions.includes("laun
  * Runs in row-major order, a Carrier before its aircraft, so when funds run short they run out the
  * same way every time (04-economy §5). A ship in port that also lies next to a Supply Ship gets the
  * port's repair only.
+ *
+ * Where a scenario limits city supplies (05-supply-transport §3c), a city also refuels and rearms the
+ * land units next to it, like a parked Supply Truck, and each city that served anyone spends one
+ * supply, however many it served. Trucks reload their supplies, for units and for cities, only at an
+ * HQ or a factory there.
  */
 function repairAndResupply(state: GameState, events: GameEvent[]): GameState {
   const player = state.players[state.currentPlayer];
   if (!player) return state;
   let funds = player.funds;
   const updated = new Map<number, Unit>();
+  /** Limited cities that served someone this turn, by position. */
+  const spent = new Map<string, Point>();
+  const key = (p: Point) => `${p.x},${p.y}`;
 
   /** Repairs up to `most` displayed HP, as far as funds allow, and (unless told not to) refills fuel and ammo. */
   const service = (unit: Unit, most: number, refill = true): Unit => {
@@ -145,8 +155,10 @@ function repairAndResupply(state: GameState, events: GameEvent[]): GameState {
     const affordable = costPerHp === 0 ? wanted : Math.floor(funds / costPerHp);
     const healed = Math.min(wanted, affordable);
     const fuel = stats.maxFuel(state, unit);
-    const ammo = stats.maxAmmo(state, unit);
-    const resupplied = refill && (unit.fuel < fuel || unit.ammo < ammo);
+    const inCity = hasLimitedSupplies(state, unit.pos);
+    const ammo = inCity && usesSupplyLoads(unit) ? unit.ammo : stats.maxAmmo(state, unit);
+    const cityLoads = inCity || unit.cityLoads === undefined ? unit.cityLoads : stats.maxCityLoads(state, unit);
+    const resupplied = refill && (unit.fuel < fuel || unit.ammo < ammo || (unit.cityLoads ?? 0) < (cityLoads ?? 0));
     if (healed > 0) {
       const cost = healed * costPerHp;
       funds -= cost;
@@ -155,7 +167,7 @@ function repairAndResupply(state: GameState, events: GameEvent[]): GameState {
     if (resupplied) events.push({ type: "unitResupplied", unitId: unit.id });
     if (healed === 0 && !resupplied) return unit;
     const repaired = { ...unit, hp: Math.min(MAX_HP, unit.hp + healed * 10) };
-    return resupplied ? { ...repaired, fuel, ammo } : repaired;
+    return resupplied ? { ...repaired, fuel, ammo, ...(cityLoads === undefined ? {} : { cityLoads }) } : repaired;
   };
 
   const served = state.units
@@ -169,8 +181,37 @@ function repairAndResupply(state: GameState, events: GameEvent[]): GameState {
         ? service(unit, SUPPLY_SHIP_REPAIR_HP, false)
         : unit;
     const after = carries(self) ? { ...self, cargo: self.cargo.map((c) => service(c, CARRIER_REPAIR_HP)) } : self;
-    if (after !== unit) updated.set(unit.id, after);
+    if (after === unit) continue;
+    updated.set(unit.id, after);
+    if (hasLimitedSupplies(state, unit.pos)) spent.set(key(unit.pos), unit.pos);
   }
 
-  return setFunds({ ...state, units: state.units.map((u) => updated.get(u.id) ?? u) }, funds);
+  // Land units next to a limited city: refuelled and rearmed, not repaired. One that lies next to two
+  // draws on a city already serving someone, so it doesn't cost a second supply.
+  const beside = state.units
+    .filter((u) => u.owner === player.id && !isServiced(state, u))
+    .map((unit) => ({ unit, cities: citiesBeside(state, unit) }))
+    .filter(({ cities }) => cities.length > 0);
+  for (const { unit, cities } of beside) {
+    const fuel = stats.maxFuel(state, unit);
+    const ammo = usesSupplyLoads(unit) ? unit.ammo : stats.maxAmmo(state, unit);
+    if (unit.fuel >= fuel && unit.ammo >= ammo) continue;
+    const city = cities.find((c) => spent.has(key(c))) ?? cities[0];
+    if (!city) continue;
+    updated.set(unit.id, { ...unit, fuel, ammo });
+    spent.set(key(city), city);
+    events.push({ type: "unitResupplied", unitId: unit.id });
+  }
+
+  const properties =
+    spent.size === 0
+      ? state.properties
+      : state.properties.map((p) => {
+          if (!spent.has(key(p.pos))) return p;
+          const supplies = Math.max(0, (p.supplies ?? 0) - 1);
+          if (supplies === 0) events.push({ type: "cityOutOfSupplies", pos: p.pos });
+          return { ...p, supplies };
+        });
+
+  return setFunds({ ...state, properties, units: state.units.map((u) => updated.get(u.id) ?? u) }, funds);
 }

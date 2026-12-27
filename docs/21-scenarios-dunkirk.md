@@ -221,7 +221,7 @@ Scenario tests ("Dunkirk"):
 
 - **No Halt Order** (developer decision, 2026-11-20): the German armour attacks from day 1, which makes the map harder for the UK than 1940 was. The target of 15 is set with that in mind.
 - **No night.** Most of the lift after 1 June sailed at night, out of the Luftwaffe's reach; here every day is the same. Rain days are the only cover.
-- **No France nation.** The French rearguard is drawn British, and the 40,000 French soldiers left behind aren't a separate count.
+- **No France nation here.** France became a nation with its own art on 2026-12-27, for Sedan (26-scenarios-sedan); Dunkirk hasn't been changed. The French rearguard is drawn British, and the 40,000 French soldiers left behind aren't a separate count.
 - **Little ships aren't their own unit.** The Landing Craft stands for everything from a destroyer's whaler to a cross-Channel steamer. Destroyers carried most of the men in 1940 but carry nobody here.
 - **The Lille pocket** (the French First Army, which held seven German divisions until 31 May) is off the map to the south.
 - **The Mole and the beaches load the same.** In 1940 the Mole took far more men a day than the beaches.

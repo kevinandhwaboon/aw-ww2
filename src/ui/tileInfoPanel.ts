@@ -20,6 +20,8 @@ export function createTileInfo(root: HTMLElement): { show: (state: GameState, ti
   const fogLine = el("div", "tile-fog", "Fog: out of sight");
   const captureLine = el("div", "tile-capture");
   const bridgeLine = el("div", "tile-capture");
+  const citySupplyLine = el("div", "tile-capture");
+  const cityLoadLine = el("div", "tile-supply");
   const unitLine = el("div", "tile-unit");
   const unitFlag = el("span", "tile-flag");
   const unitName = el("span");
@@ -32,7 +34,7 @@ export function createTileInfo(root: HTMLElement): { show: (state: GameState, ti
   const ammoText = el("span");
   supplyLine.append(fuelText, ammoText);
   const cargoLine = el("div", "tile-cargo");
-  panel.append(title, defense, fogLine, objectiveLine, captureLine, bridgeLine, unitLine, supplyLine, cargoLine);
+  panel.append(title, defense, fogLine, objectiveLine, captureLine, citySupplyLine, bridgeLine, unitLine, supplyLine, cityLoadLine, cargoLine);
   root.append(panel);
 
   return {
@@ -60,6 +62,9 @@ export function createTileInfo(root: HTMLElement): { show: (state: GameState, ti
       ammoText.classList.toggle("tile-empty", unit?.ammo?.empty === true);
       captureLine.hidden = !info.capture;
       captureLine.textContent = info.capture ? `Capture ${info.capture.left}/${info.capture.total}` : "";
+      // Cities with limited supplies, and the trucks that fill them (05-supply-transport §3c).
+      showCount(citySupplyLine, info.citySupplies);
+      showCount(cityLoadLine, unit?.cityLoads ?? null);
       // Major Bridges (02-terrain §4a).
       const bridge = info.bridge;
       bridgeLine.hidden = !bridge;
@@ -75,6 +80,14 @@ export function createTileInfo(root: HTMLElement): { show: (state: GameState, ti
       panel.classList.toggle("tile-info-right", cursorOnLeft);
     },
   };
+}
+
+/** One "Supplies 3/5" line, orange at the last one and red at none; hidden for null. */
+function showCount(line: HTMLElement, count: Supply | null): void {
+  line.hidden = !count;
+  line.textContent = count ? `${count.label} ${count.left}/${count.max}` : "";
+  line.classList.toggle("tile-low", count?.low === true);
+  line.classList.toggle("tile-empty", count?.empty === true);
 }
 
 /** Shows a nation's flag in this slot, or hides it for null, redrawing only when the nation changes. */

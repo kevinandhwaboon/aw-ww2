@@ -3,6 +3,7 @@
 
 import type { GameEvent } from "./commands";
 import { UNITS, type UnitDef } from "./data/units";
+import { newCityLoads } from "./citySupply";
 import { clearAbandonedCaptures, servicesUnit } from "./economy";
 import { inBounds, type GameMap, type Point } from "./map";
 import { tileIndex } from "./movement";
@@ -69,7 +70,7 @@ function makeUnit(state: GameState, setup: ArrivingUnit, owner: PlayerId, pos: P
   };
   const fuel = stats.maxFuel(state, base);
   const ammo = stats.maxAmmo(state, base);
-  return { ...base, fuel: Math.min(setup.fuel ?? fuel, fuel), ammo: Math.min(setup.ammo ?? ammo, ammo) };
+  return { ...base, fuel: Math.min(setup.fuel ?? fuel, fuel), ammo: Math.min(setup.ammo ?? ammo, ammo), ...newCityLoads(state, base) };
 }
 
 /** A square a unit could stand on: empty, and terrain it can enter. Aircraft fly over anything. */

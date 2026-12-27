@@ -58,6 +58,12 @@ export interface UnitDef {
    * count since it has no weapon (05-supply-transport §3b). null = unlimited (the Halftrack) or not a supply unit.
    */
   readonly supplyLoads: number | null;
+  /**
+   * How many cities it can fill up again before it must go back to an HQ or factory, on a map where
+   * cities run out of supplies (05-supply-transport §3c). Separate from `supplyLoads`, which is for
+   * units, and unused on every other map. null = can't.
+   */
+  readonly cityLoads: number | null;
   /** Unlimited ammo. null = no secondary weapon. */
   readonly secondaryWeapon: { readonly name: string } | null;
   /**
@@ -107,6 +113,7 @@ const BASE = {
   attacksSubmerged: false,
   primaryWeapon: null,
   supplyLoads: null,
+  cityLoads: null,
   secondaryWeapon: null,
   returnFireAA: null,
   range: DIRECT,
@@ -146,7 +153,7 @@ export const UNITS = {
   // one of its loads, refilled on an owned land property (§3b).
   supplyTruck: {
     ...BASE, phase: 2, name: "Supply Truck", category: "land", cost: 4000, movePoints: 6, movementType: "wheels",
-    vision: 1, maxFuel: 50, range: null, supplyLoads: 5, specialActions: ["resupply"],
+    vision: 1, maxFuel: 50, range: null, supplyLoads: 5, cityLoads: 2, specialActions: ["resupply"],
   },
   lightTank: {
     ...BASE, name: "Light Tank", category: "land", cost: 6000, movePoints: 7, movementType: "tracks",

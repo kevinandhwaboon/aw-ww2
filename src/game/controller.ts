@@ -12,6 +12,7 @@ import { canEndOn, cheapestPath, reachableTiles, tilePoint, type Reach } from ".
 import { displayHp, unitAt, type GameState, type Unit, type UnitId } from "../engine/state";
 import * as stats from "../engine/stats";
 import { diveProblem, surfaceProblem } from "../engine/submarine";
+import { citySupplyTargets } from "../engine/citySupply";
 import { joinProblem, launchable, launchState, loadProblem, supplyTargets, unloadTiles } from "../engine/transport";
 import { airSightTiles } from "../engine/visibility";
 import { unitName } from "./artPack";
@@ -135,6 +136,14 @@ const JOIN: MenuItem = { id: "join", label: "JOIN" };
 const UNLOAD: MenuItem = { id: "unload", label: "UNLOAD" };
 const LAUNCH: MenuItem = { id: "launch", label: "LAUNCH" };
 const SUPPLY: MenuItem = { id: "supply", label: "SUPPLY" };
+/** Where a city lies from the truck filling it, for the menu when there's more than one (05-supply-transport §3c). */
+const SIDES: readonly { readonly dx: number; readonly dy: number; readonly name: string }[] = [
+  { dx: 0, dy: 0, name: "HERE" },
+  { dx: 0, dy: -1, name: "UP" },
+  { dx: 1, dy: 0, name: "RIGHT" },
+  { dx: 0, dy: 1, name: "DOWN" },
+  { dx: -1, dy: 0, name: "LEFT" },
+];
 const DIVE: MenuItem = { id: "dive", label: "DIVE" };
 const BLOW_BRIDGE: MenuItem = { id: "blowBridge", label: "BLOW BRIDGE" };
 const REBUILD_BRIDGE: MenuItem = { id: "rebuildBridge", label: "REBUILD" };
@@ -405,6 +414,10 @@ export class InputController {
     else if (id === "load") void this.commit(mode, { type: "load" });
     else if (id === "join") void this.commit(mode, { type: "join" });
     else if (id === "supply") void this.commit(mode, { type: "supply" });
+    else if (id.startsWith("supplyCity:")) {
+      const [x = 0, y = 0] = id.slice("supplyCity:".length).split(",").map(Number);
+      void this.commit(mode, { type: "supplyCity", target: { x, y } });
+    }
     else if (id === "dive") void this.commit(mode, { type: "dive" });
     else if (id === "blowBridge") void this.commit(mode, { type: "blowBridge" });
     else if (id === "rebuildBridge") void this.commit(mode, { type: "rebuildBridge" });
@@ -576,9 +589,19 @@ export class InputController {
       ...this.unloadItems(this.unloadable({ unitId: unit.id, path: [at] })),
       ...this.launchItems(at.x === unit.pos.x && at.y === unit.pos.y ? this.launchable({ unitId: unit.id, path: [] }) : []),
       ...(supplyTargets(state, moved).length > 0 ? [SUPPLY] : []),
+      ...this.fillCityItems(state, moved),
       ...(diveProblem(moved) === null ? [DIVE] : []),
       ...(surfaceProblem(moved) === null ? [SURFACE] : []),
     ];
+  }
+
+  /** FILL CITY, or one per city, named by where it lies, when the truck could fill more than one (05-supply-transport §3c). */
+  private fillCityItems(state: GameState, truck: Unit): MenuItem[] {
+    const cities = citySupplyTargets(state, truck);
+    return cities.map((c) => {
+      const side = SIDES.find((s) => truck.pos.x + s.dx === c.x && truck.pos.y + s.dy === c.y)?.name ?? "";
+      return { id: `supplyCity:${c.x},${c.y}`, label: cities.length > 1 ? `FILL CITY ${side}` : "FILL CITY" };
+    });
   }
 
   /** The game as it would be with the unit at its destination, for checking what it can do there. */

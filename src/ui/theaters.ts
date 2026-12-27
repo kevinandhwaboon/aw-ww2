@@ -121,6 +121,23 @@ export const BATTLE_PLACES: Readonly<Record<string, BattlePlace>> = {
       crop: [192, 140, 192, 80],
     },
   },
+  sedan: {
+    theater: "westernEurope",
+    lon: 4.94,
+    lat: 49.7,
+    where: "Sedan, France",
+    label: "left",
+    when: "May 1940",
+    feature: "Panzers over the Meuse",
+    shot: {
+      kind: "battle",
+      attacker: { kind: "mediumTank", nation: "germany", terrain: "road" },
+      defender: { kind: "infantry", nation: "france", terrain: "forest" },
+      weapon: "secondary",
+      counter: null,
+      crop: [0, 140, 192, 80],
+    },
+  },
   dunkirk: {
     theater: "westernEurope",
     lon: 2.37,

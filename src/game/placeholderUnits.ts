@@ -160,6 +160,26 @@ export function drawSupplyCrateBadge(): HTMLCanvasElement {
 }
 
 /**
+ * The resupplies a city has left, on a map where cities run out (05-supply-transport §3c): the number
+ * beside a small crate, orange at 1 and red at 0.
+ */
+export function drawCitySuppliesBadge(left: number): HTMLCanvasElement {
+  const colors = activePack().colors;
+  const text = String(left);
+  const [c, ctx] = canvas(textWidth(text) + 8, GLYPH_HEIGHT + 2);
+  ctx.fillStyle = "#101018";
+  ctx.fillRect(0, 0, c.width, c.height);
+  // The crate: a square with its two boards, 4 wide.
+  ctx.fillStyle = colors.supplyCrate;
+  ctx.fillRect(1, Math.floor((c.height - 4) / 2), 4, 4);
+  ctx.fillStyle = "#101018";
+  ctx.fillRect(1, Math.floor((c.height - 4) / 2) + 2, 4, 1);
+  ctx.fillStyle = left === 0 ? colors.fuelCanEmpty : left === 1 ? colors.fuelCan : "#ffffff";
+  drawPixelText(ctx, text, 6, 1);
+  return c;
+}
+
+/**
  * Veterancy chevrons: one for Veteran, three for Elite (03-combat §6). Point up, like a sergeant's
  * stripes, with nothing behind them: the unit shows through between the stripes.
  */

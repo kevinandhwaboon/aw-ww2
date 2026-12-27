@@ -2,6 +2,7 @@
 // the menus offer is exactly what the engine accepts.
 
 import { clearAbandonedBridgeWork } from "./bridges";
+import { isOutOfSupplies, newCityLoads } from "./citySupply";
 import type { GameEvent } from "./commands";
 import { terrainDef, type PropertyDef } from "./data/terrain";
 import { UNITS, type UnitTypeId } from "./data/units";
@@ -18,13 +19,14 @@ export function propertyDefAt(state: GameState, p: Point): PropertyDef | undefin
 
 /**
  * Whether the property at `pos` repairs and resupplies this unit: it serves the unit's category and
- * belongs to the unit's owner or an ally (04-economy §5).
+ * belongs to the unit's owner or an ally (04-economy §5). A city that has run out of supplies doesn't
+ * (05-supply-transport §3c).
  */
 export function servicesUnit(state: GameState, pos: Point, unit: Unit): boolean {
   const owner = propertyAt(state, pos)?.owner;
   if (owner === null || owner === undefined) return false;
   const side = state.players[unit.owner]?.side;
-  return state.players[owner]?.side === side && propertyDefAt(state, pos)?.repairs === UNITS[unit.type].category;
+  return state.players[owner]?.side === side && propertyDefAt(state, pos)?.repairs === UNITS[unit.type].category && !isOutOfSupplies(state, pos);
 }
 
 /** Why this unit can't capture where it stands, or null if it can. */
@@ -130,7 +132,7 @@ export function applyBuild(state: GameState, unitType: UnitTypeId, pos: Point): 
     hasActed: true,
     cargo: [],
   };
-  const unit = { ...draft, fuel: stats.maxFuel(state, draft), ammo: stats.maxAmmo(state, draft) };
+  const unit = { ...draft, fuel: stats.maxFuel(state, draft), ammo: stats.maxAmmo(state, draft), ...newCityLoads(state, draft) };
   return {
     state: {
       ...state,

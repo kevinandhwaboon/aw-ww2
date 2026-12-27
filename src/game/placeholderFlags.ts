@@ -85,6 +85,18 @@ export const FLAGS: Readonly<Record<NationId, readonly string[]>> = {
     "WWWWWWWWWWWWWWWW",
     "WWWWWWWWWWWWWWWW",
   ],
+  // France in 1940: the plain tricolour.
+  france: [
+    "BBBBBWWWWWWRRRRR",
+    "BBBBBWWWWWWRRRRR",
+    "BBBBBWWWWWWRRRRR",
+    "BBBBBWWWWWWRRRRR",
+    "BBBBBWWWWWWRRRRR",
+    "BBBBBWWWWWWRRRRR",
+    "BBBBBWWWWWWRRRRR",
+    "BBBBBWWWWWWRRRRR",
+    "BBBBBWWWWWWRRRRR",
+  ],
   // Free France: the plain blue, white and red vertical tricolour.
   freeFrance: [
     "BBBBBWWWWWWRRRRR",

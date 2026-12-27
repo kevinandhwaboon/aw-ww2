@@ -65,7 +65,26 @@ Added at the developer's request, so that two Supply Ships can't keep each other
 - **One supply per resupply:** each `Supply` action spends one supply, however many units it refills. The start of a turn never spends one, since nothing is refilled then (§3).
 - **Out of supplies**, it refuels and rearms nobody and has no `Supply` action. It still repairs (§3a).
 - **Refilled only at a port** that services it (an owned or allied one, 04-economy §5), along with its fuel. Another Supply Ship refuels it but never refills its supplies, and nothing else does. Joining two Supply Ships adds their supplies, up to 5 (04-economy §6).
-- **A Supply Truck refills on a land property** that services it: its own or an ally's city, factory or HQ (04-economy §5), at the start of the turn with its fuel, like any land unit's ammo. Another Supply Truck (or a Supply Ship, from the sea) refuels it but never refills its supplies. Joining two adds their supplies, up to 5.
+- **A Supply Truck refills on a land property** that services it: its own or an ally's city, factory or HQ (04-economy §5), at the start of the turn with its fuel, like any land unit's ammo. Another Supply Truck (or a Supply Ship, from the sea) refuels it but never refills its supplies. Joining two adds their supplies, up to 5. On a map where cities run out, only an HQ or factory refills it (§3c).
+
+## 3c. Cities that run out of supplies (decided and built 2026-12-27)
+
+Added at the developer's request, for Sedan (26-scenarios-sedan): a unit that is cut off should run dry even with a town under it. A scenario turns it on with the setting `citySupplies`, the number of supplies each city starts with. **Only Sedan sets it (5).** Without it nothing changes: cities never run out and trucks carry nothing for them.
+
+**Cities work like a Supply Truck that can't move:**
+
+- Every city, neutral ones included, starts with 5 supplies. HQs, factories, airfields and ports never run out.
+- At the start of a player's turn, a city of theirs or an ally's **refuels and rearms their land units in it and next to it**. Only the unit in it is also repaired (04-economy §5).
+- That costs the city **1 supply a turn, however many units it served**, and nothing if nobody needed anything. A unit next to two cities draws on only one of them.
+- **At 0 it repairs, refuels and rearms nobody.** It still pays income and can still be captured.
+- A captured city keeps the supplies it has left, now for its captor.
+- A city's supplies show on the map and in the tile info box, for both sides and through fog.
+
+**Supply Trucks carry city supplies** (`cityLoads` in 01-units §9), counted apart from their 5 supplies for units:
+
+- A truck starts with **2**, a first guess. One city supply **fills a city back up to 5**. It's the truck's action for the turn (FILL CITY), on a city of its side's that it stands in or next to and that isn't full.
+- **Where cities run out, a truck reloads only at its side's HQ or a factory**, both kinds of supplies, at the start of the turn. A city still refuels the truck itself. So a city and a truck can't keep each other going forever: every supply was hauled from the rear.
+- Joining two trucks adds their city supplies, up to 2 (04-economy §6).
 
 ## 4. Transport (land, phase 1)
 

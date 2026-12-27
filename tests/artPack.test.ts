@@ -553,6 +553,7 @@ describe("art packs: landscapes (08-art-pipeline §23)", () => {
     expect(of("el-alamein")).toBe(of("gazala")); // both in the Libyan desert
     expect(of("guadalcanal")).toBe(of("the-slot")); // both in the Solomons
     expect(of("midway")).toBe(of("wake-island")); // both coral atolls
+    expect(of("sedan")).toBe(of("dunkirk")); // both in Flanders and the north of France
     const places = ["normandy", "dunkirk", "market-garden", "battle-of-britain", "bastogne", "stalingrad", "sevastopol", "kursk", "el-alamein", "guadalcanal", "midway", "iwo-jima", "ten-go", "crete"];
     expect(new Set(places.map(of)).size).toBe(places.length);
   });
@@ -653,6 +654,31 @@ describe("each nation's colors (08-art-pipeline §12)", () => {
     } finally {
       setGameNations([]);
     }
+  });
+
+  it("France has its own unit art, in blue, for everything it can build on Sedan, and borrows the UK's for the rest (26-scenarios-sedan §1)", () => {
+    expect(teams(["france", "uk", "germany"])).toEqual(["blue", "brown", "grey"]);
+    const sedan = SCENARIOS.find((s) => s.id === "sedan");
+    const france = sedan?.setup.players[0];
+    const pack = parseArtPack(defaultPack);
+    try {
+      setGameNations(["france", "uk", "germany"]);
+      expect(france?.buildable?.length).toBeGreaterThan(0);
+      for (const type of france?.buildable ?? []) {
+        const art = findUnitArt(pack, "france", 0, type);
+        expect(art && pack.unitSheets[art.sheet]?.nation, type).toBe("france");
+        expect(art && pack.unitSheets[art.sheet]?.team, type).toBe("blue");
+      }
+      const borrowed = findUnitArt(pack, "france", 0, "transportAircraft");
+      if (borrowed) expect(pack.unitSheets[borrowed.sheet]?.nation).toBe("uk");
+    } finally {
+      setGameNations([]);
+    }
+  });
+
+  it("France's flag is the plain tricolour, and battle scenes draw its own soldiers and machines (08-art-pipeline §12)", () => {
+    for (const row of FLAGS.france) expect(row).toBe("BBBBBWWWWWWRRRRR");
+    expect(drawnAs("france")).toBe("france");
   });
 
   it("battle scenes draw each nation's own equipment; Canada and Free France borrow the UK's", () => {

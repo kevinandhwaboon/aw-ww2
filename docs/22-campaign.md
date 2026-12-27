@@ -20,26 +20,37 @@ One chain in date order, across every theater (decided 2026-11-20). Winning a mi
 
 | # | Mission | When | The computer plays |
 |---|---|---|---|
-| 1 | Dunkirk | May–June 1940 | Germany |
-| 2 | Battle of Britain | August 1940 | Germany |
-| 3 | Gazala | May–June 1942 | Germany, Italy |
-| 4 | Midway | June 1942 | Japan |
-| 5 | Sevastopol | June 1942 | Germany |
-| 6 | Guadalcanal | October 1942 | Japan |
-| 7 | El Alamein | October 1942 | Germany, Italy |
-| 8 | Stalingrad | November 1942 | Germany |
-| 9 | The Slot | 1943 | Japan |
-| 10 | Kursk | July 1943 | Germany |
-| 11 | Normandy | June 1944 | Germany |
-| 12 | Market Garden | September 1944 | Germany |
-| 13 | Bastogne | December 1944 | Germany |
-| 14 | Iwo Jima | February 1945 | Japan |
-| 15 | Ten-Go | April 1945 | Japan |
+| 1 | Sedan | May 1940 | Germany |
+| 2 | Dunkirk | May–June 1940 | Germany |
+| 3 | Battle of Britain | August 1940 | Germany |
+| 4 | Gazala | May–June 1942 | Germany, Italy |
+| 5 | Midway | June 1942 | Japan |
+| 6 | Sevastopol | June 1942 | Germany |
+| 7 | Guadalcanal | October 1942 | Japan |
+| 8 | El Alamein | October 1942 | Germany, Italy |
+| 9 | Stalingrad | November 1942 | Germany |
+| 10 | The Slot | 1943 | Japan |
+| 11 | Kursk | July 1943 | Germany |
+| 12 | Normandy | June 1944 | Germany |
+| 13 | Market Garden | September 1944 | Germany |
+| 14 | Bastogne | December 1944 | Germany |
+| 15 | Iwo Jima | February 1945 | Japan |
+| 16 | Ten-Go | April 1945 | Japan |
 
-Dunkirk (21-scenarios-dunkirk) went first when it was built, 2026-11-24. A new map joins the chain at its date.
+Dunkirk (21-scenarios-dunkirk) went first when it was built, 2026-11-24; Sedan (26-scenarios-sedan) goes before it since 2026-12-27. A new map joins the chain at its date.
 
 - **Progress** is kept on the device (`localStorage`, `ww2-tactics.campaign`): the missions won, saved the moment a mission is won. It's separate from the autosave, so starting a Skirmish never loses campaign progress, and Continue on a campaign game still counts the win. A mission part-played is kept by the autosave (11-tech-setup §3j), and Continue on the title screen carries it on. The campaign screen says how many missions are won and that progress is saved on this device (since 2026-11-20, at the developer's request).
 - A mission counts as won when the game ends with the Allies among the winners.
+
+### 2a. A mission you are expected to lose (decided and built 2026-12-27)
+
+At the developer's request, the campaign opens with a defeat: on Sedan (26-scenarios-sedan) the player is expected to lose, as the Allies did, but the objectives are real and the mission can be won.
+
+- **Win or lose, finishing it opens the next mission.** A loss is marked "Fought" in the list, not won, and doesn't count among the missions won. Playing it again and winning marks it won.
+- **The briefing says so**, with the day the enemy had won in history.
+- **The results compare**: "You held for 13 days. In history Germany had held Abbeville for three days on day 10, 23 May 1940: 3 days longer."
+- Resigning counts as finishing it.
+- It's a field on the mission (`expectedLoss`), so another mission could use it. Only Sedan does. Every other loss still means trying again.
 
 ## 3. Who plays what
 
@@ -69,21 +80,22 @@ Measured with `npm run selfplay -- --campaign` (09-ai §7), which plays the camp
 
 | # | Mission | Axis commander | Advantage | Result (measured 2026-11-20): Allied AI wins, or who is ahead on day 20 |
 |---|---|---|---|---|
-| 1 | Dunkirk | Konrad Falk | +5,000 funds; +25% income. A first guess; extra units may come once the map's layout settles | 0 of 8 since the evacuation target went from 10 to 15 (2026-12-02); 3 of 8 at 10 (Skirmish at 15: 0 of 20) |
-| 2 | Battle of Britain | Kenji Arakawa | Nothing in England (since 2026-12-02, at the developer's request): 3 more Fighters, 2 more Bombers and 4 Stukas (Dive Bombers); three barges loaded and at sea off Boulogne, Calais and Dunkirk (an Infantry and a Medium Tank, an Assault Infantry and a Medium Tank, two Infantry); +4,000 funds; +50% income; the Sea Lion plan (§6c), which spends on aircraft | 6 of 20 (measured 2026-12-02) |
-| 3 | Gazala | Jakob Wendt (Germany), Aldo Ferrante (Italy) | More for the sweep round Bir Hakeim: 4 Medium Tanks, 5 Halftracks carrying Infantry and 2 Supply Trucks for Germany, a Medium Tank and 2 Halftracks carrying Infantry for Italy; +3,000 and +2,000 funds; +25% income; Rommel's sweep (§6d). Not Falk, whose units carry 20% less fuel: here fuel decides the battle | 4 of 20 |
-| 4 | Midway | Kenji Arakawa | The invasion force's oiler (a Supply Ship) and a fourth Landing Craft with an Infantry; the Midway plan (§6a) | 4 of 20 |
-| 5 | Sevastopol | Jakob Wendt | +4,500 funds; +45% income | 4 of 20 |
-| 6 | Guadalcanal | Isao Kuramochi | Two Infantry and an Artillery already ashore at Koli Point, east of Henderson Field | 6 of 20 |
-| 7 | El Alamein | Konrad Falk, Aldo Ferrante | None: the Axis already wins every AI game (the Allied AI doesn't clear a corridor, 18-scenarios-north-africa §1) | 0 of 12 |
-| 8 | Stalingrad | Jakob Wendt | +3,000 funds; +25% income | Ahead on day 20: the computer 7 of 8 (6 of them Axis wins by day 12) |
-| 9 | The Slot | Kenji Arakawa | A Battleship and a Destroyer more off Japan's home island. Not Kuramochi: his ships' +20% put Japan ahead in 8 of 8 even with no other advantage | Ahead on day 20: the computer 10 of 12 (Skirmish: 3 of 8) |
-| 10 | Kursk | Konrad Falk | +5% income, to make up for Falk's short fuel (with him alone, 4 of 8; with +10%, 8 of 8) | Ahead on day 20: the computer 9 of 12 (Skirmish, no commanders: 6 of 8) |
-| 11 | Normandy | Jakob Wendt | The panzer reserve by Caen at once (a Heavy Tank, 2 Medium Tanks, 2 Infantry, an Artillery); +5,000 funds; +115% income (+50% until 2026-12-02), since Normandy is a production race and the Allies hold 36 properties to Germany's 19 | Ahead on day 20: the computer 13 of 16 (measured 2026-12-02; before: 9 of 12) |
-| 12 | Market Garden | Konrad Falk | None: Germany already wins every AI game (the Allied AI can't link the drops with XXX Corps, 17-scenarios-market-garden). Since 2026-12-22 the map itself lets the Allies build and fly in a lift a day (an airlift allowance, faster Transport Aircraft) and moves Germany's factories to the far edges, with the deadline at day 14; tuned by playing rather than AI vs AI | 0 of 4 (Skirmish, before these changes) |
-| 13 | Bastogne | Konrad Falk | +3,000 funds; +25% income | Ahead on day 20: the computer 7 of 8 (Skirmish: 0 of 8) |
-| 14 | Iwo Jima | Kenji Arakawa | None: Japan already wins every AI game | 0 of 8 (Skirmish) |
-| 15 | Ten-Go | Isao Kuramochi | 13 more of the 32nd Army in front of Shuri (6 Infantry, 2 Assault Infantry, 2 Medium Tanks, 2 Artillery, a Mortar Team); +2,000 funds; +25% income; the Okinawa plan (§6b) | 5 of 20 |
+| 1 | Sedan | Jakob Wendt. Not Falk: with 20% less fuel the panzers ran dry halfway to the Channel | +10,000 funds; +100% income; the blitzkrieg plan (§6e). The player is expected to lose (§2a), so the target above doesn't apply | 2 of 16 (measured 2026-12-27) |
+| 2 | Dunkirk | Konrad Falk | +5,000 funds; +25% income. A first guess; extra units may come once the map's layout settles | 0 of 8 since the evacuation target went from 10 to 15 (2026-12-02); 3 of 8 at 10 (Skirmish at 15: 0 of 20) |
+| 3 | Battle of Britain | Kenji Arakawa | Nothing in England (since 2026-12-02, at the developer's request): 3 more Fighters, 2 more Bombers and 4 Stukas (Dive Bombers); three barges loaded and at sea off Boulogne, Calais and Dunkirk (an Infantry and a Medium Tank, an Assault Infantry and a Medium Tank, two Infantry); +4,000 funds; +50% income; the Sea Lion plan (§6c), which spends on aircraft | 6 of 20 (measured 2026-12-02) |
+| 4 | Gazala | Jakob Wendt (Germany), Aldo Ferrante (Italy) | More for the sweep round Bir Hakeim: 4 Medium Tanks, 5 Halftracks carrying Infantry and 2 Supply Trucks for Germany, a Medium Tank and 2 Halftracks carrying Infantry for Italy; +3,000 and +2,000 funds; +25% income; Rommel's sweep (§6d). Not Falk, whose units carry 20% less fuel: here fuel decides the battle | 4 of 20 |
+| 5 | Midway | Kenji Arakawa | The invasion force's oiler (a Supply Ship) and a fourth Landing Craft with an Infantry; the Midway plan (§6a) | 4 of 20 |
+| 6 | Sevastopol | Jakob Wendt | +4,500 funds; +45% income | 4 of 20 |
+| 7 | Guadalcanal | Isao Kuramochi | Two Infantry and an Artillery already ashore at Koli Point, east of Henderson Field | 6 of 20 |
+| 8 | El Alamein | Konrad Falk, Aldo Ferrante | None: the Axis already wins every AI game (the Allied AI doesn't clear a corridor, 18-scenarios-north-africa §1) | 0 of 12 |
+| 9 | Stalingrad | Jakob Wendt | +3,000 funds; +25% income | Ahead on day 20: the computer 7 of 8 (6 of them Axis wins by day 12) |
+| 10 | The Slot | Kenji Arakawa | A Battleship and a Destroyer more off Japan's home island. Not Kuramochi: his ships' +20% put Japan ahead in 8 of 8 even with no other advantage | Ahead on day 20: the computer 10 of 12 (Skirmish: 3 of 8) |
+| 11 | Kursk | Konrad Falk | +5% income, to make up for Falk's short fuel (with him alone, 4 of 8; with +10%, 8 of 8) | Ahead on day 20: the computer 9 of 12 (Skirmish, no commanders: 6 of 8) |
+| 12 | Normandy | Jakob Wendt | The panzer reserve by Caen at once (a Heavy Tank, 2 Medium Tanks, 2 Infantry, an Artillery); +5,000 funds; +115% income (+50% until 2026-12-02), since Normandy is a production race and the Allies hold 36 properties to Germany's 19 | Ahead on day 20: the computer 13 of 16 (measured 2026-12-02; before: 9 of 12) |
+| 13 | Market Garden | Konrad Falk | None: Germany already wins every AI game (the Allied AI can't link the drops with XXX Corps, 17-scenarios-market-garden). Since 2026-12-22 the map itself lets the Allies build and fly in a lift a day (an airlift allowance, faster Transport Aircraft) and moves Germany's factories to the far edges, with the deadline at day 14; tuned by playing rather than AI vs AI | 0 of 4 (Skirmish, before these changes) |
+| 14 | Bastogne | Konrad Falk | +3,000 funds; +25% income | Ahead on day 20: the computer 7 of 8 (Skirmish: 0 of 8) |
+| 15 | Iwo Jima | Kenji Arakawa | None: Japan already wins every AI game | 0 of 8 (Skirmish) |
+| 16 | Ten-Go | Isao Kuramochi | 13 more of the 32nd Army in front of Shuri (6 Infantry, 2 Assault Infantry, 2 Medium Tanks, 2 Artillery, a Mortar Team); +2,000 funds; +25% income; the Okinawa plan (§6b) | 5 of 20 |
 
 **The Battle of Britain, 2026-12-02.** Until then Sea Lion's first wave started ashore inland of Hythe, with Maidstone and four Kent towns German and a loaded barge at Ostend. The developer asked for no German forces in England at the start, and for every other edge instead. Before the change the Allied AI won 20 of 20: since Bombers were weakened against ships (2026-11-29, 03-combat §5c) even the landing hadn't been enough. With the new setup and the barges held back in the air war (§6c) it wins 12 of 20. A fourth loaded barge off Ostend made no difference (13 of 20), and sailing after 3 warships made it worse (14 of 20). Most of the gap was the computer not spending its money: it built almost no aircraft after day 2 and ended with tens of thousands unspent (§5a). With that fixed in the standard AI (09-ai §4n) and the plan spending on aircraft (§6c), 10 of 20; with +50% income instead of +25%, now that the money becomes aircraft, **6 of 20**.
 
@@ -172,6 +184,20 @@ The sweep round the south end of the line, kept supplied (18-scenarios-north-afr
 - The infantry facing the north of the line plays Greedy as before.
 
 With the sweep alone (and the old forward force), the armour reached Tobruk on day 12 but nothing could capture it; with Halftracks carrying infantry, the Allied AI wins 6 of 12, and with the units in the table 4 of 20.
+
+### 6e. Sedan: Germany, the blitzkrieg (built 2026-12-27)
+
+At the developer's request the computer plays a blitzkrieg on Sedan (26-scenarios-sedan): a narrow cut and a race into the rear, not a push along the whole front. `src/ai/maps/sedan.ts`.
+
+1. **Pin.** Army Group B, the units that start in Belgium, fights the best Allied armies where they stand, as plain Greedy.
+2. **Punch.** Dive Bombers and guns hit whoever guards a blown crossing; Assault Infantry rebuild the bridges.
+3. **Run.** The tanks and Recon head for Abbeville. Over the Meuse they shoot guns, trucks and other soft targets, and drive past units dug into towns and Heavy Tanks unless those stand by the objective. A tank without the fuel to get there fills up at a town of Germany's that still has supplies.
+4. **Follow.** Loaded Halftracks put half their infantry down at the towns on the way and carry the other half to the sea; empty ones go back for soldiers who have a long walk. Supply Trucks go to the corridor's towns that are nearly dry, then to the thirstiest tanks.
+5. **Trap.** Whoever takes Abbeville stays on it.
+
+It builds tanks first, and Halftracks up to 8. Units that can't capture keep off towns still to be taken, and only trucks may park on captured factories, where they reload.
+
+Without the plan Germany doesn't get there: standard AI against standard AI in Skirmish, the Allies held to day 22 in 4 of 4 games.
 
 ## 7. Screens
 

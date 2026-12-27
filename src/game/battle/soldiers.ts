@@ -89,9 +89,27 @@ function suit(p: Painter, x: number, y: number, which: number): void {
   });
 }
 
-/** A soldier's steel helmet over a face whose top-left is (hx, hy): M1, Stahlhelm, Type 90, SSh-40, Brodie or M33. */
+/** A soldier's steel helmet over a face whose top-left is (hx, hy): M1, Stahlhelm, Type 90, SSh-40, Brodie, M33 or Adrian. */
 export function helmet(p: Painter, hx: number, hy: number, look: Look): void {
   const t = look.team;
+  if (kitOf(look) === "fr") {
+    // The Adrian: a round dome with a comb crest standing along its top, a narrow brim that slopes
+    // down over the eyes and the neck, and the badge on the front.
+    p.rect(hx + 1, hy - 8, 5, 1, t.mid);
+    p.px(hx, hy - 7, t.mid);
+    p.rect(hx + 1, hy - 7, 5, 1, t.lo);
+    p.rect(hx - 1, hy - 6, 8, 1, t.lo);
+    p.rect(hx - 1, hy - 5, 9, 3, t.lo);
+    p.rect(hx, hy - 6, 2, 1, t.mid);
+    p.px(hx - 1, hy - 5, t.mid);
+    p.rect(hx - 3, hy - 2, 12, 1, t.deep);
+    p.px(hx - 4, hy - 1, t.deep);
+    p.px(hx + 9, hy - 1, t.deep);
+    p.px(hx + 6, hy - 4, C("battleBrass"));
+    p.px(hx + 1, hy + 1, C("battleLeather"));
+    p.px(hx + 2, hy + 3, C("battleLeather"));
+    return;
+  }
   if (kitOf(look) === "uk") {
     if (look.paratrooper && look.suit % 2 === 1) {
       // The Airborne's maroon beret, pulled down over the far ear, the cap badge over the near eye.
@@ -249,9 +267,9 @@ export function drawSoldier(p: Painter, x: number, y: number, stance: Stance, lo
   const skin = C("battleSkin");
   const boot = C("battleRubber");
   const de = look.nation === "germany";
-  // Italian soldiers wore puttees like the Japanese, and leather cartridge pouches on the belt.
-  const jp = look.nation === "japan" || kitOf(look) === "it";
-  const it = kitOf(look) === "it";
+  // Italian and French soldiers wore puttees like the Japanese, and leather cartridge pouches on the belt.
+  const jp = look.nation === "japan" || kitOf(look) === "it" || kitOf(look) === "fr";
+  const it = kitOf(look) === "it" || kitOf(look) === "fr";
   const su = look.nation === "ussr";
   // Germany and the Soviet Union both wore tall leather boots.
   const jackboots = de || su;
@@ -363,7 +381,7 @@ export function drawSoldier(p: Painter, x: number, y: number, stance: Stance, lo
     p.line(x - 7 + l, f.hip - 2, x - 9 + l, f.hip + 5, C("battleWood"), 2);
     p.rect(x - 10 + l, f.hip + 4, 3, 3, C("battleSteelDark"));
   } else if (it) {
-    // Italy: the small canvas pack with the mess tin strapped on it, and a canteen at the hip.
+    // Italy and France: the small canvas pack with the mess tin strapped on it, and a canteen at the hip.
     const canvas = mix(C("battleSand"), cloth, 0.4);
     p.rect(x - 9 + l, f.top + 2, 4, 8, canvas);
     p.rect(x - 9 + l, f.top + 2, 4, 1, shade(canvas, 1.2));
@@ -513,7 +531,10 @@ export type GunKind =
   | "bren"
   | "carcano"
   | "mab38"
-  | "breda30";
+  | "breda30"
+  | "berthier"
+  | "mas38"
+  | "fm2429";
 
 /** Each gun's length from butt to muzzle, and where the hands go on it. */
 export const GUN: Record<GunKind, { readonly length: number; readonly trigger: number; readonly fore: number }> = {
@@ -536,10 +557,13 @@ export const GUN: Record<GunKind, { readonly length: number; readonly trigger: n
   carcano: { length: 30, trigger: 10, fore: 19 },
   mab38: { length: 27, trigger: 9, fore: 16 },
   breda30: { length: 32, trigger: 9, fore: 15 },
+  berthier: { length: 33, trigger: 10, fore: 20 },
+  mas38: { length: 23, trigger: 9, fore: 15 },
+  fm2429: { length: 32, trigger: 9, fore: 16 },
 };
 
 /** The bolt-action rifles, whose firer works the bolt between shots. */
-const BOLT_ACTION: readonly GunKind[] = ["kar98", "arisaka", "mosin", "lee", "carcano"];
+const BOLT_ACTION: readonly GunKind[] = ["kar98", "arisaka", "mosin", "lee", "carcano", "berthier"];
 
 /** British '37 pattern webbing, blancoed a pale khaki green. */
 const UK_WEBBING = () => mix(C("battleSand"), C("battleOlive"), 0.55);
@@ -571,8 +595,9 @@ export function drawGun(p: Painter, x: number, y: number, angle: number, kind: G
     case "arisaka":
     case "mosin":
     case "carcano":
+    case "berthier":
     case "carbine": {
-      const long = kind === "kar98" || kind === "arisaka" || kind === "mosin" || kind === "carcano";
+      const long = kind === "kar98" || kind === "arisaka" || kind === "mosin" || kind === "carcano" || kind === "berthier";
       const end = GUN[kind].length;
       seg2(0, 1, 4, C("battleInk"), 1);
       seg2(1, 9, 3, wood, 1);
@@ -599,6 +624,12 @@ export function drawGun(p: Painter, x: number, y: number, angle: number, kind: G
         // The bolt handle bent down, and the folding bayonet laid back under the barrel.
         dot(14, 2, steelHi);
         seg2(end - 10, end - 1, 1, C("battleSteel"), 2);
+      }
+      if (kind === "berthier") {
+        // The curved three-round magazine under the action, and the thin needle bayonet.
+        seg2(13, 16, 2, wood, 2);
+        dot(12, 2, steelHi);
+        seg2(end, end + 9, 1, C("battleSteel"), 0.5);
       }
       if (kind === "mosin") {
         // The bolt handle sticking straight out, and the long spike bayonet, always fixed.
@@ -766,6 +797,38 @@ export function drawGun(p: Painter, x: number, y: number, angle: number, kind: G
       dot(26, -1, C("battleInk"));
       break;
     }
+    case "mas38": {
+      // MAS 38: small and plain, a wooden butt, a tube receiver bent down to meet it, a short straight
+      // magazine and a bare barrel.
+      seg2(0, 1, 4, C("battleInk"), 1);
+      seg2(1, 8, 3, wood, 1);
+      seg2(2, 7, 1, woodHi, 0);
+      seg2(8, 16, 2, steel);
+      const mag = q(12, 1);
+      p.rect(mag.x, mag.y, 2, 6, steel);
+      const grip = q(8, 2);
+      p.rect(grip.x, grip.y, 2, 3, wood);
+      seg2(16, 23, 1, steelHi);
+      break;
+    }
+    case "fm2429": {
+      // FM 24/29: a wooden butt and fore-end, the straight box magazine standing on top, a slim barrel
+      // with its cone flash hider and the bipod down to the ground.
+      seg2(0, 9, 3, wood, 1);
+      seg2(2, 8, 1, woodHi, 0);
+      seg2(9, 16, 3, steel);
+      for (let k = 0; k < 6; k++) {
+        const m = q(12, -2 - k);
+        p.rect(m.x, m.y, 3, 1, k === 5 ? steelHi : steel);
+      }
+      seg2(16, 22, 2, wood, 1);
+      seg2(16, 29, 1, steel);
+      seg2(29, 32, 3, steel);
+      const leg = q(26, 1);
+      p.line(leg.x, leg.y, leg.x - 3, leg.y + 7, steel);
+      p.line(leg.x, leg.y, leg.x + 2, leg.y + 7, steelHi);
+      break;
+    }
     case "breda30": {
       // Breda 30: a wooden butt with a pistol grip, the fixed box magazine sticking out of the near
       // side, a thin barrel with its carrying handle, and the bipod down to the ground.
@@ -854,10 +917,10 @@ const stanceOf = (index: number) => INFANTRY_STANCE[index] ?? "stand";
 export function squadGun(index: number, look: Look): GunKind {
   const kit = kitOf(look);
   const weapon = squadWeapon(index, look.nation, look.paratrooper);
-  if (weapon === "smg") return ({ us: "thompson", de: "mp40", jp: "type100", su: "ppsh", uk: "sten", it: "mab38" } as const)[kit];
-  if (weapon === "lmg") return ({ us: "bar", de: "mg42", jp: "type99", su: "dp", uk: "bren", it: "breda30" } as const)[kit];
+  if (weapon === "smg") return ({ us: "thompson", de: "mp40", jp: "type100", su: "ppsh", uk: "sten", it: "mab38", fr: "mas38" } as const)[kit];
+  if (weapon === "lmg") return ({ us: "bar", de: "mg42", jp: "type99", su: "dp", uk: "bren", it: "breda30", fr: "fm2429" } as const)[kit];
   if (kit === "us") return look.paratrooper ? "carbine" : "garand";
-  return ({ de: "kar98", jp: "arisaka", su: "mosin", uk: "lee", it: "carcano" } as const)[kit];
+  return ({ de: "kar98", jp: "arisaka", su: "mosin", uk: "lee", it: "carcano", fr: "berthier" } as const)[kit];
 }
 
 /** How the gun sits: butt position and angle, aiming or held at port arms. */
@@ -962,9 +1025,9 @@ export const infantryRig: Rig = {
 
 // ---- Assault Infantry: a launcher gunner and his loader ----
 
-/** Bazooka, Panzerschreck, Type 4, PTRD, PIAT or Solothurn length, and the gunner's submachine gun. */
-const launcherLength = (look: Look) => ({ us: 38, de: 34, jp: 36, su: 44, uk: 30, it: 42 })[kitOf(look)];
-const assaultSmg = (look: Look): GunKind => ({ us: "thompson", de: "mp40", jp: "type100", su: "ppsh", uk: "sten", it: "mab38" } as const)[kitOf(look)];
+/** Bazooka, Panzerschreck, Type 4, PTRD, PIAT, Solothurn or Boys length, and the gunner's submachine gun. */
+const launcherLength = (look: Look) => ({ us: 38, de: 34, jp: 36, su: 44, uk: 30, it: 42, fr: 41 })[kitOf(look)];
+const assaultSmg = (look: Look): GunKind => ({ us: "thompson", de: "mp40", jp: "type100", su: "ppsh", uk: "sten", it: "mab38", fr: "mas38" } as const)[kitOf(look)];
 
 export const assaultRig: Rig = {
   body: "soldier",
@@ -974,7 +1037,8 @@ export const assaultRig: Rig = {
     const de = look.nation === "germany";
     const jp = look.nation === "japan";
     // The Italian team fires a Solothurn S-18/1000 anti-tank rifle, its loader handing up 20mm rounds.
-    const it = kitOf(look) === "it";
+    // So does the French one with a Boys rifle on loan from the British, its magazine on top.
+    const it = kitOf(look) === "it" || kitOf(look) === "fr";
     // The Soviet team fires a PTRD anti-tank rifle, its loader handing up the big 14.5mm rounds.
     const su = look.nation === "ussr" || it;
     // The British team fires a PIAT, its loader laying the bomb in the trough at its front.
@@ -1088,7 +1152,7 @@ export const assaultRig: Rig = {
           p.rect(tubeBack + 19, tubeY - 1, tubeLen - 22, 1, shade(steel, 1.35));
           p.rect(tubeBack + tubeLen - 4, tubeY - 2, 4, 4, steel);
           if (it) {
-            // The Solothurn's magazine standing out of the near side, and its bigger box brake.
+            // The Solothurn's or Boys' magazine standing up out of the action, and its bigger brake.
             p.rect(tubeBack + 12, tubeY - 6, 3, 5, steel);
             p.rect(tubeBack + 12, tubeY - 6, 3, 1, shade(steel, 1.35));
             p.rect(tubeBack + tubeLen - 5, tubeY - 3, 5, 6, steel);

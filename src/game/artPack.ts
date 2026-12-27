@@ -379,6 +379,8 @@ export const BUILT_IN_PACK: ArtPack = {
     japan: { team: "khaki", fill: "#9a8648", outline: "#463a1e" },
     ussr: { team: "green4bo", fill: "#52643a", outline: "#222c18" },
     italy: { team: "blue", fill: "#3a6fd8", outline: "#1a3270" },
+    // France wears blue, so it never matches the UK's brown or Germany's grey beside it on Sedan (26-scenarios-sedan §1).
+    france: { team: "blue", fill: "#3a6fd8", outline: "#1a3270" },
     // Free France borrows the UK's art (ART_LOANS) but not its brown, so a map with both tells them
     // apart: army green, which the UK sheets also come in (18-scenarios-north-africa §2).
     freeFrance: { team: "olive", fill: "#64783a", outline: "#2a3818" },
@@ -681,18 +683,21 @@ export function unitFrame(art: UnitArt, view: UnitView, frame = 0): number {
 }
 
 /**
- * Nations drawn with another nation's art when a pack has none of their own (00-master-design §6):
+ * Nations whose map sprites come from another nation when a pack has none of their own (00-master-design §6):
  * Canada fields the UK's sprites, battle figures and color, and Free France the UK's sprites and
- * battle figures in army green (18-scenarios-north-africa §2). (Italy borrowed Germany's until it got
+ * battle figures in army green (18-scenarios-north-africa §2). France has its own land units, Fighter
+ * and Bomber (26-scenarios-sedan §1) and borrows only what it doesn't field. (Italy borrowed Germany's until it got
  * its own on 2026-11-18.)
  */
-export const ART_LOANS: Readonly<Partial<Record<NationId, NationId>>> = { canada: "uk", freeFrance: "uk" };
+export const ART_LOANS: Readonly<Partial<Record<NationId, NationId>>> = { canada: "uk", france: "uk", freeFrance: "uk" };
 
 /**
  * The nation whose equipment battle scenes draw for this one: the nation it borrows art from, if
- * any. Flags still show the nation's own flag.
+ * any. France has its own soldiers and machines there, so it is drawn as itself. Flags still show
+ * the nation's own flag.
  */
-export const drawnAs = (nation: NationId | null): NationId | null => (nation === null ? null : (ART_LOANS[nation] ?? nation));
+export const drawnAs = (nation: NationId | null): NationId | null =>
+  nation === null ? null : nation === "france" ? nation : (ART_LOANS[nation] ?? nation);
 
 /** The nations whose art can draw this one: its own first, then the one it borrows from. */
 const artNations = (nation: NationId): NationId[] => {

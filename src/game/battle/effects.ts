@@ -147,7 +147,7 @@ export class BattleEffects {
       }
       // The PTRD and the Solothurn are rifles and the PIAT throws its bomb off a spring-loaded spigot:
       // none has a backblast.
-      const noBackblast = h.data.nation === "ussr" || h.data.nation === "uk" || h.data.nation === "canada" || h.data.nation === "italy";
+      const noBackblast = h.data.nation === "ussr" || h.data.nation === "uk" || h.data.nation === "canada" || h.data.nation === "italy" || h.data.nation === "france";
       if (shot.fire === "bazooka" && !noBackblast && age < 1000) {
         // Backblast out of the rear of the tube.
         const u = age / 1000;
@@ -325,7 +325,7 @@ export class BattleEffects {
   /** What flies: the Soviet PTRD and the Italian Solothurn fire a bullet, not the others' rocket. */
   private missileOf(shot: PlannedShot): Missile {
     const nation = this.halves[shot.from].data.nation;
-    if (shot.fire === "bazooka" && (nation === "ussr" || nation === "italy")) return "shell";
+    if (shot.fire === "bazooka" && (nation === "ussr" || nation === "italy" || nation === "france")) return "shell";
     return MISSILE[shot.fire];
   }
 

@@ -262,7 +262,7 @@ function parseSettings(raw: unknown): Partial<Settings> {
     ...(raw.luck === undefined ? {} : { luck: raw.luck }),
     // A map that is always played in fog (19-fog-of-war §1): the new-game box is ticked and locked.
     ...(raw.fogOfWar === undefined ? {} : { fogOfWar: raw.fogOfWar }),
-    ...optionalCounts(raw, ["incomePerProperty", "unitCap"], "settings"),
+    ...optionalCounts(raw, ["incomePerProperty", "unitCap", "citySupplies"], "settings"),
   };
 }
 

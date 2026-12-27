@@ -5,6 +5,7 @@ import { withoutSortie } from "./arrivals";
 import { weatherOn } from "./weather";
 import { applyBlow, applyRebuild, blowProblem, rebuildProblem } from "./bridges";
 import { fortTargetProblem, resolveCombat, resolveFortAttack, targetProblem } from "./combat";
+import { applySupplyCity, citySupplyTargets } from "./citySupply";
 import type { ApplyResult, Command, GameEvent, RejectionCode, UnitAction } from "./commands";
 import { UNIT_TYPE_IDS } from "./data/units";
 import { applyBuild, applyCapture, buildProblem, captureProblem, clearAbandonedCaptures } from "./economy";
@@ -89,6 +90,7 @@ function isAction(action: unknown): action is UnitAction {
     case "attack":
       return Number.isInteger(a.target);
     case "attackFort":
+    case "supplyCity":
       return isPoint(a.target);
     case "unload":
       return isUnloadStep(a) && (a.second === undefined || isUnloadStep(a.second));
@@ -210,6 +212,15 @@ function move(state: GameState, command: Extract<Command, { type: "move" }>): Ap
     }
     const supplied = applySupply(afterMove, moved, targets);
     return { ok: true, state: supplied.state, events: [...events, ...supplied.events] };
+  }
+
+  if (action.type === "supplyCity") {
+    if ((moved.cityLoads ?? 0) <= 0) return reject("cannotSupply", "it has no city supplies left: reload at an HQ or factory (05-supply-transport §3c)");
+    if (!citySupplyTargets(afterMove, moved).some((p) => p.x === action.target.x && p.y === action.target.y)) {
+      return reject("cannotSupply", "that isn't a friendly city next to it that's short of supplies");
+    }
+    const filled = applySupplyCity(afterMove, moved, action.target);
+    return { ok: true, state: filled.state, events: [...events, filled.event] };
   }
 
   if (action.type === "attackFort") {

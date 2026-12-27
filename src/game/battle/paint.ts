@@ -121,6 +121,8 @@ export function teamShades(owner: number | null, nation: NationId | null): TeamS
           ? "battleBrown"
           : nation === "italy"
             ? "battleSahariana"
+            : nation === "france"
+              ? "battleSteel"
             : "battleOlive",
   );
   const body = mix(fill, drab, 0.35);

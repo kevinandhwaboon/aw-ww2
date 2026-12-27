@@ -5,6 +5,7 @@ import type { NationId } from "../engine/data/nations";
 import { TERRAIN, type TerrainDef } from "../engine/data/terrain";
 import { terrainAt, type Point } from "../engine/map";
 import { UNIT_TYPE_IDS, UNITS, unitDef } from "../engine/data/units";
+import { suppliesLeft } from "../engine/citySupply";
 import { servicesUnit } from "../engine/economy";
 import { usesSupplyLoads } from "../engine/transport";
 import { CAPTURE_POINTS, displayHp, propertyAt, unitAt, type GameState, type PlayerId, type Unit } from "../engine/state";
@@ -145,6 +146,9 @@ function supplies(state: GameState, unit: Unit): { fuel: Supply; ammo: Supply | 
   };
 }
 
+/** A count that warns at its last one, and at none (05-supply-transport §3c). */
+const countOf = (label: string, left: number, max: number): Supply => ({ label, left, max, low: left <= 1, empty: left === 0 });
+
 export interface TileInfo {
   readonly terrain: string;
   readonly stars: number;
@@ -158,7 +162,11 @@ export interface TileInfo {
     readonly cargo: readonly Passenger[] | null;
     readonly fuel: Supply;
     readonly ammo: Supply | null;
+    /** A Supply Truck's supplies for cities, where cities run out (05-supply-transport §3c); null otherwise. */
+    readonly cityLoads: Supply | null;
   } | null;
+  /** Resupplies a city has left, where cities run out (05-supply-transport §3c); null otherwise. */
+  readonly citySupplies: Supply | null;
   /**
    * The nation of the player who owns the property, for the flag beside the terrain name; null for a
    * neutral property or terrain that isn't one. Shown in fog too, as ownership always is (19-fog-of-war §4).
@@ -197,6 +205,7 @@ export function tileInfo(state: GameState, tile: Point): TileInfo {
   const unit = unitAt(state, tile);
   const stars = unit ? stats.terrainStars(state, unit) : TERRAIN[id].defenseStars;
   const property = propertyAt(state, tile);
+  const left = property ? suppliesLeft(state, property) : null;
   return {
     terrain: terrainName(id),
     stars,
@@ -210,8 +219,10 @@ export function tileInfo(state: GameState, tile: Point): TileInfo {
             : null,
           // Low supplies use the same rule as the map's flashing can badges.
           ...supplies(state, unit),
+          cityLoads: unit.cityLoads === undefined ? null : countOf("City supplies", unit.cityLoads, stats.maxCityLoads(state, unit)),
         }
       : null,
+    citySupplies: left === null ? null : countOf("Supplies", left, state.settings.citySupplies ?? 0),
     propertyNation: property && property.owner !== null ? (state.players[property.owner]?.nation ?? null) : null,
     capture: property ? { left: property.capturePoints, total: CAPTURE_POINTS } : null,
     objective: objectiveTiles(state).some((p) => p.x === tile.x && p.y === tile.y),
