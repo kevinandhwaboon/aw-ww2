@@ -1,7 +1,7 @@
 {
   "id": "sedan",
   "name": "Sedan",
-  "description": "13 May 1940. The best Allied armies have marched into Belgium, and seven panzer divisions have come out of the Ardennes behind them. Germany wins by taking Abbeville and Boulogne before day 18. The Allies are expected to lose: hold the Meuse as long as you can, then cut the corridor behind the tanks. Cities here run out of supplies, and only a Supply Truck from an HQ or a factory can fill them.",
+  "description": "14 May 1940. The best Allied armies have marched into Belgium, and seven panzer divisions have come out of the Ardennes behind them. Their bridges at Sedan and Dinant already carry tanks. Germany wins by taking Abbeville, on the Channel, and holding it for three days: that cuts off everyone to the north. The Allies win if they hold out to day 22, but they are expected to lose: cut the bridges, hold the towns as long as you can, and strike at the corridor behind the tanks. Cities here run out of supplies, and only a Supply Truck from an HQ or a factory can fill them.",
   "landscape": "low-countries",
   "map": [
     "SSSSSSSSSSSSSSP.................~C======..~.........",
@@ -18,7 +18,7 @@
     "SSSSSSS_.C=....=.......A=....~~....C====C=~~~#~~FF..",
     "SSSSSSS_..=....=.....H.=....~~C=====...~~#~..=~.FF..",
     "SSSSSSS_..=...F=.......=...~~.=....=.~~~.=...=!=.F..",
-    "SSSSSSS_..=....=.....C====~~..=..==C~~...=...C!=CFF.",
+    "SSSSSSS_..=....=.....C====~~..=..==f~~...=...C%=CFF.",
     "SSSSSS_~~.=...F=.....=...=~...=.==~#~....C====!====Q",
     "SSSSSS_.~~C====C======...=C======~~=======..=~~F..F=",
     "SSSSS_...~~.=.==.....=....=..C==~~.=FF......C~.FF.F=",
@@ -27,9 +27,9 @@
     "S__.......F.=~~==~#~~~.....=..==#===C======C!=======",
     "Q============.~#~~=..~~....C===~~==......FF=~FFFFFF=",
     "...........=...C===...~~.~~...~~..=...F..FF=~FFF===f",
-    "...........A====..=....~~~...~~...=FFF...FFC!==FCFFF",
+    "...........A====..=....~~~...~~...=FFF...FFf!==FCFFF",
     "............FF....=.........~~....==.......=~~C==FFF",
-    "..................==....F..~~.....=C=========~!~=...",
+    "..................==....F..~~.....=C=========~%~=...",
     "..................C==.....~~......=F....=...===!=...",
     "..................=.=....~~....C======..=...=XH~~...",
     "..................=.=...~~.....=.....===C====..X~F..",
@@ -41,97 +41,101 @@
   ],
   "players": [
     {
-      "name": "Germany",
-      "nation": "germany",
-      "funds": 6000,
-      "buildable": ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "artillery", "mobileAA", "flakGun", "fighter", "bomber", "diveBomber"],
-      "facing": "left"
-    },
-    {
       "name": "France",
       "nation": "france",
-      "funds": 3000,
+      "funds": 1000,
       "buildable": ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "heavyTank", "artillery", "flakGun", "fighter", "bomber"]
     },
     {
       "name": "United Kingdom",
       "nation": "uk",
-      "funds": 3000,
+      "funds": 2000,
       "buildable": ["fighter", "bomber"]
+    },
+    {
+      "name": "Germany",
+      "nation": "germany",
+      "funds": 9000,
+      "buildable": ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "artillery", "mobileAA", "flakGun", "fighter", "bomber", "diveBomber"],
+      "facing": "left"
     }
   ],
   "propertyOwners": [
-    { "pos": { "x": 10, "y": 2 }, "owner": 1 },
-    { "pos": { "x": 14, "y": 0 }, "owner": 1 },
-    { "pos": { "x": 51, "y": 15 }, "owner": 0 },
-    { "pos": { "x": 20, "y": 29 }, "owner": 1 },
-    { "pos": { "x": 0, "y": 21 }, "owner": 2 },
-    { "pos": { "x": 51, "y": 22 }, "owner": 0 },
-    { "pos": { "x": 51, "y": 5 }, "owner": 0 },
-    { "pos": { "x": 36, "y": 33 }, "owner": 1 },
-    { "pos": { "x": 17, "y": 32 }, "owner": 1 },
-    { "pos": { "x": 51, "y": 19 }, "owner": 0 },
-    { "pos": { "x": 11, "y": 23 }, "owner": 2 },
-    { "pos": { "x": 23, "y": 11 }, "owner": 2 },
-    { "pos": { "x": 32, "y": 32 }, "owner": 1 },
-    { "pos": { "x": 48, "y": 23 }, "owner": 0 },
-    { "pos": { "x": 48, "y": 14 }, "owner": 0 },
-    { "pos": { "x": 48, "y": 7 }, "owner": 0 },
-    { "pos": { "x": 46, "y": 24 }, "owner": 1 },
-    { "pos": { "x": 43, "y": 23 }, "owner": 1 },
-    { "pos": { "x": 43, "y": 20 }, "owner": 1 },
-    { "pos": { "x": 44, "y": 17 }, "owner": 1 },
-    { "pos": { "x": 45, "y": 14 }, "owner": 1 },
-    { "pos": { "x": 45, "y": 10 }, "owner": 1 },
-    { "pos": { "x": 42, "y": 2 }, "owner": 2 },
-    { "pos": { "x": 39, "y": 3 }, "owner": 2 },
-    { "pos": { "x": 43, "y": 8 }, "owner": 1 },
-    { "pos": { "x": 40, "y": 11 }, "owner": 1 },
-    { "pos": { "x": 35, "y": 11 }, "owner": 1 },
-    { "pos": { "x": 27, "y": 8 }, "owner": 2 },
-    { "pos": { "x": 24, "y": 7 }, "owner": 2 },
-    { "pos": { "x": 33, "y": 0 }, "owner": 2 },
-    { "pos": { "x": 22, "y": 3 }, "owner": 2 },
-    { "pos": { "x": 41, "y": 15 }, "owner": 1 },
-    { "pos": { "x": 40, "y": 28 }, "owner": 1 },
-    { "pos": { "x": 35, "y": 25 }, "owner": 1 },
-    { "pos": { "x": 36, "y": 20 }, "owner": 1 },
-    { "pos": { "x": 35, "y": 14 }, "owner": 1 },
-    { "pos": { "x": 29, "y": 17 }, "owner": 1 },
-    { "pos": { "x": 27, "y": 21 }, "owner": 1 },
-    { "pos": { "x": 31, "y": 27 }, "owner": 1 },
-    { "pos": { "x": 23, "y": 19 }, "owner": 1 },
-    { "pos": { "x": 26, "y": 16 }, "owner": 1 },
-    { "pos": { "x": 30, "y": 12 }, "owner": 1 },
-    { "pos": { "x": 21, "y": 14 }, "owner": 2 },
-    { "pos": { "x": 15, "y": 16 }, "owner": 1 },
-    { "pos": { "x": 15, "y": 22 }, "owner": 1 },
-    { "pos": { "x": 10, "y": 16 }, "owner": 1 },
-    { "pos": { "x": 9, "y": 11 }, "owner": 1 },
-    { "pos": { "x": 7, "y": 6 }, "owner": 1 },
-    { "pos": { "x": 15, "y": 5 }, "owner": 2 },
-    { "pos": { "x": 27, "y": 31 }, "owner": 1 },
-    { "pos": { "x": 43, "y": 29 }, "owner": 1 },
-    { "pos": { "x": 18, "y": 26 }, "owner": 1 }
+    { "pos": { "x": 10, "y": 2 }, "owner": 0 },
+    { "pos": { "x": 14, "y": 0 }, "owner": 0 },
+    { "pos": { "x": 51, "y": 15 }, "owner": 2 },
+    { "pos": { "x": 20, "y": 29 }, "owner": 0 },
+    { "pos": { "x": 0, "y": 21 }, "owner": 1 },
+    { "pos": { "x": 51, "y": 22 }, "owner": 2 },
+    { "pos": { "x": 51, "y": 5 }, "owner": 2 },
+    { "pos": { "x": 43, "y": 23 }, "owner": 0 },
+    { "pos": { "x": 35, "y": 14 }, "owner": 0 },
+    { "pos": { "x": 36, "y": 33 }, "owner": 0 },
+    { "pos": { "x": 17, "y": 32 }, "owner": 0 },
+    { "pos": { "x": 51, "y": 19 }, "owner": 2 },
+    { "pos": { "x": 11, "y": 23 }, "owner": 1 },
+    { "pos": { "x": 23, "y": 11 }, "owner": 1 },
+    { "pos": { "x": 32, "y": 32 }, "owner": 0 },
+    { "pos": { "x": 48, "y": 23 }, "owner": 2 },
+    { "pos": { "x": 48, "y": 14 }, "owner": 2 },
+    { "pos": { "x": 48, "y": 7 }, "owner": 2 },
+    { "pos": { "x": 46, "y": 24 }, "owner": 2 },
+    { "pos": { "x": 43, "y": 20 }, "owner": 0 },
+    { "pos": { "x": 44, "y": 17 }, "owner": 0 },
+    { "pos": { "x": 45, "y": 14 }, "owner": 0 },
+    { "pos": { "x": 45, "y": 10 }, "owner": 0 },
+    { "pos": { "x": 42, "y": 2 }, "owner": 1 },
+    { "pos": { "x": 39, "y": 3 }, "owner": 1 },
+    { "pos": { "x": 43, "y": 8 }, "owner": 0 },
+    { "pos": { "x": 40, "y": 11 }, "owner": 0 },
+    { "pos": { "x": 35, "y": 11 }, "owner": 0 },
+    { "pos": { "x": 27, "y": 8 }, "owner": 1 },
+    { "pos": { "x": 24, "y": 7 }, "owner": 1 },
+    { "pos": { "x": 33, "y": 0 }, "owner": 1 },
+    { "pos": { "x": 22, "y": 3 }, "owner": 1 },
+    { "pos": { "x": 41, "y": 15 }, "owner": 0 },
+    { "pos": { "x": 40, "y": 28 }, "owner": 0 },
+    { "pos": { "x": 35, "y": 25 }, "owner": 0 },
+    { "pos": { "x": 36, "y": 20 }, "owner": 0 },
+    { "pos": { "x": 29, "y": 17 }, "owner": 0 },
+    { "pos": { "x": 27, "y": 21 }, "owner": 0 },
+    { "pos": { "x": 31, "y": 27 }, "owner": 0 },
+    { "pos": { "x": 23, "y": 19 }, "owner": 0 },
+    { "pos": { "x": 26, "y": 16 }, "owner": 0 },
+    { "pos": { "x": 30, "y": 12 }, "owner": 0 },
+    { "pos": { "x": 21, "y": 14 }, "owner": 1 },
+    { "pos": { "x": 15, "y": 16 }, "owner": 0 },
+    { "pos": { "x": 15, "y": 22 }, "owner": 0 },
+    { "pos": { "x": 10, "y": 16 }, "owner": 0 },
+    { "pos": { "x": 9, "y": 11 }, "owner": 0 },
+    { "pos": { "x": 7, "y": 6 }, "owner": 0 },
+    { "pos": { "x": 15, "y": 5 }, "owner": 1 },
+    { "pos": { "x": 27, "y": 31 }, "owner": 0 },
+    { "pos": { "x": 43, "y": 29 }, "owner": 0 },
+    { "pos": { "x": 18, "y": 26 }, "owner": 0 }
   ],
   "units": [
-    { "type": "assaultInfantry", "owner": 0, "pos": { "x": 48, "y": 23 } },
-    { "type": "assaultInfantry", "owner": 0, "pos": { "x": 49, "y": 23 } },
-    { "type": "assaultInfantry", "owner": 0, "pos": { "x": 47, "y": 23 } },
-    { "type": "infantry", "owner": 0, "pos": { "x": 48, "y": 24 } },
-    { "type": "infantry", "owner": 0, "pos": { "x": 48, "y": 22 } },
-    { "type": "mediumTank", "owner": 0, "pos": { "x": 48, "y": 21 } },
-    { "type": "mediumTank", "owner": 0, "pos": { "x": 47, "y": 22 } },
-    { "type": "mediumTank", "owner": 0, "pos": { "x": 50, "y": 23 } },
-    { "type": "mediumTank", "owner": 0, "pos": { "x": 49, "y": 24 } },
-    { "type": "lightTank", "owner": 0, "pos": { "x": 49, "y": 22 } },
-    { "type": "lightTank", "owner": 0, "pos": { "x": 47, "y": 24 } },
-    { "type": "artillery", "owner": 0, "pos": { "x": 48, "y": 25 } },
-    { "type": "artillery", "owner": 0, "pos": { "x": 46, "y": 23 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 46, "y": 26 } },
+    { "type": "mediumTank", "owner": 2, "pos": { "x": 44, "y": 25 } },
+    { "type": "mediumTank", "owner": 2, "pos": { "x": 45, "y": 26 } },
+    { "type": "lightTank", "owner": 2, "pos": { "x": 43, "y": 25 } },
+    { "type": "assaultInfantry", "owner": 2, "pos": { "x": 46, "y": 27 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 44, "y": 26 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 45, "y": 13 } },
+    { "type": "mediumTank", "owner": 2, "pos": { "x": 45, "y": 15 } },
+    { "type": "lightTank", "owner": 2, "pos": { "x": 44, "y": 14 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 45, "y": 12 } },
+    { "type": "mediumTank", "owner": 2, "pos": { "x": 46, "y": 24 } },
+    { "type": "mediumTank", "owner": 2, "pos": { "x": 47, "y": 24 } },
+    { "type": "lightTank", "owner": 2, "pos": { "x": 46, "y": 23 } },
+    { "type": "assaultInfantry", "owner": 2, "pos": { "x": 47, "y": 23 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 46, "y": 22 } },
+    { "type": "artillery", "owner": 2, "pos": { "x": 48, "y": 24 } },
+    { "type": "artillery", "owner": 2, "pos": { "x": 45, "y": 23 } },
     {
       "type": "halftrack",
-      "owner": 0,
-      "pos": { "x": 50, "y": 24 },
+      "owner": 2,
+      "pos": { "x": 47, "y": 22 },
       "cargo": [
         {
           "type": "infantry"
@@ -140,8 +144,8 @@
     },
     {
       "type": "halftrack",
-      "owner": 0,
-      "pos": { "x": 49, "y": 21 },
+      "owner": 2,
+      "pos": { "x": 46, "y": 21 },
       "cargo": [
         {
           "type": "infantry"
@@ -150,47 +154,8 @@
     },
     {
       "type": "halftrack",
-      "owner": 0,
-      "pos": { "x": 49, "y": 25 },
-      "cargo": [
-        {
-          "type": "infantry"
-        }
-      ]
-    },
-    { "type": "supplyTruck", "owner": 0, "pos": { "x": 51, "y": 23 } },
-    { "type": "supplyTruck", "owner": 0, "pos": { "x": 47, "y": 21 } },
-    { "type": "recon", "owner": 0, "pos": { "x": 46, "y": 22 } },
-    { "type": "mobileAA", "owner": 0, "pos": { "x": 48, "y": 26 } },
-    { "type": "assaultInfantry", "owner": 0, "pos": { "x": 50, "y": 19 } },
-    { "type": "infantry", "owner": 0, "pos": { "x": 51, "y": 20 } },
-    { "type": "mediumTank", "owner": 0, "pos": { "x": 51, "y": 18 } },
-    { "type": "lightTank", "owner": 0, "pos": { "x": 50, "y": 18 } },
-    { "type": "lightTank", "owner": 0, "pos": { "x": 49, "y": 19 } },
-    {
-      "type": "halftrack",
-      "owner": 0,
-      "pos": { "x": 51, "y": 17 },
-      "cargo": [
-        {
-          "type": "infantry"
-        }
-      ]
-    },
-    { "type": "supplyTruck", "owner": 0, "pos": { "x": 50, "y": 20 } },
-    { "type": "assaultInfantry", "owner": 0, "pos": { "x": 48, "y": 14 } },
-    { "type": "assaultInfantry", "owner": 0, "pos": { "x": 48, "y": 13 } },
-    { "type": "infantry", "owner": 0, "pos": { "x": 49, "y": 14 } },
-    { "type": "mediumTank", "owner": 0, "pos": { "x": 48, "y": 15 } },
-    { "type": "mediumTank", "owner": 0, "pos": { "x": 47, "y": 14 } },
-    { "type": "lightTank", "owner": 0, "pos": { "x": 48, "y": 16 } },
-    { "type": "lightTank", "owner": 0, "pos": { "x": 50, "y": 14 } },
-    { "type": "artillery", "owner": 0, "pos": { "x": 49, "y": 13 } },
-    { "type": "recon", "owner": 0, "pos": { "x": 48, "y": 12 } },
-    {
-      "type": "halftrack",
-      "owner": 0,
-      "pos": { "x": 47, "y": 13 },
+      "owner": 2,
+      "pos": { "x": 45, "y": 22 },
       "cargo": [
         {
           "type": "infantry"
@@ -199,136 +164,216 @@
     },
     {
       "type": "halftrack",
-      "owner": 0,
-      "pos": { "x": 49, "y": 15 },
+      "owner": 2,
+      "pos": { "x": 49, "y": 24 },
+      "cargo": [
+        {
+          "type": "assaultInfantry"
+        }
+      ]
+    },
+    { "type": "supplyTruck", "owner": 2, "pos": { "x": 48, "y": 25 } },
+    { "type": "supplyTruck", "owner": 2, "pos": { "x": 49, "y": 23 } },
+    { "type": "supplyTruck", "owner": 2, "pos": { "x": 45, "y": 21 } },
+    { "type": "recon", "owner": 2, "pos": { "x": 50, "y": 24 } },
+    { "type": "mobileAA", "owner": 2, "pos": { "x": 49, "y": 25 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 47, "y": 21 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 48, "y": 26 } },
+    { "type": "assaultInfantry", "owner": 2, "pos": { "x": 50, "y": 19 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 51, "y": 20 } },
+    { "type": "mediumTank", "owner": 2, "pos": { "x": 51, "y": 18 } },
+    { "type": "mediumTank", "owner": 2, "pos": { "x": 50, "y": 18 } },
+    { "type": "lightTank", "owner": 2, "pos": { "x": 49, "y": 19 } },
+    { "type": "lightTank", "owner": 2, "pos": { "x": 51, "y": 17 } },
+    {
+      "type": "halftrack",
+      "owner": 2,
+      "pos": { "x": 50, "y": 20 },
       "cargo": [
         {
           "type": "infantry"
         }
       ]
     },
-    { "type": "supplyTruck", "owner": 0, "pos": { "x": 47, "y": 15 } },
-    { "type": "infantry", "owner": 0, "pos": { "x": 48, "y": 7 } },
-    { "type": "infantry", "owner": 0, "pos": { "x": 48, "y": 6 } },
-    { "type": "infantry", "owner": 0, "pos": { "x": 48, "y": 8 } },
-    { "type": "infantry", "owner": 0, "pos": { "x": 49, "y": 7 } },
-    { "type": "assaultInfantry", "owner": 0, "pos": { "x": 49, "y": 8 } },
-    { "type": "mediumTank", "owner": 0, "pos": { "x": 49, "y": 6 } },
-    { "type": "lightTank", "owner": 0, "pos": { "x": 48, "y": 9 } },
-    { "type": "lightTank", "owner": 0, "pos": { "x": 48, "y": 5 } },
-    { "type": "artillery", "owner": 0, "pos": { "x": 50, "y": 7 } },
-    { "type": "mortar", "owner": 0, "pos": { "x": 48, "y": 4 } },
-    { "type": "fighter", "owner": 0, "pos": { "x": 51, "y": 19 } },
-    { "type": "fighter", "owner": 0, "pos": { "x": 51, "y": 21 } },
-    { "type": "diveBomber", "owner": 0, "pos": { "x": 50, "y": 17 } },
-    { "type": "diveBomber", "owner": 0, "pos": { "x": 50, "y": 21 } },
-    { "type": "diveBomber", "owner": 0, "pos": { "x": 48, "y": 19 } },
-    { "type": "diveBomber", "owner": 0, "pos": { "x": 50, "y": 22 } },
-    { "type": "bomber", "owner": 0, "pos": { "x": 51, "y": 24 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 45, "y": 27 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 47, "y": 28 } },
+    {
+      "type": "halftrack",
+      "owner": 2,
+      "pos": { "x": 51, "y": 21 },
+      "cargo": [
+        {
+          "type": "infantry"
+        }
+      ]
+    },
+    { "type": "supplyTruck", "owner": 2, "pos": { "x": 50, "y": 17 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 50, "y": 21 } },
+    { "type": "assaultInfantry", "owner": 2, "pos": { "x": 48, "y": 14 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 48, "y": 13 } },
+    { "type": "mediumTank", "owner": 2, "pos": { "x": 49, "y": 14 } },
+    { "type": "lightTank", "owner": 2, "pos": { "x": 48, "y": 15 } },
+    { "type": "artillery", "owner": 2, "pos": { "x": 47, "y": 14 } },
+    { "type": "recon", "owner": 2, "pos": { "x": 48, "y": 16 } },
+    {
+      "type": "halftrack",
+      "owner": 2,
+      "pos": { "x": 50, "y": 14 },
+      "cargo": [
+        {
+          "type": "infantry"
+        }
+      ]
+    },
+    {
+      "type": "halftrack",
+      "owner": 2,
+      "pos": { "x": 49, "y": 13 },
+      "cargo": [
+        {
+          "type": "infantry"
+        }
+      ]
+    },
+    { "type": "supplyTruck", "owner": 2, "pos": { "x": 48, "y": 12 } },
+    { "type": "supplyTruck", "owner": 2, "pos": { "x": 47, "y": 13 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 48, "y": 7 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 48, "y": 6 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 48, "y": 8 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 49, "y": 7 } },
+    { "type": "assaultInfantry", "owner": 2, "pos": { "x": 49, "y": 8 } },
+    { "type": "assaultInfantry", "owner": 2, "pos": { "x": 49, "y": 6 } },
+    { "type": "mediumTank", "owner": 2, "pos": { "x": 48, "y": 9 } },
+    { "type": "mediumTank", "owner": 2, "pos": { "x": 48, "y": 5 } },
+    { "type": "lightTank", "owner": 2, "pos": { "x": 50, "y": 7 } },
+    { "type": "lightTank", "owner": 2, "pos": { "x": 48, "y": 4 } },
+    { "type": "artillery", "owner": 2, "pos": { "x": 50, "y": 6 } },
+    { "type": "artillery", "owner": 2, "pos": { "x": 49, "y": 5 } },
+    { "type": "mortar", "owner": 2, "pos": { "x": 50, "y": 8 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 50, "y": 5 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 51, "y": 4 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 51, "y": 6 } },
+    { "type": "assaultInfantry", "owner": 2, "pos": { "x": 50, "y": 4 } },
+    { "type": "mediumTank", "owner": 2, "pos": { "x": 51, "y": 3 } },
+    { "type": "artillery", "owner": 2, "pos": { "x": 51, "y": 7 } },
+    { "type": "artillery", "owner": 2, "pos": { "x": 50, "y": 3 } },
+    { "type": "supplyTruck", "owner": 2, "pos": { "x": 51, "y": 8 } },
+    { "type": "infantry", "owner": 2, "pos": { "x": 51, "y": 15 } },
+    { "type": "fighter", "owner": 2, "pos": { "x": 51, "y": 19 } },
+    { "type": "fighter", "owner": 2, "pos": { "x": 48, "y": 19 } },
+    { "type": "diveBomber", "owner": 2, "pos": { "x": 49, "y": 18 } },
+    { "type": "diveBomber", "owner": 2, "pos": { "x": 51, "y": 16 } },
+    { "type": "diveBomber", "owner": 2, "pos": { "x": 49, "y": 20 } },
+    { "type": "diveBomber", "owner": 2, "pos": { "x": 51, "y": 23 } },
+    { "type": "bomber", "owner": 2, "pos": { "x": 50, "y": 22 } },
+    { "type": "infantry", "owner": 0, "pos": { "x": 45, "y": 27 } },
+    { "type": "infantry", "owner": 0, "pos": { "x": 47, "y": 28 } },
     {
       "type": "infantry",
-      "owner": 1,
-      "pos": { "x": 46, "y": 24 },
+      "owner": 0,
+      "pos": { "x": 43, "y": 24 },
+      "hp": 60
+    },
+    {
+      "type": "infantry",
+      "owner": 0,
+      "pos": { "x": 46, "y": 28 },
+      "hp": 60
+    },
+    {
+      "type": "artillery",
+      "owner": 0,
+      "pos": { "x": 42, "y": 24 },
       "hp": 70
     },
+    { "type": "infantry", "owner": 0, "pos": { "x": 43, "y": 23 } },
+    { "type": "infantry", "owner": 0, "pos": { "x": 43, "y": 20 } },
+    { "type": "mortar", "owner": 0, "pos": { "x": 43, "y": 19 } },
     {
       "type": "infantry",
-      "owner": 1,
-      "pos": { "x": 46, "y": 26 },
-      "hp": 70
-    },
-    { "type": "artillery", "owner": 1, "pos": { "x": 45, "y": 26 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 43, "y": 23 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 43, "y": 20 } },
-    { "type": "mortar", "owner": 1, "pos": { "x": 43, "y": 19 } },
-    {
-      "type": "infantry",
-      "owner": 1,
+      "owner": 0,
       "pos": { "x": 44, "y": 17 },
       "hp": 70
     },
-    { "type": "infantry", "owner": 1, "pos": { "x": 45, "y": 14 } },
+    { "type": "infantry", "owner": 0, "pos": { "x": 45, "y": 14 } },
     {
       "type": "infantry",
-      "owner": 1,
-      "pos": { "x": 44, "y": 14 },
+      "owner": 0,
+      "pos": { "x": 44, "y": 13 },
       "hp": 70
     },
-    { "type": "artillery", "owner": 1, "pos": { "x": 45, "y": 13 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 45, "y": 10 } },
-    { "type": "heavyTank", "owner": 1, "pos": { "x": 43, "y": 28 } },
-    { "type": "lightTank", "owner": 1, "pos": { "x": 44, "y": 29 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 45, "y": 29 } },
-    { "type": "supplyTruck", "owner": 1, "pos": { "x": 43, "y": 27 } },
-    { "type": "heavyTank", "owner": 1, "pos": { "x": 40, "y": 10 } },
-    { "type": "lightTank", "owner": 1, "pos": { "x": 41, "y": 11 } },
-    { "type": "supplyTruck", "owner": 1, "pos": { "x": 39, "y": 11 } },
-    { "type": "lightTank", "owner": 1, "pos": { "x": 36, "y": 21 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 36, "y": 19 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 43, "y": 8 } },
-    { "type": "mediumTank", "owner": 1, "pos": { "x": 43, "y": 7 } },
-    { "type": "mediumTank", "owner": 1, "pos": { "x": 43, "y": 9 } },
-    { "type": "mediumTank", "owner": 1, "pos": { "x": 44, "y": 8 } },
-    { "type": "recon", "owner": 1, "pos": { "x": 42, "y": 9 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 41, "y": 8 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 43, "y": 6 } },
-    { "type": "artillery", "owner": 1, "pos": { "x": 44, "y": 7 } },
-    { "type": "artillery", "owner": 1, "pos": { "x": 44, "y": 9 } },
-    { "type": "supplyTruck", "owner": 1, "pos": { "x": 36, "y": 33 } },
-    { "type": "infantry", "owner": 1, "pos": { "x": 30, "y": 27 } },
+    { "type": "artillery", "owner": 0, "pos": { "x": 43, "y": 14 } },
+    { "type": "infantry", "owner": 0, "pos": { "x": 45, "y": 10 } },
+    { "type": "heavyTank", "owner": 0, "pos": { "x": 43, "y": 28 } },
+    { "type": "lightTank", "owner": 0, "pos": { "x": 44, "y": 29 } },
+    { "type": "infantry", "owner": 0, "pos": { "x": 45, "y": 29 } },
+    { "type": "supplyTruck", "owner": 0, "pos": { "x": 43, "y": 27 } },
+    { "type": "heavyTank", "owner": 0, "pos": { "x": 40, "y": 10 } },
+    { "type": "lightTank", "owner": 0, "pos": { "x": 41, "y": 11 } },
+    { "type": "supplyTruck", "owner": 0, "pos": { "x": 39, "y": 11 } },
+    { "type": "lightTank", "owner": 0, "pos": { "x": 36, "y": 21 } },
+    { "type": "infantry", "owner": 0, "pos": { "x": 36, "y": 19 } },
+    { "type": "infantry", "owner": 0, "pos": { "x": 43, "y": 8 } },
+    { "type": "mediumTank", "owner": 0, "pos": { "x": 43, "y": 7 } },
+    { "type": "mediumTank", "owner": 0, "pos": { "x": 43, "y": 9 } },
+    { "type": "mediumTank", "owner": 0, "pos": { "x": 44, "y": 8 } },
+    { "type": "recon", "owner": 0, "pos": { "x": 42, "y": 9 } },
+    { "type": "infantry", "owner": 0, "pos": { "x": 41, "y": 8 } },
+    { "type": "infantry", "owner": 0, "pos": { "x": 43, "y": 6 } },
+    { "type": "artillery", "owner": 0, "pos": { "x": 44, "y": 7 } },
+    { "type": "artillery", "owner": 0, "pos": { "x": 44, "y": 9 } },
+    { "type": "supplyTruck", "owner": 0, "pos": { "x": 36, "y": 33 } },
+    { "type": "infantry", "owner": 0, "pos": { "x": 30, "y": 27 } },
     {
       "type": "infantry",
-      "owner": 1,
+      "owner": 0,
       "pos": { "x": 15, "y": 22 },
       "hp": 60
     },
     {
       "type": "infantry",
-      "owner": 1,
+      "owner": 0,
       "pos": { "x": 7, "y": 6 },
       "hp": 60
     },
     {
       "type": "infantry",
-      "owner": 1,
+      "owner": 0,
       "pos": { "x": 27, "y": 22 },
       "hp": 50
     },
-    { "type": "fighter", "owner": 1, "pos": { "x": 32, "y": 32 } },
-    { "type": "fighter", "owner": 1, "pos": { "x": 32, "y": 33 } },
-    { "type": "bomber", "owner": 1, "pos": { "x": 31, "y": 32 } },
-    { "type": "flakGun", "owner": 1, "pos": { "x": 36, "y": 32 } },
-    { "type": "infantry", "owner": 2, "pos": { "x": 42, "y": 2 } },
-    { "type": "infantry", "owner": 2, "pos": { "x": 41, "y": 2 } },
-    { "type": "infantry", "owner": 2, "pos": { "x": 42, "y": 3 } },
-    { "type": "assaultInfantry", "owner": 2, "pos": { "x": 40, "y": 2 } },
-    { "type": "artillery", "owner": 2, "pos": { "x": 41, "y": 1 } },
-    { "type": "artillery", "owner": 2, "pos": { "x": 44, "y": 2 } },
-    { "type": "infantry", "owner": 2, "pos": { "x": 38, "y": 3 } },
-    { "type": "mortar", "owner": 2, "pos": { "x": 40, "y": 3 } },
-    { "type": "lightTank", "owner": 2, "pos": { "x": 39, "y": 2 } },
-    { "type": "recon", "owner": 2, "pos": { "x": 39, "y": 4 } },
-    { "type": "supplyTruck", "owner": 2, "pos": { "x": 37, "y": 3 } },
-    { "type": "heavyTank", "owner": 2, "pos": { "x": 23, "y": 7 } },
-    { "type": "lightTank", "owner": 2, "pos": { "x": 24, "y": 8 } },
-    { "type": "infantry", "owner": 2, "pos": { "x": 24, "y": 6 } },
+    { "type": "fighter", "owner": 0, "pos": { "x": 32, "y": 32 } },
+    { "type": "fighter", "owner": 0, "pos": { "x": 32, "y": 33 } },
+    { "type": "bomber", "owner": 0, "pos": { "x": 31, "y": 32 } },
+    { "type": "flakGun", "owner": 0, "pos": { "x": 36, "y": 32 } },
+    { "type": "infantry", "owner": 1, "pos": { "x": 42, "y": 2 } },
+    { "type": "infantry", "owner": 1, "pos": { "x": 41, "y": 2 } },
+    { "type": "infantry", "owner": 1, "pos": { "x": 42, "y": 3 } },
+    { "type": "assaultInfantry", "owner": 1, "pos": { "x": 40, "y": 2 } },
+    { "type": "artillery", "owner": 1, "pos": { "x": 41, "y": 1 } },
+    { "type": "artillery", "owner": 1, "pos": { "x": 44, "y": 2 } },
+    { "type": "infantry", "owner": 1, "pos": { "x": 38, "y": 3 } },
+    { "type": "mortar", "owner": 1, "pos": { "x": 40, "y": 3 } },
+    { "type": "lightTank", "owner": 1, "pos": { "x": 39, "y": 2 } },
+    { "type": "recon", "owner": 1, "pos": { "x": 39, "y": 4 } },
+    { "type": "supplyTruck", "owner": 1, "pos": { "x": 37, "y": 3 } },
+    { "type": "heavyTank", "owner": 1, "pos": { "x": 23, "y": 7 } },
+    { "type": "lightTank", "owner": 1, "pos": { "x": 24, "y": 8 } },
+    { "type": "infantry", "owner": 1, "pos": { "x": 24, "y": 6 } },
     {
       "type": "infantry",
-      "owner": 2,
+      "owner": 1,
       "pos": { "x": 21, "y": 14 },
       "hp": 70
     },
-    { "type": "fighter", "owner": 2, "pos": { "x": 11, "y": 23 } },
-    { "type": "bomber", "owner": 2, "pos": { "x": 11, "y": 24 } },
-    { "type": "fighter", "owner": 2, "pos": { "x": 23, "y": 11 } },
-    { "type": "supplyTruck", "owner": 2, "pos": { "x": 0, "y": 22 } }
+    { "type": "fighter", "owner": 1, "pos": { "x": 11, "y": 23 } },
+    { "type": "bomber", "owner": 1, "pos": { "x": 11, "y": 24 } },
+    { "type": "fighter", "owner": 1, "pos": { "x": 23, "y": 11 } },
+    { "type": "supplyTruck", "owner": 1, "pos": { "x": 0, "y": 22 } },
+    { "type": "infantry", "owner": 1, "pos": { "x": 1, "y": 21 } }
   ],
   "arrivals": [
     {
       "day": 5,
-      "player": 1,
+      "player": 0,
       "name": "De Gaulle's 4th Armoured",
       "zone": [{ "x": 26, "y": 31 }, { "x": 28, "y": 31 }, { "x": 27, "y": 32 }, { "x": 27, "y": 29 }, { "x": 25, "y": 31 }, { "x": 29, "y": 31 }, { "x": 26, "y": 32 }, { "x": 28, "y": 32 }, { "x": 27, "y": 33 }, { "x": 27, "y": 28 }],
       "units": [
@@ -347,8 +392,8 @@
       ]
     },
     {
-      "day": 7,
-      "player": 1,
+      "day": 9,
+      "player": 0,
       "name": "The Weygand line",
       "zone": [{ "x": 20, "y": 28 }, { "x": 19, "y": 29 }, { "x": 21, "y": 29 }, { "x": 20, "y": 30 }, { "x": 20, "y": 27 }, { "x": 19, "y": 28 }, { "x": 21, "y": 28 }, { "x": 18, "y": 29 }, { "x": 19, "y": 30 }, { "x": 20, "y": 26 }],
       "units": [
@@ -367,8 +412,8 @@
       ]
     },
     {
-      "day": 9,
-      "player": 2,
+      "day": 14,
+      "player": 1,
       "name": "1st Armoured Division",
       "zone": [{ "x": 1, "y": 21 }, { "x": 0, "y": 22 }, { "x": 1, "y": 20 }, { "x": 2, "y": 21 }, { "x": 1, "y": 22 }, { "x": 0, "y": 23 }, { "x": 2, "y": 20 }, { "x": 3, "y": 21 }, { "x": 2, "y": 22 }, { "x": 1, "y": 23 }],
       "units": [
@@ -388,7 +433,7 @@
     }
   ],
   "settings": {
-    "incomePerProperty": 300,
+    "incomePerProperty": 100,
     "citySupplies": 5
   },
   "victory": [
@@ -399,14 +444,15 @@
       "type": "rout"
     },
     {
-      "type": "captureProperties",
+      "type": "holdProperties",
       "side": "axis",
-      "properties": [{ "x": 10, "y": 16 }, { "x": 7, "y": 6 }]
+      "properties": [{ "x": 10, "y": 16 }],
+      "days": 3
     },
     {
       "type": "surviveDays",
       "side": "allies",
-      "days": 18
+      "days": 22
     }
   ]
 }

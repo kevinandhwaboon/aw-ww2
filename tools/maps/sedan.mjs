@@ -1,5 +1,5 @@
 // Generates src/scenarios/sedan.json: the German breakthrough on the Meuse and the race to the
-// Channel, 13 May 1940. Scenario design: docs/26-scenarios-sedan.md.
+// Channel, 14 May 1940. Scenario design: docs/26-scenarios-sedan.md.
 //
 // The coast comes from the Natural Earth 1:50m land outline (the `world-atlas` dev dependency, public
 // domain); towns, rivers, woods and roads are real longitude/latitude points projected onto the grid,
@@ -136,9 +136,9 @@ for (const [name, points] of Object.entries(RIVERS)) {
 
 // ---------------------------------------------------------------- places
 
-const GERMANY = 0;
-const FRANCE = 1;
-const UK = 2;
+const FRANCE = 0;
+const UK = 1;
+const GERMANY = 2;
 // [name, lon, lat, kind, owner]  kind: Q hq, f factory, A airfield, P port, C city.
 const PLACES = [
   // Germany, coming out of the Ardennes and across Belgium.
@@ -150,8 +150,8 @@ const PLACES = [
   ["Ciney", 5.1, 50.3, "C", GERMANY],
   ["Hannut", 5.08, 50.66, "C", GERMANY],
   // The Meuse.
-  ["Sedan", 4.92, 49.68, "C", FRANCE],
-  ["Charleville", 4.71, 49.73, "C", FRANCE],
+  ["Sedan", 4.92, 49.68, "C", GERMANY],
+  ["Charleville", 4.71, 49.73, "f", FRANCE],
   ["Montherme", 4.7, 49.9, "C", FRANCE],
   ["Givet", 4.73, 50.12, "C", FRANCE],
   ["Dinant", 4.82, 50.27, "C", FRANCE],
@@ -171,7 +171,7 @@ const PLACES = [
   ["Rethel", 4.37, 49.54, "C", FRANCE],
   ["Montcornet", 4.02, 49.69, "C", FRANCE],
   ["Hirson", 4.08, 49.93, "C", FRANCE],
-  ["Maubeuge", 3.97, 50.3, "C", FRANCE],
+  ["Maubeuge", 3.97, 50.3, "f", FRANCE],
   ["Le Cateau", 3.5, 50.1, "C", FRANCE],
   ["Saint-Quentin", 3.29, 49.88, "C", FRANCE],
   ["Laon", 3.62, 49.57, "C", FRANCE],
@@ -335,6 +335,21 @@ for (const route of ROADS) {
   }
 }
 
+// Two bridges carry tanks by the morning of 14 May: the engineers' pontoon bridge at Gaulier, by Sedan,
+// and Rommel's by Dinant. The Allied air forces spent themselves trying to cut the first.
+const bridgeBy = (name) => {
+  const p = placed.get(name);
+  let best;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === "!") {
+    const d = Math.abs(x - p.x) + Math.abs(y - p.y);
+    if (!best || d < best.d) best = { d, x, y };
+  }
+  if (!best) throw new Error(`No bridge by ${name}`);
+  set(best.x, best.y, "%");
+  return { x: best.x, y: best.y };
+};
+const BRIDGES = { Sedan: bridgeBy("Sedan"), Dinant: bridgeBy("Dinant") };
+
 // The Maginot extension at Sedan: casemates along the Meuse, most of them unfinished in May 1940.
 const BUNKERS = [];
 for (const [lon, lat] of [[4.84, 49.62], [4.98, 49.58]]) {
@@ -364,7 +379,7 @@ const eastBank = new Set();
     for (const [dx, dy] of N4) {
       const [x, y] = [p.x + dx, p.y + dy];
       const ch = at(x, y);
-      if (ch === undefined || "~!#S".includes(ch) || eastBank.has(key(x, y))) continue;
+      if (ch === undefined || "~!%#S".includes(ch) || eastBank.has(key(x, y))) continue;
       const [lon, lat] = pointAt(x + 0.5, y + 0.5);
       // In Belgium there is no river between the armies: Hannut and east of it is German.
       if (lat > 50.48 && lon < 5.0) continue;
@@ -396,18 +411,36 @@ const by = (owner, name, ...types) => {
   }
 };
 const on = (owner, name, type, extra = {}) => add(type, owner, placed.get(name), extra);
+/** Units already over the river, on the first free squares past a standing bridge. */
+const bridgehead = (name, ...types) => {
+  const bridge = BRIDGES[name];
+  for (const type of types) {
+    let best;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const ch = at(x, y);
+      if (used.has(key(x, y)) || taken.has(key(x, y)) || eastBank.has(key(x, y)) || !LAND(ch) || (ch === "H" && !FOOT.includes(type))) continue;
+      const d = Math.abs(x - bridge.x) + Math.abs(y - bridge.y) + (ch === "=" ? 0 : 0.2);
+      if (!best || d < best.d) best = { d, x, y };
+    }
+    add(type, GERMANY, { x: best.x, y: best.y });
+  }
+};
 const riders = (type) => ["halftrack", { cargo: [{ type }] }];
 
 // Germany. The Schwerpunkt first: Guderian's three panzer divisions at Sedan, then Reinhardt at
 // Monthermé and Hoth (with Rommel) at Dinant. Army Group B pins the Allies in Belgium.
-on(GERMANY, "Bouillon", "assaultInfantry");
-by(GERMANY, "Bouillon", "assaultInfantry", "assaultInfantry", "infantry", "infantry", "mediumTank", "mediumTank", "mediumTank", "mediumTank", "lightTank", "lightTank",
-  "artillery", "artillery", riders("infantry"), riders("infantry"), riders("infantry"), "supplyTruck", "supplyTruck", "recon", "mobileAA");
-by(GERMANY, "Saint-Hubert", "assaultInfantry", "infantry", "mediumTank", "lightTank", "lightTank", riders("infantry"), "supplyTruck");
+bridgehead("Sedan", "infantry", "mediumTank", "mediumTank", "lightTank", "assaultInfantry", "infantry");
+bridgehead("Dinant", "infantry", "mediumTank", "lightTank", "infantry");
+on(GERMANY, "Sedan", "mediumTank");
+by(GERMANY, "Sedan", "mediumTank", "lightTank", "assaultInfantry", "infantry",
+  "artillery", "artillery", riders("infantry"), riders("infantry"), riders("infantry"), riders("assaultInfantry"), "supplyTruck", "supplyTruck", "supplyTruck", "recon", "mobileAA", "infantry", "infantry");
+by(GERMANY, "Saint-Hubert", "assaultInfantry", "infantry", "mediumTank", "mediumTank", "lightTank", "lightTank", riders("infantry"), riders("infantry"), "supplyTruck", "infantry");
 on(GERMANY, "Ciney", "assaultInfantry");
-by(GERMANY, "Ciney", "assaultInfantry", "infantry", "mediumTank", "mediumTank", "lightTank", "lightTank", "artillery", "recon", riders("infantry"), riders("infantry"), "supplyTruck");
+by(GERMANY, "Ciney", "infantry", "mediumTank", "lightTank", "artillery", "recon", riders("infantry"), riders("infantry"), "supplyTruck", "supplyTruck");
 on(GERMANY, "Hannut", "infantry");
-by(GERMANY, "Hannut", "infantry", "infantry", "infantry", "assaultInfantry", "mediumTank", "lightTank", "lightTank", "artillery", "mortar");
+by(GERMANY, "Hannut", "infantry", "infantry", "infantry", "assaultInfantry", "assaultInfantry", "mediumTank", "mediumTank", "lightTank", "lightTank", "artillery", "artillery", "mortar");
+by(GERMANY, "Tongeren", "infantry", "infantry", "infantry", "assaultInfantry", "mediumTank", "artillery", "artillery", "supplyTruck");
+on(GERMANY, "Marche", "infantry");
 // The Luftwaffe: Stukas over Sedan, with escort.
 on(GERMANY, "Saint-Hubert", "fighter");
 by(GERMANY, "Saint-Hubert", "fighter", "diveBomber", "diveBomber", "diveBomber");
@@ -415,8 +448,7 @@ by(GERMANY, "Neufchateau", "diveBomber", "bomber");
 
 // France. The weak hinge at Sedan (55th and 71st Divisions) and the Ninth Army strung out along the Meuse.
 for (const p of BUNKERS) add("infantry", FRANCE, p);
-on(FRANCE, "Sedan", "infantry", { hp: 70 });
-by(FRANCE, "Sedan", ["infantry", { hp: 70 }], "artillery");
+by(FRANCE, "Sedan", ["infantry", { hp: 60 }], ["infantry", { hp: 60 }], ["artillery", { hp: 70 }]);
 on(FRANCE, "Charleville", "infantry");
 on(FRANCE, "Montherme", "infantry");
 by(FRANCE, "Montherme", "mortar");
@@ -451,7 +483,7 @@ on(UK, "Arras", "infantry", { hp: 70 });
 on(UK, "Poix", "fighter");
 by(UK, "Poix", "bomber");
 on(UK, "Vitry", "fighter");
-by(UK, "Dieppe", "supplyTruck");
+by(UK, "Dieppe", "supplyTruck", "infantry");
 
 // ---------------------------------------------------------------- reinforcements
 
@@ -464,8 +496,8 @@ const around = (name, count) => {
 const arrive = (day, player, name, place, ...types) => ({ day, player, name, zone: around(place, types.length + 6), units: types.map((type) => ({ type })) });
 const arrivals = [
   arrive(5, FRANCE, "De Gaulle's 4th Armoured", "Soissons", "heavyTank", "mediumTank", "lightTank", "supplyTruck"),
-  arrive(7, FRANCE, "The Weygand line", "Compiegne", "infantry", "infantry", "artillery", "mediumTank"),
-  arrive(9, UK, "1st Armoured Division", "Dieppe", "mediumTank", "lightTank", "infantry", "supplyTruck"),
+  arrive(9, FRANCE, "The Weygand line", "Compiegne", "infantry", "infantry", "artillery", "mediumTank"),
+  arrive(14, UK, "1st Armoured Division", "Dieppe", "mediumTank", "lightTank", "infantry", "supplyTruck"),
 ];
 
 // ---------------------------------------------------------------- write
@@ -475,24 +507,24 @@ const scenario = {
   id: "sedan",
   name: "Sedan",
   description:
-    "13 May 1940. The best Allied armies have marched into Belgium, and seven panzer divisions have come out of the Ardennes behind them. Germany wins by taking Abbeville and Boulogne before day 18. The Allies are expected to lose: hold the Meuse as long as you can, then cut the corridor behind the tanks. Cities here run out of supplies, and only a Supply Truck from an HQ or a factory can fill them.",
+    "14 May 1940. The best Allied armies have marched into Belgium, and seven panzer divisions have come out of the Ardennes behind them. Their bridges at Sedan and Dinant already carry tanks. Germany wins by taking Abbeville, on the Channel, and holding it for three days: that cuts off everyone to the north. The Allies win if they hold out to day 22, but they are expected to lose: cut the bridges, hold the towns as long as you can, and strike at the corridor behind the tanks. Cities here run out of supplies, and only a Supply Truck from an HQ or a factory can fill them.",
   landscape: "low-countries",
   map: grid.map((row) => row.join("")),
   players: [
-    { name: "Germany", nation: "germany", funds: 6000, buildable: ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "artillery", "mobileAA", "flakGun", ...AIR, "diveBomber"], facing: "left" },
-    { name: "France", nation: "france", funds: 3000, buildable: ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "heavyTank", "artillery", "flakGun", ...AIR] },
+    { name: "France", nation: "france", funds: 1000, buildable: ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "heavyTank", "artillery", "flakGun", ...AIR] },
     // No factory: what the BEF has is what it brought (26-scenarios-sedan §1, "Build lists").
-    { name: "United Kingdom", nation: "uk", funds: 3000, buildable: [...AIR] },
+    { name: "United Kingdom", nation: "uk", funds: 2000, buildable: [...AIR] },
+    { name: "Germany", nation: "germany", funds: 9000, buildable: ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "artillery", "mobileAA", "flakGun", ...AIR, "diveBomber"], facing: "left" },
   ],
   propertyOwners: owners,
   units,
   arrivals,
-  settings: { incomePerProperty: 300, citySupplies: 5 },
+  settings: { incomePerProperty: 100, citySupplies: 5 },
   victory: [
     { type: "hqCapture" },
     { type: "rout" },
-    { type: "captureProperties", side: "axis", properties: [placed.get("Abbeville"), placed.get("Boulogne")] },
-    { type: "surviveDays", side: "allies", days: 18 },
+    { type: "holdProperties", side: "axis", properties: [placed.get("Abbeville")], days: 3 },
+    { type: "surviveDays", side: "allies", days: 22 },
   ],
 };
 
@@ -505,11 +537,11 @@ const json = JSON.stringify(scenario, null, 2)
   .replace(/\[\s+((?:"[a-zA-Z]+",?\s+)+)\]/g, (_, list) => `[${list.trim().split(/,\s+/).join(", ")}]`);
 writeFileSync(new URL("../../src/scenarios/sedan.json", import.meta.url), json + "\n");
 
-const LETTER = ["g", "f", "u"];
+const LETTER = ["f", "u", "g"];
 const unitAt = new Map(units.map((u) => [key(u.pos.x, u.pos.y), LETTER[u.owner]]));
 if (process.argv.includes("--units")) console.log(grid.map((row, y) => `${String(y).padStart(2)} ${row.map((ch, x) => unitAt.get(key(x, y)) ?? ch).join("")}`).join("\n"));
 console.log("\n" + grid.map((row, y) => `${String(y).padStart(2)} ${row.join("")}`).join("\n"));
 const count = (owner) => owners.filter((p) => p.owner === owner).length;
 console.log(`\n${W}x${H}, ${WEST.toFixed(2)}..${EAST.toFixed(2)} E, ${SOUTH.toFixed(2)}..${NORTH.toFixed(2)} N. Properties: Germany ${count(GERMANY)}, France ${count(FRANCE)}, UK ${count(UK)}.`);
-console.log(`Units: ${[GERMANY, FRANCE, UK].map((o) => units.filter((u) => u.owner === o).length).join(" / ")}`);
+console.log(`Units (Germany / France / UK): ${[GERMANY, FRANCE, UK].map((o) => units.filter((u) => u.owner === o).length).join(" / ")}`);
 if (process.argv.includes("--places")) for (const [name, p] of placed) console.log(`${name}: (${p.x}, ${p.y})`);

@@ -572,9 +572,11 @@ export abstract class LandingBrain extends BrainBase {
    * would sit on the beach for good once the nearest goal was more than a few days' walk away.
    */
   protected unloadScore(transport: Unit, passenger: Unit, to: Point): number {
-    const goals = this.goalsFor(passenger);
+    // A map plan's orders for a Halftrack's passenger say where it gets off (22-campaign §6e).
+    const ordered = defOf(transport.type).category === "land" ? this.mapPlan?.goals?.(this.state, { ...passenger, pos: transport.pos }) : null;
+    const goals = ordered ?? this.goalsFor(passenger);
     if (goals.length === 0) return this.w.unloadValue / 2;
-    const steps = this.distances(passenger, goals, `goals${passenger.id}`)[this.index(to)] ?? Infinity;
+    const steps = this.distances(passenger, goals, `${ordered ? "plan" : ""}goals${passenger.id}`)[this.index(to)] ?? Infinity;
     if (!Number.isFinite(steps)) return -Infinity;
     if (isAirTransport(transport.type) && steps > this.w.dropWithinTurns * stats.movePoints(this.state, passenger)) return -Infinity;
     const score = this.w.unloadValue - this.w.unloadPerStep * steps;

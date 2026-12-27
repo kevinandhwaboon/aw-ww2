@@ -23,7 +23,7 @@ export interface CampaignEntry {
   readonly scenario: Scenario;
 }
 
-const MARK: Record<MissionStatus, string> = { won: "Won", open: "", locked: "Locked" };
+const MARK: Record<MissionStatus, string> = { won: "Won", lost: "Fought", open: "", locked: "Locked" };
 
 function checkbox(label: string, checked: boolean): { row: HTMLElement; input: HTMLInputElement } {
   const row = el("label", "option");

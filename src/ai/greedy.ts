@@ -390,7 +390,7 @@ class Brain extends ProductionBrain {
     const lowCities = this.lowCities();
     if (unit.ammo <= 0 || (unit.cityLoads === 0 && lowCities.length > 0)) {
       const home = this.repairTiles(unit).filter((p) => !hasLimitedSupplies(this.state, p));
-      return home.length > 0 ? { kind: "retreat", dist: this.distances(unit, home, "repair") } : IDLE;
+      return home.length > 0 ? { kind: "retreat", dist: this.distances(unit, home, "reload") } : IDLE;
     }
     const land = this.state.units.filter((u) => u.owner === this.me && u.id !== unit.id && defOf(u.type).category === "land" && !isSupplyTruck(u.type));
     const needs = (u: Unit) =>
