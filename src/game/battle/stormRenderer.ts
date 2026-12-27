@@ -477,7 +477,9 @@ export class StormRenderer implements Cutscene {
     const de = look.nation === "germany";
     // Italy's Solothurn is drawn like the PTRD: a long anti-tank rifle over the shoulder.
     const it = kitOf(look) === "it";
-    const su = look.nation === "ussr" || it;
+    // So is the Boys rifle the French used.
+    const fr = kitOf(look) === "fr";
+    const su = look.nation === "ussr" || it || fr;
     const uk = kitOf(look) === "uk";
     const plan = this.plan;
     if (plan.unit === "infantry") {
@@ -533,7 +535,7 @@ export class StormRenderer implements Cutscene {
       return;
     }
     // The other man: a baseplate or a rocket bag on his back, a rifle or carbine in his hands.
-    const kind = it ? "carcano" : de ? "kar98" : su ? "ppsh" : uk ? "lee" : "carbine";
+    const kind = fr ? "berthier" : it ? "carcano" : de ? "kar98" : su ? "ppsh" : uk ? "lee" : "carbine";
     const butt = { x: f.frontShoulder.x - 6, y: f.hip };
     drawSoldier(p, 0, bob, "run", look, {
       stride,

@@ -233,6 +233,10 @@ const SPECS = {
     AR: fieldGun({ wheel: "tyre", trail: "box", shield: true, brake: true, platform: true, len: 22, r: 1.5, elev: 0.3 }), // 25-pounder
     FK: flakGun({ mount: "bofors", len: 16, r: 1.0, elev: 0.85 }), // Bofors 40mm
   },
+  fr: {
+    AR: fieldGun({ wheel: "tyre", trail: "box", shield: true, len: 21, r: 1.4, elev: 0.28 }), // Canon de 75 mle 1897/33
+    FK: flakGun({ mount: "cross", shield: true, brake: true, len: 16, r: 1.2, elev: 0.9 }), // 75mm CA mle 1936
+  },
   it: {
     AR: fieldGun({ wheel: "spoked", trail: "box", shield: true, len: 20, r: 1.4, elev: 0.3 }), // 75/27 Mod. 1911
     FK: flakGun({ mount: "cross", brake: true, len: 18, r: 1.25, elev: 0.92 }), // 90/53

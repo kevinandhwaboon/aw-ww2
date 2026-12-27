@@ -14,7 +14,22 @@ import { redStar, star } from "./vehicles";
 import { justFired, kitOf, type Look, type Pose, type Rig } from "./rig";
 
 const de = (look: Look) => look.nation === "germany";
-const uk = (look: Look) => kitOf(look) === "uk";
+/** The UK's aircraft; France borrows the ones it has none of its own of. */
+const uk = (look: Look) => kitOf(look) === "uk" || fr(look);
+const fr = (look: Look) => kitOf(look) === "fr";
+
+/** The French tricolour roundel: a blue centre, a white ring, a red outer ring (08-art-pipeline §12). */
+function cockade(p: Painter, cx: number, cy: number, r: number): void {
+  p.disc(cx, cy, r, C("battleSun"));
+  p.disc(cx, cy, r * 0.7, C("battleStar"));
+  p.disc(cx, cy, r * 0.35, C("battleRoundel"));
+}
+/** The French rudder: three upright stripes, blue at the hinge, then white and red. */
+function rudderStripes(p: Painter, x: number, top: number, h: number): void {
+  p.rect(x, top, 2, h, C("battleSun"));
+  p.rect(x + 2, top, 1, h, C("battleStar"));
+  p.rect(x + 3, top, 2, h, C("battleRoundel"));
+}
 
 /** The RAF roundel: a red centre in a white ring in a blue ring, the UK's only marking. */
 function roundel(p: Painter, cx: number, cy: number, r: number): void {
@@ -92,7 +107,26 @@ export const fighterRig: Rig = {
     const shake = pose.fire === "planeGuns" && justFired(pose.ct, FIRE_TIMING.planeGuns.shots, 40) >= 0 ? 1 : 0;
     p.ctx.save();
     p.ctx.translate(-shake, y);
-    if (uk(look)) {
+    if (fr(look)) {
+      // Dewoitine D.520: a long slim nose with the canopy set far back behind it, a small round fin
+      // with the striped rudder, the radiator under the belly.
+      p.poly([[-26, 0], [-26, -9], [-23, -11], [-20, -9], [-17, -3]], T.mid);
+      rudderStripes(p, -26, -9, 7);
+      p.poly([[-27, -1], [-20, -3], [0, -5], [18, -4], [25, -2], [25, 2], [16, 3], [-20, 2], [-27, 1]], T.mid);
+      p.rect(-20, 1, 36, 2, T.lo);
+      p.rect(-18, -4, 36, 1, T.hi);
+      p.poly([[-10, -4], [-7, -9], [-1, -9], [3, -5]], C("battleSkyLow"));
+      for (const fx of [-5, -2]) p.line(fx, -9, fx, -5, T.deep);
+      p.rect(-30, -1, 9, 2, T.lo);
+      cockade(p, -14, -1, 3);
+      p.rect(-4, 3, 8, 3, T.lo);
+      p.poly([[-5, 2], [13, 2], [9, 8], [-6, 7]], T.mid);
+      p.line(-5, 2, 13, 2, T.hi);
+      cockade(p, 3, 5, 2.5);
+      for (let x = 13; x < 22; x += 2) p.px(x, -2, C("battleSteelDark"));
+      p.poly([[25, -2], [29, 0], [25, 2]], C("battleSteel"));
+      prop(p, 28, 0, 10, pose.t);
+    } else if (uk(look)) {
       // Spitfire: slim, a long pointed nose with its exhaust stacks, the teardrop canopy, the
       // elliptical wing with the radiator under it, a pointed elliptical fin with the fin flash.
       p.poly([[-26, 0], [-26, -9], [-23, -12], [-20, -10], [-17, -3]], T.mid);
@@ -258,6 +292,33 @@ export const bomberRig: Rig = {
       }
       p.poly([[30, -3], [34, 0], [30, 3]], C("battleSteel"));
       prop(p, 34, 0, 11, pose.t);
+      p.ctx.restore();
+      return;
+    }
+    if (fr(look)) {
+      // LeO 451: slim and clean, a long glazed nose, the tailplane bent up to big twin fins with
+      // striped rudders, the 20mm gun out of the spine, two radial engines.
+      p.poly([[-46, -6], [-45, -13], [-39, -13], [-37, 1], [-42, 2]], shade(T.mid, 0.8));
+      p.rect(-48, -4, 16, 2, T.lo);
+      p.poly([[-46, -1], [-34, -5], [24, -7], [36, -5], [43, -1], [43, 3], [30, 5], [-30, 4], [-46, 1]], T.mid);
+      p.rect(-34, -6, 58, 1, T.hi);
+      p.rect(-30, 3, 60, 2, T.lo);
+      p.poly([[33, -5], [40, -4], [46, 0], [42, 3], [33, 4]], C("battleSkyLow"));
+      for (const gx of [36, 40]) p.line(gx, -4, gx, 3, T.deep);
+      p.poly([[17, -7], [21, -11], [28, -10], [32, -6]], C("battleSkyLow"));
+      p.disc(-10, -7, 2.5, C("battleSkyLow"));
+      p.line(-11, -8, -20, -10, C("battleSteelDark"));
+      cockade(p, -24, -1, 4);
+      p.poly([[-49, -9], [-46, -15], [-41, -15], [-39, 0], [-44, 3], [-48, 0]], T.mid);
+      rudderStripes(p, -49, -11, 11);
+      p.rect(-10, 4, 18, doors ? 4 : 1, doors ? C("battleInk") : T.deep);
+      p.poly([[-14, 3], [22, 3], [18, 14], [-18, 12]], T.mid);
+      p.line(-14, 3, 22, 3, T.hi);
+      cockade(p, -6, 8, 3);
+      p.poly([[4, 2], [26, 2], [28, 6], [26, 10], [4, 10]], T.lo);
+      p.disc(27, 6, 4, C("battleSteelDark"));
+      p.poly([[26, 3], [30, 6], [26, 9]], C("battleSteel"));
+      prop(p, 30, 6, 12, pose.t);
       p.ctx.restore();
       return;
     }

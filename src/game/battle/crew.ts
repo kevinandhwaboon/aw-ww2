@@ -5,7 +5,8 @@
 // Japan: the cork tanker's helmet with its ribs and short peak. Soviet Union: the black padded
 // shlemofon with its three thick ribs, over dark overalls. UK: the Royal Armoured Corps' black beret
 // under a headset, over khaki denim overalls. Italy: the padded leather casco da carrista with its
-// thick rolled brim, over the black leather tanker's jacket. Faces right; the hatch rim's
+// thick rolled brim, over the black leather tanker's jacket. France: the mle 1935 tank helmet, a
+// steel dome with a padded leather brow, over the brown leather coat. Faces right; the hatch rim's
 // centre is at (x, y). The same crewman in a steel helmet mans guns (`headgear: "helmet"`).
 
 import { C, mix, shade, type Painter } from "./paint";
@@ -31,6 +32,7 @@ function jacketOf(look: Look, headgear: "tanker" | "helmet"): string {
   if (kit === "su") return mix(C("battleInk"), C("battleOlive"), 0.45);
   if (kit === "uk") return mix(C("battleSand"), C("battleBrown"), 0.55);
   if (kit === "it") return mix(C("battleInk"), C("battleLeather"), 0.45);
+  if (kit === "fr") return mix(C("battleLeather"), C("battleBrown"), 0.4);
   return mix(C("battleSand"), C("battleOlive"), 0.45);
 }
 
@@ -118,6 +120,18 @@ export function tankCommander(p: Painter, x: number, y: number, look: Look, opts
     p.rect(x - 4, y - 12, 3, 3, C("battleRubber")); // earpiece
     p.px(x - 3, y - 12, shade(C("battleRubber"), 1.6));
     p.rect(x - 1, y - 8, 3, 1, C("battleRubber")); // throat microphone strap
+  } else if (kit === "fr") {
+    // The mle 1935 for tank crews: the Adrian's dome without its brim or crest, a thick padded
+    // leather roll across the brow, and the leather neck guard behind.
+    const steel = look.team.lo;
+    p.rect(x - 3, y - 17, 7, 3, steel);
+    p.rect(x - 2, y - 18, 5, 1, steel);
+    p.rect(x - 2, y - 18, 3, 1, rimHi);
+    p.rect(x - 3, y - 17, 1, 2, rimHi);
+    p.rect(x - 1, y - 15, 6, 2, C("battleLeather"));
+    p.rect(x - 1, y - 15, 6, 1, shade(C("battleLeather"), 1.35));
+    p.rect(x - 4, y - 14, 3, 5, shade(C("battleLeather"), 0.8));
+    p.px(x + 1, y - 16, C("battleBrass"));
   } else {
     // A padded tanker's helmet: a ribbed dome with ear flaps; Japan's has a short peak, the Soviet
     // shlemofon is black canvas with fatter ribs.

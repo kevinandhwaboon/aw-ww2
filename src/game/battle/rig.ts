@@ -76,11 +76,13 @@ export interface Rig {
 
 /**
  * Whose equipment a figure carries: the US's, Germany's, Japan's, the Soviet Union's, the UK's,
- * which Canada shares, or Italy's (00-master-design §6).
+ * which Canada shares, Italy's, or France's of 1940 (00-master-design §6).
  */
-export type Kit = "us" | "de" | "jp" | "su" | "uk" | "it";
+export type Kit = "us" | "de" | "jp" | "su" | "uk" | "it" | "fr";
 export const kitOf = (look: Pick<Look, "nation">): Kit =>
-  look.nation === "italy"
+  look.nation === "france"
+    ? "fr"
+    : look.nation === "italy"
     ? "it"
     : look.nation === "germany"
     ? "de"

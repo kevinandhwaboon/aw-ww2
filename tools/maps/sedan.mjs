@@ -508,7 +508,7 @@ const scenario = {
   name: "Sedan",
   description:
     "14 May 1940. The best Allied armies have marched into Belgium, and seven panzer divisions have come out of the Ardennes behind them. Their bridges at Sedan and Dinant already carry tanks. Germany wins by taking Abbeville, on the Channel, and holding it for three days: that cuts off everyone to the north. The Allies win if they hold out to day 22, but they are expected to lose: cut the bridges, hold the towns as long as you can, and strike at the corridor behind the tanks. Cities here run out of supplies, and only a Supply Truck from an HQ or a factory can fill them.",
-  landscape: "low-countries",
+  landscape: "flanders",
   map: grid.map((row) => row.join("")),
   players: [
     { name: "France", nation: "france", funds: 1000, buildable: ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "heavyTank", "artillery", "flakGun", ...AIR] },

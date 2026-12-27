@@ -5,10 +5,11 @@
 // Balkenkreuz (never the swastika on the fin); ships carry no marking.
 // The USSR gets aircraft and one boat: the Volga Flotilla's armored boat as its Landing Craft, for
 // Stalingrad; no carrier aircraft, as it had no carriers.
+// French aircraft carry the tricolour cockade and rudder stripes.
 // Italian aircraft carry only the white fuselage band and the white rudder cross.
 // British aircraft carry the RAF roundel; the Swordfish is a biplane, the Lancaster has four engines
 // and twin fins.
-import { balkenkreuz, finish, hinomaru, redStar, roundel, sprite, star } from "./kit32.mjs";
+import { balkenkreuz, cockade, finish, hinomaru, redStar, roundel, sprite, star } from "./kit32.mjs";
 import { specViews } from "./facings32.mjs";
 import {
   bronekater, cimarron, daihatsu, dale, dithmarschen, eBoat, essex, fletcher, gato, gyoraitei, iBoat, illustrious, kagero, kazahaya, lct, mtb,
@@ -45,6 +46,7 @@ function plane(frame, o) {
   s.fill(o.canopy[0], y(c - o.girth + 1), o.canopy[1], y(c - 1), "glass", 0);
   if (o.glassNose) s.fill(o.nose - 3, y(c - 1), o.nose - 1, y(c), "glass", 0);
   if (o.bodyRoundel) roundel(s, o.bodyRoundel[0], y(c - 0.5), 2.2);
+  if (o.bodyCockade) cockade(s, o.bodyCockade[0], y(c - 0.5), 2.2);
   // Italy: the white band round the rear fuselage that Axis aircraft wore in the Mediterranean.
   if (o.whiteBand) s.fill(o.whiteBand[0], y(c - o.girth + 1), o.whiteBand[0] + 1, y(c + 1), "star", 0);
   // Fin standing up from the tail; twin fins stand at the tailplane's tips instead.
@@ -52,6 +54,8 @@ function plane(frame, o) {
     s.rect(o.tail + 1, y(c - o.fin), o.tail + 3, y(c - 3), "team", 0, true);
     s.rect(o.tail + 2, y(c + 1), o.tail + 4, y(c + 6), "team", 0, true);
   } else s.poly([[o.tail, y(c - 1)], [o.tail + 5, y(c - 1)], [o.tail + 2, y(c - o.fin)], [o.tail, y(c - o.fin)]], "team", 0);
+  // France: the rudder in the three colors, blue at the hinge.
+  if (o.rudder && !o.twinFin) for (let v = c - o.fin + 1; v <= c - 2; v++) s.dot(o.tail + 2, y(v), "roundel", 0).dot(o.tail + 1, y(v), "star", 0).dot(o.tail, y(v), "sun", 0);
   // Italy: the plain white cross on the rudder, without the Savoy crest (08-art-pipeline §12).
   if (o.tailCross) {
     s.fill(o.tail, y(c - o.fin + 3), o.tail + 2, y(c - o.fin + 3), "star", 0);
@@ -73,6 +77,7 @@ function plane(frame, o) {
   if (o.sun) hinomaru(s, o.sun[0], y(o.sun[1]), o.sun[2] ?? 2.5);
   if (o.redStar) redStar(s, o.redStar[0], y(o.redStar[1]), true);
   if (o.roundel) roundel(s, o.roundel[0], y(o.roundel[1]), 2.6);
+  if (o.cockade) cockade(s, o.cockade[0], y(o.cockade[1]), 2.6);
   if (o.wingCamo) camo(s, o.wingCamo.map(([a, b, cc, d]) => [a, y(b), cc, y(d)]));
   if (o.cross) balkenkreuz(s, o.cross[0] - 2, y(o.cross[1]) - 2, 5);
   s.poly([[o.tail + 1, y(c + 2)], [o.tail + 6, y(c + 2)], [o.tail + 5, y(c + 6)], [o.tail + 1, y(c + 6)]], "team", 1);
@@ -296,6 +301,23 @@ export const suAir = [
 ];
 export const suNaval = [
   { code: "LC", name: "Landing Craft", real: "Project 1125 armored boat", frames: bronekater.frames, views: bronekater.views },
+];
+
+// Dewoitine D.520: a slim nose, the canopy set far back behind the engine, a small round fin.
+const d520 = def("plane", {
+  tail: 2, nose: 29, girth: 2, fin: 6, canopy: [12, 15], noseProp: 4, rudder: true,
+  farWing: [[12, 13], [21, 13], [19, 7], [15, 7]], nearWing: [[11, 16], [22, 16], [19, 26], [15, 26]], cockade: [16, 21], bodyCockade: [7],
+});
+// Lioré et Olivier LeO 451: a slim twin-engined bomber, a glazed nose, twin fins at the tailplane's tips.
+const leo451 = def("plane", {
+  tail: 1, nose: 30, girth: 3, fin: 8, canopy: [21, 25], glassNose: true, twinFin: true, rudder: true,
+  farWing: [[11, 12], [22, 12], [18, 3], [15, 3]], nearWing: [[10, 16], [23, 16], [19, 30], [15, 30]], cockade: [16, 26],
+  farEngine: [16], nearEngine: [15], bodyCockade: [7],
+});
+
+export const frAir = [
+  { code: "FT", name: "Fighter", real: "Dewoitine D.520", frames: frames(d520), views: views(d520) },
+  { code: "BM", name: "Bomber", real: "LeO 451", frames: frames(leo451), views: views(leo451) },
 ];
 
 export const ukAir = [

@@ -17,9 +17,9 @@
 
 import { BATTLE_VIEW, drawMesh, polished, screenAngle, screenPoint, type Face, type V3 } from "./angled/mesh";
 import { tankCommander } from "./crew";
-import { crossDecal, redStarDecal, roundelDecal, TANK_MODELS, usStar, type Marking, type Model, type TankKind } from "./angled/models";
+import { cockadeDecal, crossDecal, redStarDecal, roundelDecal, TANK_MODELS, usStar, type Marking, type Model, type TankKind } from "./angled/models";
 import {
-  bofors, bunker, calliope, crusaderAA, daimler, flakGun, howitzer, katyusha, landMattress, m3, nebelwerfer, quadAA, r75, sdkfz251, supplyTruck, universalCarrier, willys,
+  bofors, bunker, calliope, crusaderAA, daimler, flakGun, howitzer, katyusha, landMattress, lorraine, m3, nebelwerfer, panhard, quadAA, r75, sdkfz251, supplyTruck, universalCarrier, willys,
   type Built, type HowitzerStyle,
 } from "./angled/vehicleModels";
 import { C, mix, shade, type Painter } from "./paint";
@@ -31,11 +31,15 @@ import { justFired, kick, kitOf, lerp, seg, type Look, type Muzzle, type Pose, t
 const de = (look: Look) => kitOf(look) === "de" || kitOf(look) === "jp" || kitOf(look) === "it";
 /** The UK's own machines, which Canada shares. */
 const uk = (look: Look) => kitOf(look) === "uk";
+/** France's own machines of 1940, under the tricolour roundel. */
+const fr = (look: Look) => kitOf(look) === "fr";
+/** The machines France has none of its own of, and would borrow from the UK: Mobile AA and rockets. */
+const ukLoan = (look: Look) => uk(look) || fr(look);
 /**
  * Recon in an armoured car: the UK's Daimler (with the tricolour roundel for Free France), or Italy's
- * AB 41 (drawn as the Daimler with the company rectangle).
+ * AB 41 (drawn as the Daimler with the company rectangle), or France's Panhard 178.
  */
-const armouredCar = (look: Look) => uk(look) || kitOf(look) === "it";
+const armouredCar = (look: Look) => uk(look) || fr(look) || kitOf(look) === "it";
 /** Germany's own machines carry the Balkenkreuz; Japan and Italy drive the same shapes unmarked. */
 const crossed = (look: Look) => kitOf(look) === "de";
 /** The star on the US shapes: white, or red when the Soviet Union drives them. */
@@ -77,6 +81,11 @@ export function commander(p: Painter, x: number, y: number, look: Look): void {
     p.rect(x - 1, y - 9, 7, 3, pad);
     p.rect(x - 1, y - 6, 2, 4, pad);
     for (const rx of [x + 1, x + 3]) p.px(rx, y - 9, shade(pad, 1.5));
+  } else if (fr(look)) {
+    // The mle 1935 tank helmet: a steel dome with a padded leather brow.
+    p.rect(x - 1, y - 9, 7, 3, look.team.lo);
+    p.rect(x, y - 7, 7, 1, C("battleLeather"));
+    p.rect(x - 2, y - 6, 2, 4, shade(C("battleLeather"), 0.8));
   } else if (kitOf(look) === "it") {
     // The padded leather casco da carrista with its rolled brim.
     const pad = mix(C("battleLeather"), C("battleInk"), 0.3);
@@ -177,7 +186,13 @@ function trooper(p: Painter, x: number, y: number, look: Look): void {
   p.rect(x - 1, y - 2, 8, 4, look.team.clothLo);
   p.rect(x, y - 8, 6, 6, C("battleSkin"));
   p.px(x + 4, y - 6, C("battleInk"));
-  if (kitOf(look) === "it") {
+  if (fr(look)) {
+    // Adrian: a round dome with its comb crest, a narrow brim.
+    p.rect(x + 1, y - 13, 5, 1, look.team.mid);
+    p.rect(x + 1, y - 12, 4, 1, look.team.lo);
+    p.rect(x - 1, y - 11, 8, 3, look.team.lo);
+    p.rect(x - 2, y - 8, 10, 1, look.team.deep);
+  } else if (kitOf(look) === "it") {
     // M33: a deep round dome with a short brim all round.
     p.rect(x + 1, y - 12, 4, 1, look.team.lo);
     p.rect(x - 1, y - 11, 8, 3, look.team.lo);
@@ -215,7 +230,7 @@ const reconModel = (look: Look, shake: number): Built<"muzzle"> =>
       ? memo(`r75|${crossed(look)}|${look.team.mid}|${shake}`, () => r75(look.team, shake, crossed(look)))
       : memo(`willys|${look.nation ?? ""}|${look.team.mid}|${shake}`, () => willys(look.team, shake, markOf(look)));
 const armouredCarMark = (look: Look) => (!uk(look) ? "company" : look.ownNation === "freeFrance" ? "cockade" : "roundel");
-const daimlerModel = (look: Look) => memo(`daimler|${armouredCarMark(look)}|${look.team.mid}`, () => daimler(look.team, armouredCarMark(look)));
+const daimlerModel = (look: Look) => fr(look) ? memo(`panhard|${look.team.mid}`, () => panhard(look.team)) : memo(`daimler|${armouredCarMark(look)}|${look.team.mid}`, () => daimler(look.team, armouredCarMark(look)));
 
 export const reconRig: Rig = {
   body: "machine",
@@ -276,10 +291,12 @@ export const reconRig: Rig = {
   },
 };
 
-// ---- Halftracks: an M3 with a .50, a Sd.Kfz. 251 with an MG 34, or a Universal Carrier with a Bren, the squad aboard ----
+// ---- Halftracks: an M3 with a .50, a Sd.Kfz. 251 with an MG 34, a Universal Carrier with a Bren, or a Lorraine 38L, the squad aboard ----
 
 const halftrackModel = (look: Look) =>
-  uk(look)
+  fr(look)
+    ? memo(`lorraine|${look.team.mid}`, () => lorraine(look.team))
+    : uk(look)
     ? memo(`carrier|${look.team.mid}`, () => universalCarrier(look.team))
     : de(look)
       ? memo(`251|${crossed(look)}|${look.team.mid}`, () => sdkfz251(look.team, 0, crossed(look)))
@@ -312,6 +329,7 @@ function truckMarking(look: Look): Marking | null {
     case "de": return crossDecal;
     case "su": return redStarDecal;
     case "uk": return roundelDecal;
+    case "fr": return cockadeDecal;
     default: return null;
   }
 }
@@ -334,7 +352,7 @@ const aaElevation = (atAir: boolean) => (atAir ? 1.05 : 0.13);
 /** The quad mounts on halftracks, or the UK's Crusader AA with its twin Oerlikons. */
 const aaModel = (look: Look, elevation: number, kicked: number) =>
   memo(`aa|${look.nation ?? ""}|${look.team.mid}|${elevation}|${kicked}`, () =>
-    uk(look) ? crusaderAA(look.team, elevation, kicked) : quadAA(look.team, de(look), elevation, kicked, markOf(look), crossed(look)),
+    ukLoan(look) ? crusaderAA(look.team, elevation, kicked) : quadAA(look.team, de(look), elevation, kicked, markOf(look), crossed(look)),
   );
 
 export const mobileAARig: Rig = {
@@ -495,7 +513,7 @@ const CALLIOPE_ELEVATION = 0.38;
 const KATYUSHA_ELEVATION = 0.2;
 const MATTRESS_ELEVATION = 0.6;
 const rocketModel = (look: Look): Built<string> =>
-  uk(look)
+  ukLoan(look)
     ? memo(`mattress|${look.team.mid}`, () => landMattress(look.team, MATTRESS_ELEVATION))
     : de(look)
       ? memo(`nebel|${look.team.mid}`, () => nebelwerfer(look.team, NEBEL_ELEVATION))
@@ -506,11 +524,11 @@ const rocketModel = (look: Look): Built<string> =>
  * Which tube a rocket leaves from: six barrels on the Nebelwerfer, five rows on the Calliope rack,
  * eight rails on the Katyusha, eight of the Land Mattress's thirty-two tubes.
  */
-const tubeOf = (look: Look, shot: number) => `muzzle${shot % (de(look) ? 6 : kitOf(look) === "su" || uk(look) ? 8 : 5)}`;
+const tubeOf = (look: Look, shot: number) => `muzzle${shot % (de(look) ? 6 : kitOf(look) === "su" || ukLoan(look) ? 8 : 5)}`;
 const rocketElevation = (look: Look) =>
-  uk(look) ? MATTRESS_ELEVATION : de(look) ? NEBEL_ELEVATION : kitOf(look) === "su" ? KATYUSHA_ELEVATION : CALLIOPE_ELEVATION;
+  ukLoan(look) ? MATTRESS_ELEVATION : de(look) ? NEBEL_ELEVATION : kitOf(look) === "su" ? KATYUSHA_ELEVATION : CALLIOPE_ELEVATION;
 /** Towed launchers, fired by cable from a foxhole: the Nebelwerfer and the Land Mattress. */
-const towed = (look: Look) => de(look) || uk(look);
+const towed = (look: Look) => de(look) || ukLoan(look);
 
 export const rocketRig: Rig = {
   body: "machine",

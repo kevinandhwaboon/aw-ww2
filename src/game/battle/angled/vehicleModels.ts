@@ -150,7 +150,51 @@ export function daimler(t: TeamShades, mark: "roundel" | "cockade" | "company" =
   return { far, near: [], at: { commander: [-5, 2.5, 26], muzzle: [12, 2.4, 20.2] } };
 }
 
+/** Panhard 178: a boxy hull on four big wheels, a sloped nose, and a tall square-sided turret with the 25mm. */
+export function panhard(t: TeamShades): Built<"commander" | "muzzle"> {
+  const far: Face[] = [];
+  far.push(...tire(-17, 13, 7, 7), ...tire(17, 13, 7, 7));
+  far.push(...box(-25, 25, -9, 9, 6, 9, steelDark()));
+  far.push(...extrudeY(-12, 12, [[-28, 8], [24, 8], [29, 12], [18, 19], [-26, 19], [-29, 14]], t.mid));
+  // The rear engine deck and its louvres, the driver's visor in the glacis.
+  for (let x = -25; x < -13; x += 3) far.push(decalY(-12.05, [[x, 13], [x + 1, 13], [x + 1, 17], [x, 17]], t.lo));
+  far.push(...box(17, 20, -5, 5, 15, 19, t.lo));
+  for (const x of [-17, 17]) far.push(...box(x - 8, x + 8, -16, -12, 14, 15, t.lo), ...box(x - 8, x + 8, 12, 16, 14, 15, t.lo));
+  far.push(...tire(-17, -13, 7, 7), ...tire(17, -13, 7, 7));
+  const low: Poly = [[-12, -9], [6, -9], [10, -5], [10, 5], [6, 9], [-12, 9]];
+  const high: Poly = [[-9, -7], [4, -7], [7, -4], [7, 4], [4, 7], [-9, 7]];
+  far.push(...loftZ(19, low, 30, high, t.mid));
+  far.push(...cockadeDecal(-8.4, -3, 24.5, 3));
+  far.push(...box(7, 11, -4, 4, 21, 27, t.lo));
+  far.push(...barrel(10, 34, 0, 24, 0.9, steelDark()), ...barrel(10, 16, 2.6, 23, 0.5, steelDark()));
+  far.push(...loftZ(30, circle(-3, 2, 3.2, 8), 31.5, circle(-3, 2, 2.9, 8), t.lo));
+  return { far, near: [], at: { commander: [-3, 2, 31.5], muzzle: [16, 2.6, 23] } };
+}
+
 // ---- Halftracks ----
+
+/**
+ * Lorraine 38L, France's armored carrier of 1940: fully tracked, three pairs of road wheels on leaf
+ * springs, the driver's box in front with a machine gun over it, and the riflemen in the high box
+ * behind. It is the French Halftrack (26-scenarios-sedan §1).
+ */
+export function lorraine(t: TeamShades): Built<"muzzle" | "troop0" | "troop1" | "troop2"> {
+  const far: Face[] = [];
+  far.push(...running(-30, 28, 11, 8, 13, t.lo));
+  far.push(...wheel(26, -13.6, 6.5, 4, 1.2, steelDark(), steel()), ...wheel(-28, -13.6, 6, 3.6, 1.2, steel(), steelDark()));
+  for (let i = 0; i < 6; i++) far.push(...roadWheel(-22 + i * 8.4, -13.8, 3.8, 3.7));
+  for (const x of [-18, -1, 16]) far.push(...box(x - 4, x + 4, -14.6, -13.4, 8, 9.4, steelDark()));
+  // The open box at the back, then the driver's armored front.
+  far.push(...box(-30, 2, -12, 12, 11, 13, t.lo));
+  far.push(...box(-30, 2, 11, 12, 11, 25, t.mid), ...box(-30, -29, -11, 11, 11, 25, t.mid));
+  far.push(inside(13.05, [[-29, -11], [2, -11], [2, 11], [-29, 11]]));
+  far.push(...box(-30, 2, -12, -11, 11, 25, t.mid));
+  far.push(...cockadeDecal(-12.05, -15, 18.5, 3.6));
+  far.push(...extrudeY(-12, 12, [[2, 11], [28, 11], [30, 14], [20, 19], [17, 26], [2, 26]], t.mid));
+  far.push(decalX(18.6, [[-9, 21], [-2, 21], [-2, 23], [-9, 23]], ink()), decalX(18.6, [[2, 21], [9, 21], [9, 23], [2, 23]], ink()));
+  far.push(...box(7, 14, -2, 2, 26, 28, steelDark()), ...barrel(14, 25, 0, 27.2, 0.6, steelDark()));
+  return { far, near: [], at: { muzzle: [25, 0, 27.2], troop0: [-4, -3, 25], troop1: [-14, 4, 25], troop2: [-23, -3, 25] } };
+}
 
 /** M3: a box troop compartment, armored cab with its shutter up, louvred hood, winch roller. */
 function m3Chassis(t: TeamShades, mark: string): Face[] {

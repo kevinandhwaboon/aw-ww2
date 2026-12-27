@@ -8,7 +8,7 @@
 
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { arches, balkenkreuz, finish, fixedColors, grille, redStar, roundelMark, sprite, star, teamRamps, wheelsInWells } from "./kit32.mjs";
+import { arches, balkenkreuz, cockade, finish, fixedColors, grille, redStar, roundelMark, sprite, star, teamRamps, wheelsInWells } from "./kit32.mjs";
 import { supplyTruckViews } from "./facings32.mjs";
 import { canvas, savePng, stamp } from "./png.mjs";
 
@@ -56,6 +56,7 @@ function side(o) {
   };
 }
 
+const cockadeMark = (s, x, y) => cockade(s, x + 3, y + 2, 2.4);
 const smallCross = (s, x, y) => balkenkreuz(s, x + 1, y, 5);
 
 const NATIONS = [
@@ -66,6 +67,8 @@ const NATIONS = [
   { id: "uk", real: "Bedford OY", cab: "round", mark: roundelMark, view: undefined, teams: ["brown", "olive", "red", "blue"] },
   // Italy wears blue, its azzurro (18-scenarios-north-africa §1).
   { id: "it", real: "SPA Dovunque 35", cab: "open", mark: null, view: undefined, teams: ["blue", "olive", "red"] },
+  // France wears blue (26-scenarios-sedan §1).
+  { id: "fr", real: "Renault AHN", cab: "round", mark: cockadeMark, view: undefined, teams: ["blue", "olive", "red"] },
 ];
 
 const rows = NATIONS.map((n) => {

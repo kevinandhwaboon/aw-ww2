@@ -3,7 +3,7 @@
 // views in the nation files face right and are mirrored for left. Same 3/4 view from above, same
 // light from the top left, same two frames, which step, roll or spin, since these views are shown
 // while a unit moves.
-import { balkenkreuz, cockade, companyMark, finish, hinomaru, overlay, redStar, roundel, sprite, star, SUITS } from "./kit32.mjs";
+import { balkenkreuz, cockade, companyMark, finish, grille, hinomaru, overlay, redStar, roundel, sprite, star, SUITS } from "./kit32.mjs";
 import { towedGun } from "./guns32.mjs";
 
 const CX = 15.5;
@@ -117,6 +117,16 @@ const HELMETS = {
     span(s, cx, rim, -7.5, 7.5, "team", 3, k);
     if (view === "back") span(s, cx, rim + 1, -7, 7, "team", 3, k);
     s.dot(cx, top - 1, "team", 1);
+  },
+  /** The French Adrian: a round dome, a narrow brim all round and the comb crest standing up along the middle. */
+  adrian(s, view, cx, top, rim, k = 1) {
+    s.shape();
+    dome(s, cx, top, rim - 1, 6.2 * k);
+    span(s, cx, rim, -7.5, 7.5, "team", 3, k);
+    if (view === "back") span(s, cx, rim + 1, -6.5, 6.5, "team", 3, k);
+    s.shape();
+    const comb = Math.max(1, Math.round(3 * k));
+    for (let y = top - 2; y < top - 2 + comb; y++) span(s, cx, y, -0.5, 0.5, "team", 0);
   },
   /** The Soviet SSh-40: a tall dome with a short rim flaring out all round. */
   ssh40(s, view, cx, top, rim, k = 1) {
@@ -344,10 +354,13 @@ function tracked(o) {
       if (o.marking === "star") star(s, CX - 3.5, plateTop - 5);
       if (o.marking === "roundel") roundel(s, CX - 0.5, plateTop - 3);
       if (o.marking === "cross") balkenkreuz(s, CX - 2.5, plateTop - 5, 5);
+      if (o.marking === "cockade") cockade(s, CX - 0.5, plateTop - 3);
     }
     s.rect(hl, plateTop, hr, 29 + dip, "team", 2);
     if (down) {
       s.dot(hl + 1, plateTop + 1, "metal", 0).dot(hr - 1, plateTop + 1, "metal", 0);
+      // The Char B1 bis's 75mm, low in the hull on its right side (the left of the screen as it comes).
+      if (o.hullGun) s.rect(hl + 1, plateTop - 1, hl + 5, plateTop + 3, "metal", 2, true).oval(hl + 3, plateTop + 1.5, 1.2, 1.2, "metal", 4);
       if (o.bowMg) s.oval(hl + 4, plateTop + 2.5, 1.2, 1.2, "metal", 3);
     } else {
       // Exhausts and tail lights on the rear plate.
@@ -732,6 +745,48 @@ function ab41(view, frame) {
   return finish(s);
 }
 
+/** The Panhard 178: a boxy hull on four big wheels, a tall square turret with its 25mm, the cockade on the deck. */
+function panhard(view, frame) {
+  const s = sprite();
+  const down = view === "down", d = frame;
+  for (const y of [10, 25]) for (const x of [6, 25]) tyre(s, x, y, 3.8, frame, 2.4);
+  s.rect(8, 5 + d, 23, 28 + d, "team", 1, true);
+  s.rect(8, 23 + d, 23, 29 + d, "team", 2);
+  if (down) s.fill(11, 25 + d, 14, 25 + d, "ink", 0).fill(17, 25 + d, 20, 25 + d, "ink", 0);
+  else {
+    grille(s, 11, 20, 24 + d, 27 + d);
+    cockade(s, CX - 0.5, 20 + d, 2.4);
+  }
+  s.rect(10, 9 + d, 21, 17 + d, "team", 1, true).shadow();
+  s.oval(CX + (down ? 2 : -2), 12 + d, 1.6, 1.2, "metal", 1);
+  s.rect(15, (down ? 17 : 1) + d, 16, (down ? 24 : 9) + d, "metal", 2);
+  return finish(s);
+}
+
+/** The Lorraine 38L: a low tracked box, the driver's cab in front, two riflemen in the open bed. */
+function lorraine(view, frame) {
+  const s = sprite();
+  const down = view === "down", d = frame;
+  for (const x0 of [6, 22]) {
+    s.rect(x0, 8, x0 + 3, 30, "rubber", 3);
+    for (let y = 9 + frame; y < 30; y += 2) s.line(x0 + 1, y, x0 + 2, y, "rubber", 1);
+  }
+  s.rect(8, 6 + d, 23, 29 + d, "team", 1, true);
+  const bed = down ? [8, 17] : [14, 24];
+  s.fill(10, bed[0] + d, 21, bed[1] + d, "team", 4);
+  for (const hx of [12, 19]) HELMETS.adrian(s, down ? "front" : "back", hx, bed[0] + 2 + d, bed[0] + 5 + d, 0.45);
+  if (down) {
+    s.rect(9, 18 + d, 22, 25 + d, "team", 1, true).shadow();
+    s.fill(11, 22 + d, 20, 22 + d, "ink", 0);
+    s.rect(9, 26 + d, 22, 29 + d, "team", 2);
+  } else {
+    s.rect(9, 7 + d, 22, 12 + d, "team", 1, true);
+    s.rect(8, 25 + d, 23, 29 + d, "team", 2);
+    cockade(s, CX - 0.5, 26 + d, 2);
+  }
+  return finish(s);
+}
+
 /** The Universal Carrier: a small, very low open box on tracks, two heads in Brodies, the Bren. */
 function universalCarrier(view, frame) {
   const s = sprite();
@@ -798,6 +853,7 @@ export function planeView(view, frame, o) {
     if (o.sun) hinomaru(s, CX + sx * (span - 4), Y(wingY + chord / 2), 1.5);
     if (o.redStar) redStar(s, CX + sx * (span - 4.5) - 3, Math.min(Y(wingY + 2), Y(wingY + 6)), true);
     if (o.roundel) roundel(s, CX + sx * (span - 4.5), Y(wingY + chord / 2), 2.4);
+    if (o.cockade) cockade(s, CX + sx * (span - 4.5), Y(wingY + chord / 2), 2.4);
     // A fighter's wing is three pixels deep: the 3x3 cross; a bomber's takes the 5x5.
     if (o.cross) {
       const n = chord >= 8 ? 5 : 3;
@@ -901,6 +957,16 @@ const LAND = {
     MT: tank({ w: 12, rivets: true, turret: { shape: "box", w: 5.5, h: 4.5, y: 12 }, gun: { w: 2, len: 8 }, bowMg: true, marking: "company" }),
     TD: tank({ w: 12, rivets: true, turret: { shape: "casemate", w: 8.5, h: 4, y: 15 }, gun: { w: 3, len: 6 }, hatch: false, marking: "company" }),
     AA: truck({ load: "cannon" }),
+  },
+  fr: {
+    IN: soldierUnit({ helmet: "adrian", kit: "sack", legs: "puttees", weapon: "rifle" }),
+    AI: soldierUnit({ helmet: "adrian", kit: "sack", legs: "puttees", weapon: "ptrd" }),
+    MO: soldierUnit({ helmet: "adrian", kit: "sack", legs: "puttees", weapon: "mortar" }),
+    RC: panhard,
+    HT: lorraine,
+    LT: tank({ w: 9, hullTop: 9, turret: { shape: "round", w: 5, h: 4, y: 13 }, gun: { w: 2, len: 6 }, marking: "cockade" }),
+    MT: tank({ w: 11, skirts: true, turret: { shape: "round", w: 5.8, h: 4.6, y: 13 }, gun: { w: 2, len: 11 }, marking: "cockade" }),
+    HV: tank({ w: 13, trackW: 5, trackTop: 4, hullTop: 6, hullGun: true, turret: { shape: "round", w: 5, h: 4, y: 11 }, gun: { w: 2, len: 8 }, marking: "cockade" }),
   },
   su: {
     IN: soldierUnit({ helmet: "ssh40", kit: "sack", roll: true, legs: "boots", weapon: "rifle", bayonet: true }),

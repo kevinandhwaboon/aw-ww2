@@ -10,7 +10,7 @@
 // `&weather=snow` adds an overcast sky and falling snow (12-weather §5); `&weather=desert` draws sand,
 // scrub and a pale sky (08-art-pipeline §21). `&axis=japan` (or `&axis=italy`) puts Japan (or Italy, in
 // its own equipment) on the Axis side in place of Germany, and `&allies=ussr` the Soviet Union (or
-// `&allies=uk` the United Kingdom, `&allies=freeFrance` Free France in the UK's equipment) on the
+// `&allies=uk` the United Kingdom, `&allies=france` France in 1940, `&allies=freeFrance` Free France in the UK's equipment) on the
 // Allied side in place of the US.
 
 import Phaser from "phaser";
@@ -81,7 +81,7 @@ const MATCHUPS: readonly Matchup[] = [
 
 /** The Axis nation in every preview scene: Germany, or Japan or Italy with `&axis=`. */
 let axis: NationId = "germany";
-/** The Allied nation in every preview scene: the US, or another with `&allies=` (ussr, uk, freeFrance). */
+/** The Allied nation in every preview scene: the US, or another with `&allies=` (ussr, uk, france, freeFrance). */
 let allies: NationId = "us";
 
 function planFor(m: Matchup, flip: boolean): BattlePlan {
@@ -271,7 +271,7 @@ export function startBattlePreview(root: HTMLElement, params: URLSearchParams): 
   const axisNation = params.get("axis");
   if (axisNation === "japan" || axisNation === "italy") axis = axisNation;
   const alliedNation = params.get("allies");
-  if (alliedNation === "ussr" || alliedNation === "uk" || alliedNation === "freeFrance") allies = alliedNation;
+  if (alliedNation === "ussr" || alliedNation === "uk" || alliedNation === "france" || alliedNation === "freeFrance") allies = alliedNation;
   const weather = params.get("weather");
   if (weather === "winter" || weather === "snow") setBattleWeather({ season: "winter", snowing: weather === "snow", raining: false });
   if (weather === "desert") setBattleWeather({ season: "desert", snowing: false, raining: false });

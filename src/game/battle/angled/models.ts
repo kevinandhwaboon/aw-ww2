@@ -719,6 +719,82 @@ export function su152(t: TeamShades, recoil = 0): Model {
   return { faces: f, commander: [-6, 6, 44], muzzle: [60 - recoil, 0, 33], mg: [32, 0, 33] };
 }
 
+/** A French cast turret: a rounded body narrowing to the roof, with a domed cupola in place of a hatch. */
+function castTurret(t: TeamShades, x: number, z: number, r: number, h: number): Face[] {
+  return [
+    ...loftZ(z, circle(x, 0, r, 12), z + h * 0.6, circle(x, 0, r * 0.94, 12), t.mid),
+    ...loftZ(z + h * 0.6, circle(x, 0, r * 0.94, 12), z + h, circle(x, 0, r * 0.68, 12), t.mid),
+    ...loftZ(z + h, circle(x - 1, 2, 3.4, 10), z + h + 3, circle(x - 1, 2, 2.4, 10), t.lo),
+  ];
+}
+
+/** Renault R35: small and tall, a cast hull with a rounded nose on five wheels, the round APX-R turret and the stubby 37mm. */
+export function r35(t: TeamShades, recoil = 0): Model {
+  const f: Face[] = [];
+  f.push(...running(-24, 24, 11, 7, 12, t.lo));
+  f.push(...wheel(22, -12.6, 7, 4, 1.2, steelDark(), steel()), ...wheel(-22, -12.6, 5, 3.6, 1.2, steel(), steelDark()));
+  for (let i = 0; i < 5; i++) f.push(...roadWheel(-14 + i * 7.4, -12.8, 4, 3.9));
+  for (const x of [-10, 5]) f.push(...box(x - 5, x + 5, -13.4, -12.4, 7.5, 9, steelDark()));
+  f.push(...extrudeY(-11, 11, [[-24, 11], [24, 11], [27, 14], [22, 18], [12, 22], [-20, 22], [-25, 17]], t.mid));
+  f.push(...box(12, 17, -4, 4, 17, 21, t.lo));
+  for (let x = -20; x < -10; x += 3) f.push(decalY(-11.05, [[x, 15], [x + 1, 15], [x + 1, 19], [x, 19]], t.lo));
+  f.push(...cockadeDecal(-11.05, 0, 16.5, 3.2));
+  f.push(...castTurret(t, -1, 22, 8.5, 10));
+  f.push(...box(6, 9, -3.5, 3.5, 24, 29, t.lo));
+  f.push(...barrel(8 - recoil, 20 - recoil, 0, 26.5, 1.4, steelDark()), ...barrel(8, 14, 2.4, 26.5, 0.5, steelDark()));
+  return { faces: f, commander: [-2, 2, 35], muzzle: [20 - recoil, 0, 26.5], mg: [14, 2.4, 26.5] };
+}
+
+/**
+ * Somua S35: a long hull cast in smooth curves, armored skirts over the suspension with a row of small
+ * wheels showing under them, and the APX 1 turret with the long 47mm.
+ */
+export function somua(t: TeamShades, recoil = 0): Model {
+  const f: Face[] = [];
+  f.push(...running(-35, 35, 13, 9, 15, t.lo));
+  f.push(...wheel(33, -15.6, 8, 4.2, 1.2, steelDark(), steel()), ...wheel(-33, -15.6, 7, 4.6, 1.2, steelDark(), steel()));
+  for (let i = 0; i < 9; i++) f.push(...roadWheel(-25 + i * 6.2, -15.8, 3, 2.9));
+  // The skirts: three bolted plates.
+  for (const x of [-26, -8, 10]) f.push(...box(x, x + 17, -16.8, -15.8, 5.5, 13, t.lo));
+  f.push(...extrudeY(-14, 14, [[-36, 13], [35, 13], [38, 17], [33, 21], [20, 26], [-22, 26], [-36, 20]], t.mid));
+  for (let x = -31; x < -19; x += 3) f.push(decalY(-14.05, [[x, 16], [x + 1, 16], [x + 1, 20], [x, 20]], t.lo));
+  f.push(...box(20, 25, -9, -2, 20, 25, t.lo));
+  f.push(...cockadeDecal(-14.05, 2, 19.5, 3.8));
+  f.push(...castTurret(t, 0, 26, 10.5, 11));
+  f.push(...box(8, 12, -4.5, 4.5, 28, 34, t.lo));
+  f.push(...barrel(11 - recoil, 36 - recoil, 0, 31, 1.4, steelDark()), ...barrel(11, 18, 3, 31, 0.6, steelDark()));
+  return { faces: f, commander: [-1, 2, 40], muzzle: [36 - recoil, 0, 31], mg: [18, 3, 31] };
+}
+
+/**
+ * Char B1 bis: tracks running right round a long tall hull with armored sides, the short 75mm low in
+ * the nose on the near side, the driver's visor box above it, and the small 47mm turret on top, which
+ * is the gun it fires here.
+ */
+export function b1bis(t: TeamShades, recoil = 0): Model {
+  const f: Face[] = [];
+  const tall: Poly = [[-42, 5], [-37, 0], [35, 0], [43, 9], [44, 19], [38, 25], [-36, 23], [-43, 15]];
+  f.push(...extrudeY(12, 19, tall, rubber()));
+  f.push(...extrudeY(-19, -12, tall, rubber()));
+  for (let x = -34; x < 38; x += 3) f.push(decalY(-19.05, [[x, 22], [x + 1, 22], [x + 1, 23], [x, 23]], steelDark()));
+  for (let i = 0; i < 12; i++) f.push(...roadWheel(-31 + i * 5.7, -19.2, 2.5, 2.2));
+  f.push(...box(-40, 40, -12, 12, 4, 24, t.lo));
+  // The armored side with its escape door and the big engine grille behind it.
+  f.push(...extrudeY(-20, -19, [[-34, 6], [33, 6], [37, 12], [34, 20], [-34, 19], [-38, 12]], t.mid));
+  f.push(...box(-4, 5, -20.6, -20, 8, 18, t.lo));
+  for (let x = -29; x < -12; x += 3) f.push(decalY(-20.05, [[x, 9], [x + 1, 9], [x + 1, 17], [x, 17]], t.lo));
+  f.push(...cockadeDecal(-20.05, 16, 13, 4));
+  // The superstructure between the tracks, sloping down at the front.
+  f.push(...extrudeY(-12, 12, [[-38, 23], [40, 20], [38, 25], [24, 31], [-24, 31], [-38, 27]], t.mid));
+  f.push(...box(24, 32, 2, 10, 25, 31, t.lo));
+  // The hull's 75mm.
+  f.push(...box(34, 41, -9, -1, 18, 25, t.lo), ...barrel(40, 50, -5, 21.5, 2.2, steelDark()));
+  f.push(...castTurret(t, 2, 31, 9, 10));
+  f.push(...box(9, 12, -4, 4, 33, 38, t.lo));
+  f.push(...barrel(11 - recoil, 35 - recoil, 0, 35.5, 1.4, steelDark()), ...barrel(11, 18, 3, 35.5, 0.6, steelDark()));
+  return { faces: f, commander: [1, 2, 44], muzzle: [35 - recoil, 0, 35.5], mg: [18, 3, 35.5] };
+}
+
 export type TankKind = "light" | "medium" | "heavy" | "td";
 
 type MakeModel = (t: TeamShades, recoil?: number) => Model;
@@ -726,18 +802,18 @@ type MakeModel = (t: TeamShades, recoil?: number) => Model;
 /**
  * Each nation's model for each tank kind (08-art-pipeline §18); Canada uses the UK's. Japan and Italy
  * fielded no heavy tank, so their scenarios never offer one; the Chi-Ha and the M13/40 stand in if
- * one is ever drawn. The
+ * one is ever drawn; France fielded no tank destroyer here, and would borrow the UK's. The
  * US has no Heavy Tank on the map either; the Churchill stands in for it here.
  */
 /** Whose models: the same keys as the battle scenes' `Kit` (rig.ts), kept here so this file needs no DOM types. */
-type ModelKit = "us" | "de" | "jp" | "su" | "uk" | "it";
+type ModelKit = "us" | "de" | "jp" | "su" | "uk" | "it" | "fr";
 
 const ukStuart: MakeModel = (t, recoil) => stuart(t, recoil, roundelDecal);
 const ukChurchill: MakeModel = (t, recoil) => churchill(t, recoil, roundelDecal);
 
 export const TANK_MODELS: Record<TankKind, Record<ModelKit, MakeModel>> = {
-  light: { us: stuart, de: panzerII, jp: haGo, su: t70, uk: ukStuart, it: l640 },
-  medium: { us: sherman, de: panzerIV, jp: chiHa, su: t34, uk: firefly, it: m1340 },
-  heavy: { us: churchill, de: tiger, jp: chiHa, su: kv1, uk: ukChurchill, it: m1340 },
-  td: { us: m10, de: stug, jp: hoNi, su: su152, uk: achilles, it: semovente },
+  light: { us: stuart, de: panzerII, jp: haGo, su: t70, uk: ukStuart, it: l640, fr: r35 },
+  medium: { us: sherman, de: panzerIV, jp: chiHa, su: t34, uk: firefly, it: m1340, fr: somua },
+  heavy: { us: churchill, de: tiger, jp: chiHa, su: kv1, uk: ukChurchill, it: m1340, fr: b1bis },
+  td: { us: m10, de: stug, jp: hoNi, su: su152, uk: achilles, it: semovente, fr: achilles },
 };
