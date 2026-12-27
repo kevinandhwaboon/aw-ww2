@@ -23,7 +23,7 @@
 | Mortar Team | Short-range indirect fire | Heavy foot (slower than Infantry) | Indirect, range exactly 2. Low ammo (~3). Cannot capture. Fits in all infantry transports, including Transport Aircraft | US/UK mortar team / Granatwerfer team |
 | Recon | Fast scout, kills infantry | Wheels | High movement and vision. Weak vs. armor | Willys jeep, Daimler / Zündapp KS 750 with sidecar, Sd.Kfz. 234 |
 | Halftrack | Infantry transport | Tracks | Carries 1 foot unit. Moves 7. Unarmed. No longer resupplies anyone (since 2026-11-27): the Supply Truck does | M3 / Sd.Kfz. 251 |
-| Supply Truck (added 2026-11-27) | Resupply | Wheels | Refuels and rearms adjacent land units only, never ships or aircraft. 5 supplies, one spent per resupply, refilled on an owned city, factory or HQ (05-supply-transport §3, §3b). Carries nobody. Unarmed | GMC CCKW, Bedford OY, ZiS-5 / Opel Blitz, Isuzu Type 94, SPA Dovunque |
+| Supply Truck (added 2026-11-27) | Resupply | Wheels | Refuels and rearms adjacent land units only, never ships or aircraft. 5 supplies, one spent per resupply, refilled on an owned city, factory or HQ (05-supply-transport §3, §3b). Carries nobody. Unarmed | GMC CCKW, Bedford OY, Renault AHN, ZiS-5 / Opel Blitz, Isuzu Type 94, SPA Dovunque |
 | Light Tank | Cheap, fast armor | Tracks | Good vs. infantry and light vehicles | M5 Stuart / Panzer II |
 | Medium Tank | Main battle unit | Tracks | Balanced attack and defense | Sherman / Panzer IV |
 | Heavy Tank | Expensive breakthrough armor | Tracks | Strong armor, slow, fuel-hungry. Availability limited by nation | Churchill (UK) / Tiger |
@@ -152,7 +152,7 @@ These are starting points for the first playable build, based on the original ga
 | Mortar Team | 3,000 | 2 | Heavy foot | 2 | 50 | Mortar (3) | — | 2 |
 | Recon | 4,000 | 8 | Wheels | 5 | 50 | — | MG | 1 |
 | Halftrack | 5,000 | 7 (6 until 2026-11-27) | Tracks | 1 | 45 | — | — | — |
-| Supply Truck (phase 2, added 2026-11-27) | 4,000 | 6 | Wheels | 1 | 50 | — (5 supplies, 05-supply-transport §3b) | — | — |
+| Supply Truck (phase 2, added 2026-11-27) | 4,000 | 6 | Wheels | 1 | 50 | — (5 supplies, 05-supply-transport §3b; 2 for cities where they run out, §3c) | — | — |
 | Light Tank | 6,000 | 7 | Tracks | 3 | 28 | Gun (9) | MG | 1 |
 | Medium Tank | 8,000 | 6 | Tracks | 2 | 30 | Gun (9) | MG | 1 |
 | Tank Destroyer | 9,000 | 5 | Tracks | 2 | 33 | AT gun (6) | — | 1 |
@@ -250,6 +250,7 @@ Every unit type in the data files defines:
 - `maxFuel`, `fuelPerDay` (air and naval), `fuelPerMove` (fuel per movement point; 2 for aircraft, else 1)
 - `primaryWeapon` + `maxAmmo` (may be none)
 - `supplyLoads`: resupplies a supply unit can hand out before refilling at a property, kept in its ammo count (the Supply Ship's and Supply Truck's 5; 05-supply-transport §3b)
+- `cityLoads`: how many times a supply unit can fill a city, on maps where cities run out (the Supply Truck's 2; 05-supply-transport §3c)
 - `secondaryWeapon` (unlimited ammo; may be none)
 - `attackRange` (min–max; direct = 1–1)
 - `canMoveAndFire` (false for all indirect units)

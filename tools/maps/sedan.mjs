@@ -195,7 +195,7 @@ const PLACES = [
   ["Soissons", 3.32, 49.36, "C", FRANCE],
   ["Vouziers", 4.66, 49.42, "C", FRANCE],
   ["Montdidier", 2.57, 49.65, "C", FRANCE],
-  ["Dieppe", 1.08, 49.9, "Q", UK],
+  ["Dieppe", 1.08, 49.9, "f", UK],
   // Airfields.
   ["Poix", 1.98, 49.78, "A", UK],
   ["Vitry", 2.95, 50.42, "A", UK],
@@ -512,8 +512,8 @@ const scenario = {
   map: grid.map((row) => row.join("")),
   players: [
     { name: "France", nation: "france", funds: 1000, buildable: ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "heavyTank", "artillery", "flakGun", ...AIR] },
-    // No factory: what the BEF has is what it brought (26-scenarios-sedan §1, "Build lists").
-    { name: "United Kingdom", nation: "uk", funds: 2000, buildable: [...AIR] },
+    // The BEF fights with what it brought: its base at Dieppe sends up only Supply Trucks (26-scenarios-sedan §1).
+    { name: "United Kingdom", nation: "uk", funds: 2000, buildable: ["supplyTruck", ...AIR] },
     { name: "Germany", nation: "germany", funds: 9000, buildable: ["infantry", "assaultInfantry", "mortar", "recon", "halftrack", "supplyTruck", "lightTank", "mediumTank", "artillery", "mobileAA", "flakGun", ...AIR, "diveBomber"], facing: "left" },
   ],
   propertyOwners: owners,

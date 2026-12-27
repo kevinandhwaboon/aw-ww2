@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { advantageLines } from "../src/campaign/describe";
 import { MISSIONS, type CampaignMission } from "../src/campaign/missions";
-import { alliesWon, CAMPAIGN_KEY, missionStatus, NO_PROGRESS, readProgress, withWin, writeProgress, type ProgressStore } from "../src/campaign/progress";
+import { alliesWon, CAMPAIGN_KEY, heldNote, missionStatus, NO_PROGRESS, readProgress, withResult, withWin, writeProgress, type ProgressStore } from "../src/campaign/progress";
 import { axisPlayers, missionScenario } from "../src/campaign/setup";
 import { NATIONS } from "../src/engine/data/nations";
 import { COMMANDERS } from "../src/engine/data/commanders";
@@ -34,6 +34,7 @@ describe("the missions (22-campaign §2)", () => {
 
   it("the missions come in the order the battles were fought", () => {
     expect(MISSIONS.map((m) => m.map)).toEqual([
+      "sedan",
       "dunkirk",
       "battle-of-britain",
       "gazala",
@@ -281,5 +282,54 @@ describe("progress (22-campaign §2)", () => {
     expect(readProgress(store)).toEqual(NO_PROGRESS);
     store.setItem(CAMPAIGN_KEY, JSON.stringify({ version: 1, won: [3] }));
     expect(readProgress(store)).toEqual(NO_PROGRESS);
+  });
+});
+
+describe("a mission the player is expected to lose (22-campaign §2a)", () => {
+  const sedan = MISSIONS.find((m) => m.map === "sedan");
+  const dunkirk = MISSIONS.find((m) => m.map === "dunkirk");
+  if (!sedan || !dunkirk) throw new Error("missing mission");
+  const finished = (winningSide: "allies" | "axis", day: number): GameState => ({
+    ...start(scenarioOf("sedan")),
+    day,
+    result: { winningSide, winners: winningSide === "allies" ? [0, 1] : [2], reason: winningSide === "allies" ? "surviveDays" : "holdProperties" },
+  });
+  const index = (map: string) => MISSIONS.findIndex((m) => m.map === map);
+
+  it("Sedan is the only one", () => {
+    expect(MISSIONS.filter((m) => m.expectedLoss).map((m) => m.map)).toEqual(["sedan"]);
+  });
+
+  it("losing Sedan still opens Dunkirk, and Sedan shows as fought, not won", () => {
+    const progress = withResult(NO_PROGRESS, sedan, finished("axis", 12));
+    expect(missionStatus(MISSIONS, progress, index("sedan"))).toBe("lost");
+    expect(missionStatus(MISSIONS, progress, index("dunkirk"))).toBe("open");
+    expect(progress.won).toEqual([]);
+  });
+
+  it("holding to the end wins it, also after losing it once", () => {
+    const progress = withResult(withResult(NO_PROGRESS, sedan, finished("axis", 12)), sedan, finished("allies", 22));
+    expect(missionStatus(MISSIONS, progress, index("sedan"))).toBe("won");
+  });
+
+  it("losing any other mission opens nothing", () => {
+    expect(withResult(NO_PROGRESS, dunkirk, finished("axis", 9))).toEqual(NO_PROGRESS);
+  });
+
+  it("the results say how many days the player held, against what happened in history", () => {
+    expect(heldNote(sedan, finished("axis", 13))).toBe("You held for 13 days. In history Germany had held Abbeville for three days on day 10, 23 May 1940: 3 days longer.");
+    expect(heldNote(sedan, finished("axis", 9))).toMatch(/: 1 day less\.$/);
+    expect(heldNote(sedan, finished("axis", 10))).toMatch(/: the same day\.$/);
+    expect(heldNote(sedan, finished("allies", 22))).toMatch(/^You held to the end\./);
+    expect(heldNote(dunkirk, finished("axis", 9))).toBeNull();
+  });
+
+  it("a lost mission is kept on the device too, and progress saved before there were any still loads", () => {
+    const store = memoryStore();
+    const progress = withResult(NO_PROGRESS, sedan, finished("axis", 12));
+    writeProgress(store, progress);
+    expect(readProgress(store)).toEqual(progress);
+    store.setItem(CAMPAIGN_KEY, JSON.stringify({ version: 1, won: ["dunkirk"] }));
+    expect(readProgress(store)).toEqual({ won: ["dunkirk"], lost: [] });
   });
 });

@@ -173,7 +173,7 @@ export function showCampaign(
     rememberShown = remember;
 
     const before = entries[index - 1];
-    const start = el("button", "btn btn-big", status === "locked" ? `Win ${before?.scenario.name ?? "the mission before"} to unlock` : "Start");
+    const start = el("button", "btn btn-big", status === "locked" ? `${before?.mission.expectedLoss ? "Finish" : "Win"} ${before?.scenario.name ?? "the mission before"} to unlock` : "Start");
     start.disabled = status === "locked";
     start.addEventListener("click", () => {
       if (start.disabled) return;
@@ -184,10 +184,19 @@ export function showCampaign(
 
     const enemy = el("div", "campaign-enemy");
     for (const line of advantageLines(scenario, mission, { unit: unitName, commander: commanderName })) enemy.append(el("div", undefined, line));
+    // A mission the player is expected to lose says so, and what finishing it is worth (22-campaign §2a).
+    const { expectedLoss } = mission;
+    const odds = expectedLoss
+      ? [
+          el("div", "panel-subtitle", "Expected to lose"),
+          el("div", "campaign-enemy", `In history ${expectedLoss.event} on day ${expectedLoss.day}, ${expectedLoss.date}. See how long you hold: win or lose, the next mission opens.`),
+        ]
+      : [];
     brief.replaceChildren(
       el("div", "panel-title", `${index + 1}. ${scenario.name}`),
       el("div", "map-where", place ? `${place.where} · ${place.when} · ${THEATERS[place.theater].name}` : ""),
       el("div", "map-description", scenario.description),
+      ...odds,
       el("div", "panel-subtitle", "The enemy"),
       enemy,
       el("div", "panel-subtitle", "Your commanders"),

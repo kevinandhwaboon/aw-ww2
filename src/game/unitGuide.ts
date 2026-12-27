@@ -15,7 +15,7 @@ export const UNIT_GUIDE: Readonly<Record<UnitTypeId, UnitGuide>> = {
   mortar: { role: "Indirect fire at range 2. Crosses rough ground", strongVs: ["infantry", "assaultInfantry"], weakVs: ["recon", "lightTank", "mediumTank"] },
   recon: { role: "Fast scout", strongVs: ["infantry", "mortar"], weakVs: ["lightTank", "mediumTank", "tankDestroyer"] },
   halftrack: { role: "Unarmed. Carries one foot unit", strongVs: [], weakVs: ["assaultInfantry", "lightTank", "mediumTank"] },
-  supplyTruck: { role: "Unarmed. Its Supply action refuels and rearms land units next to it; 5 supplies, refilled in a city", strongVs: [], weakVs: ["assaultInfantry", "lightTank", "mediumTank"] },
+  supplyTruck: { role: "Unarmed. Its Supply action refuels and rearms land units next to it; 5 supplies, refilled in a city or factory. Where cities run out, it fills them too, from an HQ or factory", strongVs: [], weakVs: ["assaultInfantry", "lightTank", "mediumTank"] },
   lightTank: { role: "Cheap, fast armor", strongVs: ["infantry", "recon"], weakVs: ["assaultInfantry", "mediumTank", "tankDestroyer"] },
   mediumTank: { role: "Main battle tank", strongVs: ["infantry", "recon", "lightTank"], weakVs: ["assaultInfantry", "heavyTank", "tankDestroyer"] },
   heavyTank: { role: "Breakthrough armor. Slow and thirsty", strongVs: ["lightTank", "mediumTank", "artillery"], weakVs: ["tankDestroyer", "bomber"] },

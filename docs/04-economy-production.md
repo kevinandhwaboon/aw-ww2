@@ -61,6 +61,7 @@ Each event in this sequence is emitted as an engine event so the UI can show it 
 - Repair costs **10% of the unit's cost per displayed HP** restored. If the player can't afford 2 HP, the unit gets 1 HP if affordable, otherwise none.
 - Units are repaired in a deterministic order (row-major by position) so funds run out the same way every time.
 - The same property also fully restores fuel and ammo, free of charge, even if no HP is repaired.
+- **On a map where cities run out of supplies** (05-supply-transport §3c, only Sedan), a city that is out repairs and resupplies nobody, and one that isn't also resupplies land units next to it.
 - **An ally's property counts as your own for repair and resupply (new)** (decided 2026-11-15, at the developer's request, for Market Garden, the first map with two players on one side; built the same day). A unit on a property owned by another player on its side is repaired and resupplied at the start of its owner's turn, exactly as on its own property, and **the repair is paid from the unit owner's funds**, never the ally's. An aircraft or ship on an ally's airfield or port also burns no daily fuel (05-supply-transport §5). This is only about service: you still can't build at an ally's factory, airfield or port, and you can't capture an ally's property (§3). No map before Market Garden has two players on one side, so none changes.
 - Transported units aren't repaired, except aircraft on a Carrier, which get 1 HP a day at the same price (05-supply-transport §10).
 
@@ -70,7 +71,7 @@ Follows the original (veterancy rule from 03-combat section 6):
 
 - A unit can move onto another unit of its own player and the **same type** if the target has fewer than 10 displayed HP. This is the `Join` action and ends the moving unit's action.
 - HP is added (displayed values), capped at 10. **Excess displayed HP is refunded** at 10% of the unit's cost per HP.
-- Fuel and ammo are added, capped at maximum.
+- Fuel and ammo are added, capped at maximum, and so are a Supply Truck's city supplies (05-supply-transport §3c).
 - Veterancy: the kill count of the unit that contributed more HP; on a tie, the higher kill count (03-combat).
 - A transport carrying units can't join or be joined.
 - The joined unit has acted for this turn.

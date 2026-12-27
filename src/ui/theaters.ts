@@ -126,7 +126,7 @@ export const BATTLE_PLACES: Readonly<Record<string, BattlePlace>> = {
     lon: 4.94,
     lat: 49.7,
     where: "Sedan, France",
-    label: "below",
+    label: "left",
     when: "May 1940",
     feature: "Panzers over the Meuse",
     shot: {
